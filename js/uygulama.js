@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.10";
+const SURUM = "v0.11";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -109,7 +109,15 @@ function ops() {
       run: () => { const c = edit("Yol ayrıldı", () => op.disconnectWay(v, sel.id)); toast(`${c} kavşaktan ayrıldı`); } });
     L.push({ id: "sil", ad: "Sil", ic: "i-sil", key: "Del", ok: true, run: () => { edit("Yol silindi", () => op.deleteWay(v, sel.id)); select(null); } });
   } else {
-    L.push({ id: "sil", ad: "Sil", ic: "i-sil", key: "Del", ok: true, run: () => { edit(sel.k === "u" ? "Uyarı silindi" : sel.k === "o" ? "Nesne silindi" : "Tabela silindi", () => v.remove(sel.id)); select(null); } });
+    L.push({ id: "sil", ad: "Sil", ic: "i-sil", key: "Del", ok: true, run: () => {
+      const e = v.e.get(sel.id);
+      edit(sel.k === "u" ? "Uyarı silindi" : sel.k === "o" ? "Nesne silindi" : "Tabela silindi", () => {
+        v.remove(sel.id);
+        // son trafik ışığı silinince o noktadaki ihlal kamerası da gider
+        if (e.t === "isik" && e.d != null && !v.attached(e.d).some(p => p.t === "isik")) for (const p of v.attached(e.d)) if (p.t === "edsRed") v.remove(p.id);
+      });
+      select(null);
+    } });
   }
   return L;
 }
@@ -533,14 +541,32 @@ function yonHtml(p) {
     <small class="ipucu">${cur === "ab" ? "A'dan B'ye giden sürücüler görür." : cur === "ba" ? "B'den A'ya giden sürücüler görür." : "İki yönden gelen sürücüler de görür."} A ve B haritada yolun uçlarında, koni de gidiş yönünü gösterir.</small></div>
     <div class="satir"><button class="btn" data-noktagit>Bu noktayı seç (başka ekle)</button></div>`;
 }
+// trafik ışığındaki kırmızı ışık ihlal kamerası (aynı noktada edsRed uyarısı)
+const kameraOf = u => v.attached(u.d).find(p => p.k === "u" && p.t === "edsRed");
+function kameraHtml(u) {
+  const k = kameraOf(u), w = anaYol(u.d), a = w ? yolAci(u.d, w) : null;
+  let cur = "yok"; if (k) cur = k.yon == null ? "iki" : a == null ? "ab" : (Math.abs(((k.yon - a) % 360 + 540) % 360 - 180) <= 90 ? "ab" : "ba");
+  return `<div class="alan">Kırmızı ışık ihlal kamerası var mı?<div class="seg">${[["yok", "Yok"], ["ab", "A → B"], ["ba", "B → A"], ["iki", "İki yön"]].map(([x, ad]) => `<button data-kam="${x}" class="${cur === x ? "sec" : ""}">${ad}</button>`).join("")}</div></div>`;
+}
+function kameraAyarla(u, x) {
+  const k = kameraOf(u), w = anaYol(u.d), a = w ? yolAci(u.d, w) : null;
+  if (x === "yok") { if (k) edit("Kamera kaldırıldı", () => v.remove(k.id)); return; }
+  const yon = x === "iki" ? null : a == null ? null : x === "ab" ? a : (a + 180) % 360;
+  const n = v.e.get(u.d);
+  const yeni = Object.assign(k ? clone(k) : { id: v.newId(), k: "u", t: "edsRed", d: u.d }, { lat: n.lat, lon: n.lon });
+  if (yon == null) delete yeni.yon; else yeni.yon = yon;
+  edit(k ? "Kamera yönü değişti" : "Kamera eklendi", () => v.put(yeni));
+}
 function sideAlert(u) {
   const ty = UYARI[u.t] || UYARI.kaza;
-  const grid = turAcik || !UYARI[u.t] ? `<div class="turler">${Object.entries(UYARI).map(([k, t]) => `<button data-ut="${k}" class="${k === u.t ? "sec" : ""}"><img alt="" src="${svgData(uyariSvg({ t: k }))}">${esc(t.ad)}</button>`).join("")}</div>` : "";
+  const grid = turAcik || !UYARI[u.t] ? `<div class="turler">${Object.entries(UYARI).filter(([k]) => k !== "edsRed" || u.t === "edsRed").map(([k, t]) => `<button data-ut="${k}" class="${k === u.t ? "sec" : ""}"><img alt="" src="${svgData(uyariSvg({ t: k }))}">${esc(t.ad)}</button>`).join("")}</div>` : "";
   return head(ty.ad, `<img class="ikon" alt="" src="${svgData(uyariSvg(u))}">`) + `<div class="yan-ic">
     <button class="onayar" data-act="tur"><img alt="" width="24" height="24" src="${svgData(uyariSvg(u))}"><b>${esc(ty.ad)}</b><small>${turAcik ? "Kapat" : "Türü değiştir"}</small></button>
     ${grid}
     ${ty.lim ? `<div class="alan">Hız sınırı (km/s)<div class="adim"><button data-padim="hiz,-10">−</button><input type="number" data-k="hiz" value="${u.hiz || ""}" placeholder="?"><button data-padim="hiz,10">+</button></div><div class="hizlar">${[30, 50, 70, 82, 90, 110, 120].map(h => `<button data-phiz="${h}" class="${u.hiz === h ? "sec" : ""}">${h}</button>`).join("")}</div></div>` : ""}
     ${yonHtml(u)}
+    ${u.t === "isik" && u.d != null ? kameraHtml(u) : ""}
+    ${u.t === "edsRed" ? `<p class="ipucu">Kırmızı ışık ihlal kamerası trafik ışığına bağlıdır; ışığın panelinden açılıp kapatılır.</p>` : ""}
     <label class="alan">Not<input type="text" data-k="not" value="${esc(u.not || "")}" placeholder="isteğe bağlı"></label>
     ${opsHtml()}
     <div class="kunye">Sürükleyerek taşı. ${u.lat.toFixed(6)}, ${u.lon.toFixed(6)} · #${u.id}</div>
@@ -581,6 +607,7 @@ function bindSide(el) {
     if (d.ekle) return noktayaEkle(d.ekle, e0.id);
     if ("noktagit" in d) return select({ k: "n", id: e0.d });
     if ("bagla" in d) return yolaBagla(e0);
+    if (d.kam) return kameraAyarla(e0, d.kam);
     if (d.pyon) { const w = anaYol(e0.d), a = w ? yolAci(e0.d, w) : null; const y = d.pyon === "iki" ? null : a == null ? e0.yon : d.pyon === "ab" ? a : (a + 180) % 360; setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
     if (d.nt) { setPoint(e0.id, { t: d.nt }, "Nesne türü değişti"); store.set("sonTur", d.nt); return; }
     if (d.tur) { const nw = clone(e0); nw.tg.tur = d.tur; edit("Yol türü değişti", () => v.put(nw)); turAcik = false; return renderSide(); }

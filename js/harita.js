@@ -14,7 +14,7 @@ export const KAYNAK = {
 
 // Uyarı türleri (Caradar ile aynı anahtarlar)
 export const UYARI = {
-  radar: { ad: "EDS sabit radar", lim: 1 }, seyyar: { ad: "Seyyar radar noktası", lim: 1 }, edsRed: { ad: "Kırmızı ışık kamerası" },
+  radar: { ad: "EDS sabit radar", lim: 1 }, seyyar: { ad: "Sık kurulan seyyar radar noktası", lim: 1 }, edsRed: { ad: "Kırmızı ışık ihlal kamerası" },
   avgA: { ad: "Ortalama hız başlangıcı", lim: 1 }, avgB: { ad: "Ortalama hız sonu" }, polis: { ad: "Polis kontrol noktası" },
   kasis: { ad: "Kasis" }, cukur: { ad: "Çukur" }, viraj: { ad: "Tehlikeli viraj" }, okul: { ad: "Okul geçidi", lim: 1 },
   yaya: { ad: "Yaya geçidi" }, kaza: { ad: "Tehlike / dikkat" }, kazab: { ad: "Sık kaza bölgesi" },
