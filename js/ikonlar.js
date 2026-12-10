@@ -81,7 +81,7 @@ function signSvg(sg, wMin) {
     if (r.t) o += `<text x="${tx}" y="${y + 8}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(r.t)}</text>`;
     if (r.lg) o += logoSvg(r.lg, tx + (r.t ? tw + (z ? 7 : 0) + 10 : 0), y - LG / 2, LG);
     return o; }).join("")
-    + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w - 36 : ok === "l" || ok === "ul" ? 36 : w / 2, 6 + rows.length * H + 20, 30, c.fg) : "");
+    + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, 6 + rows.length * H + 20, 30, c.fg) : "");
   return `<svg viewBox="0 0 ${w} ${h}" class="sign-sv"><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="8" fill="${c.bg}" stroke="${sg.c === "w" ? "#111" : "#fff"}" stroke-width="3"/>${body}</svg>`;
 }
 const signMini = sg => { const c = SGCOL[(sg && sg.c) || "g"] || SGCOL.g, r = (sg && sg.r && sg.r[0]) || { a: "u" };
