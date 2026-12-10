@@ -205,7 +205,7 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
   #ust button { padding: 0 10px; }
   #ust .mod span { display: none; }
   #ust .kaydet { min-width: 0; }
-  #ust .aktar span, #ust .kaydet span, #ust .degisim span { display: none; }
+  #ust .aktar span, #ust .kaydet span, #ust .vazgec span { display: none; }
   #kontrol { top: 70px; transform: none; }
   .pane { left: 8px; right: 58px; top: 62px; bottom: 70px; width: auto; max-width: none; }
   #alt { display: none; }
@@ -236,10 +236,4 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .bagsiz .btn { margin-top: 6px; }
 .yolad { font-weight: 400; color: #777; }
 
-/* kaydedilmemiş değişiklikler listesi */
-.acilir { position: absolute; right: 10px; top: 58px; z-index: 9; width: 340px; max-width: calc(100% - 20px); max-height: 60vh; overflow: auto; background: #fff; border-radius: 6px; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
-.acilir .bas { position: sticky; top: 0; padding: 10px 14px; background: #f6f6f6; border-bottom: 1px solid #ddd; font-weight: 700; font-size: 13px; }
-.acilir .sonuc { margin: 0; }
-.acilir li.yok { opacity: .6; cursor: default; }
-.acilir small.d-eklendi { color: #0a7a2f; } .acilir small.d-silindi { color: #c22; } .acilir small.d-degisti, .acilir small.d-tasindi { color: #b35c00; }
-@media (max-width: 760px) { .acilir { top: calc(56px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; } }
+#ust button.vazgec { color: #c22; }

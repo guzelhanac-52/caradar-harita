@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.18";
+const SURUM = "v0.19";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -837,45 +837,16 @@ $("bKaydet").onclick = () => openSave();
 $("bAktar").onclick = () => openAktar();
 $("yakin").onclick = () => H.zoomAt(16, H.w / 2, H.h / 2);
 
-// kaydedilmemiş değişikliklerin listesi
-function degisimler() {
-  const ch = v.changes(), ids = new Set(ch.ids), out = [];
-  for (const id of [...ch.ids].reverse()) {
-    const o = v.orig.get(id), c = v.e.get(id) || null, e = c || o; if (!e) continue;
-    const durum = !o ? "eklendi" : !c ? "silindi" : "değişti";
-    let ad, ic = "";
-    if (e.k === "y") { ad = wayTitle(e); ic = swatch(e.tg.tur); }
-    else if (e.k === "u") { ad = UYARI[e.t]?.ad || "Uyarı"; ic = `<img class="mini" alt="" src="${svgData(uyariSvg(e))}">`; }
-    else if (e.k === "l") { ad = "Yön tabelası"; ic = `<img class="mini" alt="" src="${svgData(signMini(e))}">`; }
-    else if (e.k === "o") { ad = NESNE[e.t]?.ad || "Nesne"; }
-    else if (e.k === "n") {
-      // yolu ya da bağlı uyarısı zaten listede olan noktaları gösterme
-      if (!c) continue; const ps = v.parents(id);
-      if (ps.some(w => ids.has(w.id)) || v.attached(id).some(p => ids.has(p.id)) || (o && !ps.length)) continue;
-      ad = "Nokta" + (ps[0] ? " · " + wayTitle(ps[0]) : "");
-      if (durum === "değişti") { out.push({ id, k: "n", ad, durum: "taşındı", ic, var: true }); continue; }
-    }
-    if (!ad) continue;
-    out.push({ id, k: e.k, ad, durum, ic, var: !!c });
-  }
-  return out;
-}
-function degisimGoster(ac) {
-  const L = $("degisimListe"); if (ac === undefined) ac = L.hidden; L.hidden = !ac; if (!ac) return;
-  const d = degisimler();
-  L.innerHTML = `<div class="bas">Kaydedilmemiş değişiklikler</div>` + (d.length ? `<ul class="sonuc">${d.map(x => `<li ${x.var ? `data-dsec="${x.k},${x.id}"` : ""} class="${x.var ? "" : "yok"}">${x.ic}<span>${esc(x.ad)}</span><small class="d-${x.durum.replace("ş", "s").replace("ı", "i").replace("ü", "u")}">${x.durum}</small></li>`).join("")}</ul>` : `<div class="bos">Değişiklik yok.</div>`);
-}
-$("bDegisim").onclick = e => { e.stopPropagation(); degisimGoster(); };
-$("degisimListe").onclick = e => {
-  const li = e.target.closest("li[data-dsec]"); if (!li) return;
-  const [k, id] = li.dataset.dsec.split(","); const x = v.e.get(+id); if (!x) return;
-  if (k === "y") { select({ k: "y", id: x.id }); zoomTo(x); } else { select({ k, id: x.id }); H.setCenter(x.lat, x.lon, Math.max(H.z, 17)); }
-  if (narrow()) degisimGoster(false);
+// kaydedilmemiş tüm değişiklikleri sil (Geri ile geri alınabilir)
+$("bVazgec").onclick = () => {
+  if (draw) finishDraw();
+  const c = v.changes().toplam; if (!c) return;
+  if (!confirm(`Kaydedilmemiş ${c} değişikliğin hepsi silinsin mi?\n(Yanlışlıkla silersen "Geri" ile geri alabilirsin.)`)) return;
+  select(null); v.revertAll("Tüm değişiklikler silindi"); toast("Tüm değişiklikler silindi");
 };
-document.addEventListener("pointerdown", e => { const L = $("degisimListe"); if (!L.hidden && !L.contains(e.target) && !$("bDegisim").contains(e.target)) L.hidden = true; });
 function updateTop() {
   const c = v.changes().toplam;
-  $("bDegisim").hidden = c === 0; if (!$("degisimListe").hidden) { if (c) degisimGoster(true); else degisimGoster(false); }
+  $("bVazgec").hidden = c === 0;
   $("sayac").textContent = c; $("bKaydet").classList.toggle("var", c > 0); $("bKaydet").classList.toggle("cok", c > 50);
   const u = v.undoS[v.undoS.length - 1], r = v.redoS[v.redoS.length - 1];
   $("bGeri").disabled = !u && !(draw && draw.steps); $("bIleri").disabled = !r;

@@ -184,6 +184,12 @@ export class Veri {
     }
     out.toplam = out.ids.length; return out;
   }
+  // yüklemeden beri yapılan her şeyi tek (geri alınabilir) işlemle geri çevir
+  revertAll(label) {
+    this.begin(label); const m = new Map(this.orig);
+    for (const id of m.keys()) this.touch(id);
+    this._apply(m); return this.commit();
+  }
   resetBase() { this.orig.clear(); this.undoS.length = 0; this.redoS.length = 0; this.onChange(); }
 
   /* ---------- karolara böl ve yaz ---------- */
