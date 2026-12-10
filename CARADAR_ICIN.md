@@ -9,5 +9,6 @@ Caradar'daki işler Caradar sayfasında yapılır; bu depo Caradar'a dokunmaz. Y
 | 2 | **Yol türü adları değişti (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Eski adlar (`ekspres`, `ana`, `ikincil`, `ucuncul`, `yerel`, `konut`, `yasam`, `servis`) artık yok. Rampa ayrı tür değil: `bag: 1`. Caradar yolları türe göre çiziyorsa bu adları tanımalı. | ⬜ |
 | 3 | **Uyarı ve tabelalarda `d` alanı:** Bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ⬜ (bilgi) |
 | 4 | **Ad önerisi:** `seyyar` → "Sık kurulan seyyar radar noktası". `edsRed` → "Kırmızı ışık ihlal kamerası" (editörde trafik ışığına bağlı eklenir). | ⬜ |
+| 5 | **Kırmızı ışık ihlal kamerası olan ışıklarda sesli uyarı:** Bir trafik ışığının (`t: "isik"`) aynı noktasında ihlal kamerası (`t: "edsRed"`, aynı `d`) varsa "Dikkat, ışık var" denmesin; tek uyarı olarak "Dikkat, kırmızı ışık ihlal sistemi" densin. İki ayrı uyarı arka arkaya okunmasın. Haritada da tek simge (ışıklı EDS) gösterilebilir. Kameranın yönü yoksa ışığın yönü kullanılabilir. | ⬜ |
 
 Veri biçiminin tamamı: `harita/BICIM.md`.
