@@ -104,6 +104,7 @@ export class Harita {
   drawBg() {
     const c = this.bg.getContext("2d"), d = this.dpr; c.setTransform(d, 0, 0, d, 0, 0);
     c.fillStyle = "#3a3f44"; c.fillRect(0, 0, this.w, this.h);
+    if (this.onizleme) { c.fillStyle = ONZ.zemin; c.fillRect(0, 0, this.w, this.h); this.bg.style.opacity = 1; this.bg.style.filter = ""; return; }
     this.bg.style.opacity = this.opak; this.bg.style.filter = this.parlak === 1 ? "" : `brightness(${this.parlak})`;
     const S = KAYNAK[this.src]; if (!S || !S.url) return;
     const tz = Math.max(1, Math.min(S.max, Math.round(this.z))), n = 1 << tz, s = this.scale, ts = s / n;
@@ -162,10 +163,12 @@ export class Harita {
     for (const w of ways) { const key = (w.tg.tur || "sokak") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
     const order = [...groups.values()].sort((a, b) => ((TUR[a.tur] || TUR.sokak).sira + (a.kopru ? 20 : 0)) - ((TUR[b.tur] || TUR.sokak).sira + (b.kopru ? 20 : 0)));
     // seçili / üzerindeki yolun parıltısı
-    const halo = (id, col, extra) => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; const p = new Path2D(); this.wayPath(w, p); const T = TUR[w.tg.tur] || TUR.sokak; c.strokeStyle = col; c.lineWidth = (this.goster.tel ? 2 : T.gen * f * (w.tg.bag ? 0.7 : 1) + 3) + extra; c.stroke(p); };
+    const halo = (id, col, extra) => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; const p = new Path2D(); this.wayPath(w, p); const T = TUR[w.tg.tur] || TUR.sokak; c.strokeStyle = col; c.lineWidth = (this.goster.tel ? 2 : this.onizleme ? Math.max(2, (genM(w) + 2 * ONZ.kaldirim) / this.mPerPx()) : T.gen * f * (w.tg.bag ? 0.7 : 1) + 3) + extra; c.stroke(p); };
     if (st.hoverWay && !st.selWays?.has(st.hoverWay)) halo(st.hoverWay, "rgba(255,200,120,.55)", 8);
     for (const id of st.selWays || []) halo(id, "rgba(246,99,79,.9)", 10);
-    if (this.goster.tel) {
+    if (this.onizleme && !this.goster.tel) {
+      this.drawOnizleme(c, ways);
+    } else if (this.goster.tel) {
       c.lineWidth = 1; c.strokeStyle = "#fff"; for (const g of order) c.stroke(g.p);
     } else {
       for (const g of order) { const T = TUR[g.tur] || TUR.sokak; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1) + (T.kesik ? 1.5 : z >= 16 ? 3 : 2) + (g.kopru ? 2 : 0); c.strokeStyle = g.kopru ? "#000" : T.kenar; c.setLineDash(g.tunel ? [6, 4] : []); c.stroke(g.p); }
@@ -173,15 +176,65 @@ export class Harita {
       for (const g of order) { const T = TUR[g.tur] || TUR.sokak; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1); c.strokeStyle = T.renk; c.globalAlpha = g.tunel ? 0.6 : 1; c.setLineDash(T.kesik ? T.kesik.map(x => x * Math.max(0.6, f)) : []); c.stroke(g.p); }
       c.globalAlpha = 1; c.setLineDash([]);
     }
-    if (z >= 16.5) this.drawOneway(c, ways);
+    if (z >= 16.5) this.drawOneway(c, ways);  // önizlemede beyaz
     if (this.goster.ad && z >= 16) this.drawLabels(c, ways);
     // köşe noktaları
     if (z >= 16) this.drawVertices(c, ways);
     this.drawPoints(c);
     this.drawOverlay(c);
   }
+  /* ---------- önizleme: gerçek genişlikte yol + şerit çizgileri ---------- */
+  drawOnizleme(c, ways) {
+    const ppm = 1 / this.mPerPx(); // metre başına piksel
+    const s = this.scale, hx = this.w / 2 - this.cx * s, hy = this.h / 2 - this.cy * s;
+    const W = new Map(); for (const w of ways) W.set(w.id, genM(w));
+    const katman = [ways.filter(w => !w.tg.kopru), ways.filter(w => w.tg.kopru)];
+    for (const L of katman) {
+      if (!L.length) continue;
+      // 1) kaldırım (yolun iki yanı), 2) asfalt — hepsi önce kaldırım sonra asfalt: kavşaklar kendiliğinden birleşir
+      for (const geç of [0, 1]) for (const w of L) {
+        const t = w.tg.tur, sade = t === "yaya" || t === "toprak";
+        if (geç === 0 && sade) continue;
+        const p = new Path2D(); this.wayPath(w, p);
+        const g = W.get(w.id) + (geç === 0 ? 2 * ONZ.kaldirim : 0), T = TUR[t] || TUR.sokak, enAz = T.gen * this.widthF() * 0.6;
+        c.lineWidth = Math.max(enAz + (geç === 0 ? 2 : 0), g * ppm);
+        c.strokeStyle = geç === 0 ? ONZ.kaldirimRenk : (ONZ.asfalt[t] || ONZ.asfalt.x);
+        c.globalAlpha = w.tg.tunel ? 0.45 : 1; c.stroke(p);
+      }
+      c.globalAlpha = 1;
+      // 3) şerit çizgileri (yeterince yakınken)
+      if (ONZ.serit * ppm < 7) continue;
+      const kes = new Map(); // kavşakta çizgileri ne kadar kısaltalım (px)
+      const kesim = nid => { let k = kes.get(nid); if (k == null) { let m = 0; for (const pw of this.v.parents(nid)) m = Math.max(m, W.get(pw.id) ?? genM(pw)); k = (m / 2 + ONZ.kaldirim) * ppm; kes.set(nid, k); } return k; };
+      c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = Math.max(1, 0.15 * ppm);
+      const kesik = [3 * ppm, 5 * ppm];
+      for (const w of L) {
+        const t = w.tg.tur; if (t === "yaya" || t === "toprak") continue;
+        const n = seritSay(w), cift = !w.tg.tek; if (n < 2) continue;
+        const G = W.get(w.id), lw = G / n, f = Math.ceil(n / 2);
+        const orta = G / 2 - f * lw; // gidiş-geliş ayrımı (sağdan trafik)
+        // ekran noktaları ve kavşak noktaları
+        const P = [], J = [];
+        for (const id of w.n) { const nd = this.v.e.get(id); if (!nd) continue; const x = nd.x * s + hx, y = nd.y * s + hy; const l = P[P.length - 1]; if (l && Math.abs(l[0] - x) + Math.abs(l[1] - y) < 0.5) continue; P.push([x, y]); J.push(this.v.parents(id).length > 1 ? kesim(id) : 0); }
+        if (P.length < 2) continue;
+        // kavşak noktalarında parçalara böl
+        let a = 0;
+        for (let i = 1; i < P.length; i++) {
+          if (J[i] === 0 && i < P.length - 1) continue;
+          const parca = kirp(P.slice(a, i + 1), J[a], J[i]); a = i;
+          if (!parca) continue;
+          for (let k = 1; k < n; k++) {
+            const o = -G / 2 + k * lw, ortaMi = cift && Math.abs(o - orta) < lw / 4;
+            c.setLineDash(ortaMi ? [] : kesik);
+            const q = kaydir(parca, o * ppm); c.beginPath(); c.moveTo(q[0][0], q[0][1]); for (let j = 1; j < q.length; j++) c.lineTo(q[j][0], q[j][1]); c.stroke();
+          }
+        }
+      }
+      c.setLineDash([]);
+    }
+  }
   drawOneway(c, ways) {
-    c.fillStyle = "rgba(40,40,40,.75)";
+    c.fillStyle = this.onizleme ? "rgba(255,255,255,.8)" : "rgba(40,40,40,.75)";
     for (const w of ways) {
       if (!w.tg.tek) continue; const rev = w.tg.tek === -1;
       let acc = 30;
@@ -241,6 +294,8 @@ export class Harita {
       const n = this.v.e.get(id); const x = this.sx(n.x), y = this.sy(n.y);
       if (x < -10 || y < -10 || x > this.w + 10 || y > this.h + 10) continue;
       const junc = this.v.isJunction(id);
+      // önizlemede yalnız seçili yolun noktaları
+      if (this.onizleme && id !== st.selNode && id !== st.hoverNode && !this.v.parents(id).some(w => st.selWays?.has(w.id))) continue;
       if (id === st.selNode || id === st.hoverNode) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = id === st.selNode ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.7)"; c.fill(); }
       const r = junc ? 5 : kind === "uc" ? 4.5 : 3.6;
       c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = "#333"; c.fill();
@@ -353,4 +408,36 @@ export class Harita {
     if (best) { const l = this.ll(best.x, best.y); best.lat = l.lat; best.lon = l.lon; }
     return best;
   }
+}
+
+/* ---------- önizleme yardımcıları ---------- */
+export const ONZ = {
+  zemin: "#2d3646", kaldirim: 2, kaldirimRenk: "#56637f", serit: 3.3,
+  asfalt: { x: "#1d222c", ozelicyol: "#2a303b", toprak: "#5b4b37", yaya: "#566179" }
+};
+// varsayılan şerit sayısı: [tek yön, çift yön]
+const VARS = { otoyol: [3, 6], sehirlerarasi: [2, 4], anacadde: [2, 4], cadde: [2, 2], sokak: [1, 2], icyol: [1, 1], ozelicyol: [1, 1], toprak: [1, 1], yaya: [1, 1] };
+export function seritSay(w) { const tg = w.tg; if (tg.serit) return tg.serit; if (tg.bag) return 1; const d = VARS[tg.tur] || VARS.sokak; return tg.tek ? d[0] : d[1]; }
+export function genM(w) {
+  const t = w.tg.tur; if (t === "yaya") return 2.5; if (t === "toprak") return 3.5;
+  const n = seritSay(w); return n === 1 && !w.tg.tek ? 5 : n * ONZ.serit;
+}
+// çizgiyi başından a, sonundan b piksel kısalt
+function kirp(P, a, b) {
+  const L = []; let top = 0; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(d); top += d; }
+  if (top - a - b < 4) return null;
+  const at = u => { let acc = 0; for (let i = 0; i < L.length; i++) { if (acc + L[i] >= u) { const t = L[i] ? (u - acc) / L[i] : 0; return [i, [P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t]]; } acc += L[i]; } return [L.length - 1, P[P.length - 1]]; };
+  const [i0, p0] = at(a), [i1, p1] = at(top - b);
+  return [p0, ...P.slice(i0 + 1, i1 + 1), p1];
+}
+// çizgiyi yana kaydır (o>0: gidiş yönünün sağı)
+function kaydir(P, o) {
+  if (!o) return P;
+  const N = []; for (let i = 1; i < P.length; i++) { const dx = P[i][0] - P[i - 1][0], dy = P[i][1] - P[i - 1][1], l = Math.hypot(dx, dy) || 1; N.push([-dy / l, dx / l]); }
+  return P.map((p, i) => {
+    const a = N[Math.max(0, i - 1)], b = N[Math.min(N.length - 1, i)];
+    let mx = a[0] + b[0], my = a[1] + b[1]; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+    const k = 1 / Math.max(0.35, mx * a[0] + my * a[1]);
+    return [p[0] + mx * o * k, p[1] + my * o * k];
+  });
 }

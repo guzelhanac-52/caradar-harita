@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.4";
+const SURUM = "v0.5";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -360,6 +360,7 @@ addEventListener("keydown", e => {
   else if (lk === "d") runOp("ayir");
   else if (lk === "c") runOp("birles");
   else if (lk === "v") runOp("ters");
+  else if (lk === "p") $("cOnizle").click();
   else if (lk === "w") { H.goster.tel = !H.goster.tel; store.set("goster", H.goster); renderGoster(); H.redraw(); }
   else if (lk === "b") togglePane("pArka");
   else if (lk === "f") togglePane("pVeri");
@@ -577,6 +578,9 @@ for (const b of document.querySelectorAll("#kontrol [data-pane]")) b.onclick = (
 for (const b of document.querySelectorAll("[data-kapat]")) b.onclick = () => togglePane(null);
 $("cZin").onclick = () => H.zoomAt(Math.round(H.z) + 1, H.w / 2, H.h / 2);
 $("cZout").onclick = () => H.zoomAt(Math.round(H.z) - 1, H.w / 2, H.h / 2);
+function onizle(on) { H.onizleme = on; $("cOnizle").classList.toggle("on", on); store.set("onizleme", on); H.redraw(); }
+$("cOnizle").onclick = () => { onizle(!H.onizleme); toast(H.onizleme ? "Önizleme açık: yollar gerçek genişlikte" : "Önizleme kapalı"); };
+onizle(!!store.get("onizleme"));
 $("cKonum").onclick = () => {
   if (!navigator.geolocation) return toast("Konum desteklenmiyor");
   toast("Konum alınıyor…");
