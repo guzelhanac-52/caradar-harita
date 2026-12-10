@@ -328,15 +328,19 @@ export class Harita {
   drawPoints(c) {
     const st = this.st, z = this.z; const pts = this.visiblePoints(); this._pts = pts;
     const sz = z >= 17 ? 30 : z >= 15 ? 24 : 18;
+    // aynı noktadakiler yan yana
+    const grp = new Map(), pos = new Map(); this._ppos = pos;
+    for (const p of pts) { const k = p.d != null ? "d" + p.d : "p" + p.id; let a = grp.get(k); if (!a) grp.set(k, a = []); a.push(p); }
+    for (const a of grp.values()) { a.sort((p, q) => p.id - q.id); a.forEach((p, i) => pos.set(p.id, [this.sx(p.x) + (i - (a.length - 1) / 2) * sz * 0.95, this.sy(p.y)])); }
     for (const p of pts) {
-      const x = this.sx(p.x), y = this.sy(p.y);
+      const [x, y] = pos.get(p.id);
       if (p.yon != null && z >= 15) { // yön konisi
         const a = (p.yon - 90) * D2R; c.beginPath(); c.moveTo(x, y); c.arc(x, y, sz * 1.6, a - 0.45, a + 0.45); c.closePath();
         c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.55)" : "rgba(30,120,255,.45)"; c.fill();
       }
     }
     for (const p of pts) {
-      const x = this.sx(p.x), y = this.sy(p.y);
+      const [x, y] = pos.get(p.id);
       if (p.id === st.selPoint || p.id === st.hoverPoint) { c.beginPath(); c.arc(x, y, sz * 0.72, 0, 7); c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.75)"; c.fill(); }
       const im = svgImg(this.pointSvg(p), () => this.redraw());
       if (im) c.drawImage(im, x - sz / 2, y - sz / 2, sz, sz);
@@ -356,8 +360,9 @@ export class Harita {
       else if (s.k === "way") { c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke(); }
     }
     // seçili tek yolun uçlarında A / B
-    if (st.selWays && st.selWays.size === 1) {
-      const w = this.v.e.get([...st.selWays][0]);
+    const abId = st.abWay || (st.selWays && st.selWays.size === 1 ? [...st.selWays][0] : null);
+    if (abId) {
+      const w = this.v.e.get(abId);
       if (w && w.k === "y" && w.n.length > 1) {
         const A = this.v.e.get(w.n[0]), B = this.v.e.get(w.n[w.n.length - 1]);
         if (A && B && !(A === B)) for (const [n, t] of [[A, "A"], [B, "B"]]) {
@@ -376,7 +381,7 @@ export class Harita {
     const tol = o.tol || 8, z = this.z, st = this.st;
     // en yakın simge (uyarı / tabela)
     let pt = null, pd = (z >= 17 ? 17 : 13) + (tol > 10 ? 6 : 0);
-    if (o.points !== false) for (const p of this._pts || []) { if (o.exclPoint === p.id) continue; const d = Math.hypot(this.sx(p.x) - px, this.sy(p.y) - py); if (d < pd) { pd = d; pt = p; } }
+    if (o.points !== false) for (const p of this._pts || []) { if (o.exclPoint === p.id) continue; const q = this._ppos?.get(p.id) || [this.sx(p.x), this.sy(p.y)]; const d = Math.hypot(q[0] - px, q[1] - py); if (d < pd) { pd = d; pt = p; } }
     if (pt && pt.id === st.selPoint) return { k: "point", id: pt.id };
     // en yakın köşe noktası
     let vx = null, vd = tol + 3, vact = false;

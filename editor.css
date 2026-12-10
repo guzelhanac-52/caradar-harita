@@ -231,3 +231,7 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .gelismis summary { cursor: pointer; font-size: 12px; font-weight: 700; color: #555; text-transform: uppercase; padding: 4px 0; }
 .gelismis textarea { width: 100%; margin-top: 6px; }
 .harita-ipucu { margin-top: 14px; font-size: 12px; }
+.sonuc img.mini { width: 24px; height: 24px; flex: none; }
+.bagsiz { margin-top: 12px; padding: 10px; background: #fff3e0; border: 1px solid #f0c080; border-radius: 4px; font-size: 13px; }
+.bagsiz .btn { margin-top: 6px; }
+.yolad { font-weight: 400; color: #777; }

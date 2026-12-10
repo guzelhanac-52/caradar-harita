@@ -20,6 +20,10 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 - 5, 7 ve 9 birlikte ele alınabilir (hepsi yola bağlı nokta işaretleri).
 - Caradar'a dokunulmaz. Caradar'ın yeni bilgileri okuması Caradar sayfasında yapılır.
 
+## Yapılanlar (plan dışı)
+- v0.8: arama sağdaki düğmede, nokta menüsü (Devam ettir / Böl / Ayır / Noktayı sil)
+- v0.9: uyarı ve tabelalar yol noktalarına bağlı; ekleme noktadan (Bu noktaya ekle); boşluğa bırakılamaz
+
 ## İleride (asıl iş bitince)
 - Modern stilde yol kenarını uyduya göre sürükleyip genişlik ayarlama, gidiş-geliş ayrım çizgisini kaydırma
 - Taralı alan çizme

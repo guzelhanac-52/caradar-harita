@@ -21,6 +21,7 @@ export function mergeNodes(v, a, b) {
     w.n = w.n.map(x => x === a ? b : x).filter((x, i, arr) => i === 0 || x !== arr[i - 1]);
     if (w.n.length < 2) v.remove(w.id); else v.put(w);
   }
+  for (const p of v.attached(a)) v.put(Object.assign({}, p, { d: b, lat: v.e.get(b).lat, lon: v.e.get(b).lon }));
   v.remove(a);
 }
 
@@ -77,6 +78,7 @@ export function deleteNode(v, nid) {
     if (closed && w.n.length > 2 && w.n[0] !== w.n[w.n.length - 1]) w.n.push(w.n[0]);
     if (w.n.length < 2 || (closed && w.n.length < 4)) deleteWay(v, w.id, nid); else v.put(w);
   }
+  for (const p of v.attached(nid)) v.remove(p.id);
   v.remove(nid);
 }
 // Yolu sil: yalnız bu yola ait noktalar da silinir
@@ -84,7 +86,7 @@ export function deleteWay(v, wid, skip) {
   const w = v.e.get(wid); if (!w) return;
   const ns = new Set(w.n);
   v.remove(wid);
-  for (const nid of ns) if (nid !== skip && !(v.par.get(nid) || []).length) v.remove(nid);
+  for (const nid of ns) if (nid !== skip && !(v.par.get(nid) || []).length) { for (const p of v.attached(nid)) v.remove(p.id); v.remove(nid); }
 }
 export function reverseWay(v, wid) {
   const w = clone(v.e.get(wid)); w.n.reverse();
@@ -107,4 +109,12 @@ export function join(v, a, b) {
   else return false;
   for (const [k, val] of Object.entries(B.tg)) if (A.tg[k] == null) A.tg[k] = val;
   A.n = an; v.remove(b); v.put(A); return true;
+}
+
+// silinince birlikte gidecek uyarı/tabela sayısı
+export function lostWithNode(v, nid) { return v.attached(nid).length; }
+export function lostWithWay(v, wid) {
+  const w = v.e.get(wid); if (!w) return 0; let c = 0;
+  for (const nid of new Set(w.n)) if ((v.par.get(nid) || []).length === 1) c += v.attached(nid).length;
+  return c;
 }

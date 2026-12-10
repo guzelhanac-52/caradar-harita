@@ -46,8 +46,10 @@ Değeri olmayan alan yazılmaz. Düzenleyicide başka anahtarlar da eklenebilir.
 `t`: Caradar'daki tür anahtarları — `radar`, `seyyar`, `edsRed`, `avgA`, `avgB`, `polis`, `kasis`, `cukur`, `viraj`, `okul`, `yaya`, `kaza`, `kazab`, `isik`, `isikU`, `hizsin`.
 `yon`: uyarının geçerli olduğu gidiş yönü (derece, kuzey=0; yoksa iki yön), `hiz`: sınır (km/s).
 
+`d`: bağlı olduğu yol noktasının kimliği. Uyarı ve tabelalar yol noktalarına bağlıdır; `lat`/`lon` her zaman o noktanın konumudur (okuyan uygulama `d`'yi bilmek zorunda değil). Aynı noktada birden çok uyarı/tabela olabilir.
+
 ### Yön tabelaları (`l`)
-`c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa). `yon`: tabelanın baktığı gidiş yönü.
+`c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa). `yon`: tabelanın baktığı gidiş yönü. `d`: bağlı yol noktası (uyarılardaki gibi).
 
 ### Nesneler (`o`) ve nesne türleri (`meta.json` → `nesneTurleri`)
 Basit nesneler (ör. çöp kovası). Sesli uyarı yoktur; yalnız haritada görünür.
