@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.11";
+const SURUM = "v0.12";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -202,11 +202,13 @@ function yolAci(nid, w) {
   const a = v.e.get(w.n[Math.max(0, i - 1)]), b = v.e.get(w.n[Math.min(w.n.length - 1, i + 1)]);
   if (!a || !b || a === b) return null; return Math.round(brg(a.lat, a.lon, b.lat, b.lon));
 }
+// tek yönlü yolda gidiş yönü (değilse null)
+function gidisAci(nid, w) { if (!w || !w.tg.tek) return null; const a = yolAci(nid, w); return a == null ? null : w.tg.tek === -1 ? (a + 180) % 360 : a; }
 // yön, yeni yola göre en yakın (A→B ya da B→A) açıya hizalanır
 function hizala(yon, a) { if (yon == null || a == null) return yon; const df = Math.abs(((yon - a) % 360 + 540) % 360 - 180); return df <= 90 ? a : (a + 180) % 360; }
 function noktayaEkle(k, nid) {
   const n = v.e.get(nid); if (!n) return;
-  const w = anaYol(nid), yon = w ? yolAci(nid, w) : null, id = v.newId();
+  const w = anaYol(nid), g = gidisAci(nid, w), yon = g != null ? g : w ? yolAci(nid, w) : null, id = v.newId();
   let t = store.get("sonUyari", "isik"); if (!UYARI[t]) t = "isik";
   const e = k === "u" ? { id, k: "u", t, lat: n.lat, lon: n.lon, d: nid } : { id, k: "l", lat: n.lat, lon: n.lon, d: nid, c: "b", r: [{ t: "", a: "u" }] };
   if (yon != null) e.yon = yon;
@@ -332,7 +334,8 @@ function endDrag(cancel) {
     if (cancel || !s || !v.e.has(s.id)) { v.cancel(); syncState(); renderSide(); if (!cancel) toast("Yolun üstüne bırak"); return; }
     const nid = s.k === "vertex" ? s.id : op.insertOnSegment(v, s.id, s.i, r6(s.lat), r6(s.lon)); const n = v.e.get(nid);
     const w = anaYol(nid);
-    v.put(Object.assign({}, e, { d: nid, lat: n.lat, lon: n.lon, yon: hizala(e.yon, w ? yolAci(nid, w) : null) }));
+    const g = gidisAci(nid, w);
+    v.put(Object.assign({}, e, { d: nid, lat: n.lat, lon: n.lon, yon: g != null ? g : hizala(e.yon, w ? yolAci(nid, w) : null) }));
     v.tx.label = "Taşındı"; v.commit(); syncState(); renderSide();
   }
 }
@@ -535,7 +538,14 @@ function sideNode(n) {
 function yonHtml(p) {
   const ne = p.k === "u" ? "uyarı" : "tabela";
   if (p.d == null) return `<div class="bagsiz">Bu ${ne} bir yola bağlı değil. <button class="btn" data-bagla>Yola bağla</button></div>`;
-  const w = anaYol(p.d), a = w ? yolAci(p.d, w) : null;
+  const w = anaYol(p.d), a = w ? yolAci(p.d, w) : null, g = gidisAci(p.d, w);
+  if (g != null) {
+    const uyumsuz = p.yon !== g;
+    return `<div class="alan">Yön <small class="yolad">${esc(wayTitle(w))}</small>
+      <p class="ipucu">Tek yönlü yol: bu yoldan geçen her araç görür (${w.tg.tek === -1 ? "B → A" : "A → B"}).</p>
+      ${uyumsuz ? `<button class="btn" data-gidis>Yolun yönüne çevir</button>` : ""}</div>
+      <div class="satir"><button class="btn" data-noktagit>Bu noktayı seç (başka ekle)</button></div>`;
+  }
   let cur = "iki"; if (p.yon != null) cur = a == null ? "ab" : (Math.abs(((p.yon - a) % 360 + 540) % 360 - 180) <= 90 ? "ab" : "ba");
   return `<div class="alan">Yön${w ? ` <small class="yolad">${esc(wayTitle(w))}</small>` : ""}<div class="seg">${[["ab", "A → B"], ["ba", "B → A"], ["iki", "İki yön"]].map(([k, ad]) => `<button data-pyon="${k}" class="${cur === k ? "sec" : ""}">${ad}</button>`).join("")}</div>
     <small class="ipucu">${cur === "ab" ? "A'dan B'ye giden sürücüler görür." : cur === "ba" ? "B'den A'ya giden sürücüler görür." : "İki yönden gelen sürücüler de görür."} A ve B haritada yolun uçlarında, koni de gidiş yönünü gösterir.</small></div>
@@ -545,13 +555,15 @@ function yonHtml(p) {
 const kameraOf = u => v.attached(u.d).find(p => p.k === "u" && p.t === "edsRed");
 function kameraHtml(u) {
   const k = kameraOf(u), w = anaYol(u.d), a = w ? yolAci(u.d, w) : null;
+  if (gidisAci(u.d, w) != null) return `<div class="alan">Kırmızı ışık ihlal kamerası var mı?<div class="seg"><button data-kam="yok" class="${k ? "" : "sec"}">Yok</button><button data-kam="var" class="${k ? "sec" : ""}">Var</button></div></div>`;
   let cur = "yok"; if (k) cur = k.yon == null ? "iki" : a == null ? "ab" : (Math.abs(((k.yon - a) % 360 + 540) % 360 - 180) <= 90 ? "ab" : "ba");
   return `<div class="alan">Kırmızı ışık ihlal kamerası var mı?<div class="seg">${[["yok", "Yok"], ["ab", "A → B"], ["ba", "B → A"], ["iki", "İki yön"]].map(([x, ad]) => `<button data-kam="${x}" class="${cur === x ? "sec" : ""}">${ad}</button>`).join("")}</div></div>`;
 }
 function kameraAyarla(u, x) {
   const k = kameraOf(u), w = anaYol(u.d), a = w ? yolAci(u.d, w) : null;
   if (x === "yok") { if (k) edit("Kamera kaldırıldı", () => v.remove(k.id)); return; }
-  const yon = x === "iki" ? null : a == null ? null : x === "ab" ? a : (a + 180) % 360;
+  const g = gidisAci(u.d, w);
+  const yon = x === "var" ? g : x === "iki" ? null : a == null ? null : x === "ab" ? a : (a + 180) % 360;
   const n = v.e.get(u.d);
   const yeni = Object.assign(k ? clone(k) : { id: v.newId(), k: "u", t: "edsRed", d: u.d }, { lat: n.lat, lon: n.lon });
   if (yon == null) delete yeni.yon; else yeni.yon = yon;
@@ -608,6 +620,7 @@ function bindSide(el) {
     if ("noktagit" in d) return select({ k: "n", id: e0.d });
     if ("bagla" in d) return yolaBagla(e0);
     if (d.kam) return kameraAyarla(e0, d.kam);
+    if ("gidis" in d) { const g = gidisAci(e0.d, anaYol(e0.d)); if (g != null) setPoint(e0.id, { yon: g }, "Yön değişti"); return; }
     if (d.pyon) { const w = anaYol(e0.d), a = w ? yolAci(e0.d, w) : null; const y = d.pyon === "iki" ? null : a == null ? e0.yon : d.pyon === "ab" ? a : (a + 180) % 360; setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
     if (d.nt) { setPoint(e0.id, { t: d.nt }, "Nesne türü değişti"); store.set("sonTur", d.nt); return; }
     if (d.tur) { const nw = clone(e0); nw.tg.tur = d.tur; edit("Yol türü değişti", () => v.put(nw)); turAcik = false; return renderSide(); }
