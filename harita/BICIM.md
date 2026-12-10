@@ -7,7 +7,8 @@ Bu klasör Caradar Harita uygulamasıyla düzenlenir. "Caradar'a aktar" ile ayn�
 ```json
 { "bicim": "caradar-harita", "surum": 1, "ad": "Ankara",
   "kutu": [güney, batı, kuzey, doğu], "karo": 0.05,
-  "karolar": ["0_0", "0_1", ...], "guncelleme": "2026-12-10T03:31:00Z" }
+  "karolar": ["0_0", "0_1", ...], "guncelleme": "2026-12-10T03:31:00Z",
+  "nesneTurleri": [{ "id": 5, "ad": "Çöp kovası", "sekil": "kare", "renk": "#0f7a46", "yazi": "🗑" }] }
 ```
 
 ## karo/{i}_{j}.json
@@ -19,7 +20,8 @@ Kimlikler (id) bütün haritada tektir; yeni eklenenler zamana dayalı büyük s
 { "n": [[id, enlem, boylam], ...],
   "y": [{ "id": 1, "n": [nokta id, ...], "tur": "ana", "ad": "…", ... }],
   "u": [{ "id": 2, "t": "radar", "lat": 39.9, "lon": 32.8, "yon": 90, "hiz": 70, "not": "…" }],
-  "l": [{ "id": 3, "lat": 39.9, "lon": 32.8, "yon": 90, "c": "b", "r": [{ "t": "Kızılay", "a": "ul" }] }] }
+  "l": [{ "id": 3, "lat": 39.9, "lon": 32.8, "yon": 90, "c": "b", "r": [{ "t": "Kızılay", "a": "ul" }] }],
+  "o": [{ "id": 4, "t": 5, "lat": 39.9, "lon": 32.8, "not": "…" }] }
 ```
 
 ### Noktalar (`n`)
@@ -46,6 +48,12 @@ Değeri olmayan alan yazılmaz. Düzenleyicide başka anahtarlar da eklenebilir.
 
 ### Yön tabelaları (`l`)
 `c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa). `yon`: tabelanın baktığı gidiş yönü.
+
+### Nesneler (`o`) ve nesne türleri (`meta.json` → `nesneTurleri`)
+Kullanıcının kendi tanımladığı basit nesneler (ör. çöp kovası). Sesli uyarı yoktur; yalnız haritada görünür.
+`o[].t` bir nesne türünün `id`'sidir. Tür: `ad`, simge için `sekil` (`daire`, `kare`, `elmas`, `ucgen`) + `renk` + `yazi` (en çok 3 harf / emoji)
+ya da `resim` (64×64 PNG, data: adresi; varsa şekil yerine kullanılır).
+Yeni türler sonradan eklenebilir; okuyan uygulama tanımadığı türleri bu listeden öğrenir. `o` listesi boşsa karoda yazılmaz.
 
 ## Okuma (Caradar için)
 En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;

@@ -14,7 +14,7 @@ Caradar'dan bağımsız, kendi ikonuyla kurulan harita düzenleyici (iD benzeri)
 
 ## Kullanım
 Yola tıkla → ad, tür, şerit, hız sınırı, genişlik. Noktayı sürükle → kavşaktaki yollar birlikte gelir.
-Böl (X), Ayır (D), Birleştir (C), Ters çevir (V), Sil (Del). Üstte Yol çiz (2), Uyarı (3), Tabela (4).
+Böl (X), Ayır (D), Birleştir (C), Ters çevir (V), Sil (Del). Üstte Yol çiz (2), Uyarı (3), Tabela (4), Nesne (5): çöp kovası gibi kendi nesne türlerini tanımlayıp ekle.
 Arka plan: Esri / Bing uydu; "Arka plan kaydırma" yalnız uyduyu kaydırır.
 
 ## Geliştirme

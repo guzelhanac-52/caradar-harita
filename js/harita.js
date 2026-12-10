@@ -27,6 +27,20 @@ export function uyariSvg(u) {
   return IC[u.t] || IC.kaza;
 }
 
+// Kendi nesne türlerin: şekil + renk + kısa yazı, ya da yüklediğin resim
+export const SEKIL = { daire: "Daire", kare: "Kare", elmas: "Elmas", ucgen: "Üçgen" };
+export const RENKLER = ["#1d5bb8", "#0f7a46", "#d92d2f", "#f39c12", "#8e44ad", "#7a4a24", "#555555", "#111111"];
+export function nesneSvg(t) {
+  if (!t) return '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#999" stroke="#fff" stroke-width="3"/><text x="20" y="26" font-size="16" font-weight="700" font-family="Arial" text-anchor="middle" fill="#fff">?</text></svg>';
+  if (t.resim) return `<svg viewBox="0 0 40 40"><image href="${t.resim}" x="0" y="0" width="40" height="40" preserveAspectRatio="xMidYMid meet"/></svg>`;
+  const r = t.renk || "#1d5bb8", sk = 'stroke="#fff" stroke-width="3" stroke-linejoin="round"';
+  const sh = { daire: `<circle cx="20" cy="20" r="17" fill="${r}" ${sk}/>`, kare: `<rect x="3" y="3" width="34" height="34" rx="6" fill="${r}" ${sk}/>`,
+    elmas: `<path d="M20 2 38 20 20 38 2 20z" fill="${r}" ${sk}/>`, ucgen: `<path d="M20 3 38 35H2z" fill="${r}" ${sk}/>` }[t.sekil] || "";
+  const y = String(t.yazi || "").slice(0, 3), big = [...y].length <= 1;
+  const ty = t.sekil === "ucgen" ? 30 : big ? 27 : 25;
+  return `<svg viewBox="0 0 40 40">${sh}<text x="20" y="${ty}" font-size="${big ? 19 : 13}" font-weight="700" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#fff">${y.replace(/[&<>]/g, "")}</text></svg>`;
+}
+
 const imgCache = new Map();
 export function svgImg(svg, onload) {
   let im = imgCache.get(svg);
@@ -250,12 +264,12 @@ export class Harita {
       }
     }
   }
-  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : signMini(p); }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? nesneSvg(this.v.e.get(p.t)) : signMini(p); }
   visiblePoints() {
     const z = this.z; if (z < 13) return [];
     const m = 30 / this.scale;
     return this.v.pointsIn(this.wx(0) - m, this.wy(0) - m, this.wx(this.w) + m, this.wy(this.h) + m).filter(p =>
-      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : this.goster.tabela);
+      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : p.k === "o" ? this.goster.nesne !== false && z >= 14 : this.goster.tabela);
   }
   drawPoints(c) {
     const st = this.st, z = this.z; const pts = this.visiblePoints(); this._pts = pts;

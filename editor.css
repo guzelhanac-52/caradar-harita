@@ -216,3 +216,8 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 @media (max-width: 760px) and (pointer: coarse) {
   .turler { grid-template-columns: 1fr 1fr; }
 }
+
+/* nesne türü penceresi */
+.tur-on { margin: 10px 0; text-align: center; }
+.tur-on img { width: 64px; height: 64px; }
+.renkler.yuvarlak button { flex: none; width: 34px; height: 34px; border-radius: 50%; }
