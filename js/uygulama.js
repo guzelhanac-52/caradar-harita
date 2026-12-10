@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.16";
+const SURUM = "v0.17";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -210,7 +210,7 @@ function hizala(yon, a) { if (yon == null || a == null) return yon; const df = M
 function noktayaEkle(k, nid) {
   const n = v.e.get(nid); if (!n) return;
   const w = anaYol(nid), g = gidisAci(nid, w), yon = g != null ? g : w ? yolAci(nid, w) : null, id = v.newId();
-  let t = store.get("sonUyari", "isik"); if (!UYARI[t]) t = "isik";
+  let t = store.get("sonUyari", "isik"); if (!UYARI[t] || EKLENMEZ.has(t)) t = "isik";
   const e = k === "u" ? { id, k: "u", t, lat: n.lat, lon: n.lon, d: nid } : { id, k: "l", lat: n.lat, lon: n.lon, d: nid, c: "b", r: [{ t: "", a: "u" }] };
   if (yon != null) e.yon = yon;
   edit(k === "u" ? "Uyarı eklendi" : "Tabela eklendi", () => v.put(e));
@@ -635,9 +635,11 @@ function kameraAyarla(u, x) {
   if (yon == null) delete yeni.yon; else yeni.yon = yon;
   edit(k ? "Kamera yönü değişti" : "Kamera eklendi", () => v.put(yeni));
 }
+// listede çıkmayan türler: kamera ışıkla, bitiş başlangıçtan eklenir; çukur, tehlike, kırmızı ışık uyarısı istenmedi
+const EKLENMEZ = new Set(["edsRed", "avgB", "cukur", "kaza", "isikU"]);
 function sideAlert(u) {
   const ty = UYARI[u.t] || UYARI.kaza;
-  const grid = turAcik || !UYARI[u.t] ? `<div class="turler">${Object.entries(UYARI).filter(([k]) => (k !== "edsRed" && k !== "avgB") || u.t === k).map(([k, t]) => `<button data-ut="${k}" class="${k === u.t ? "sec" : ""}"><img alt="" src="${svgData(uyariSvg({ t: k }))}">${esc(t.ad)}</button>`).join("")}</div>` : "";
+  const grid = turAcik || !UYARI[u.t] ? `<div class="turler">${Object.entries(UYARI).filter(([k]) => !EKLENMEZ.has(k) || u.t === k).map(([k, t]) => `<button data-ut="${k}" class="${k === u.t ? "sec" : ""}"><img alt="" src="${svgData(uyariSvg({ t: k }))}">${esc(t.ad)}</button>`).join("")}</div>` : "";
   return head(ty.ad, `<img class="ikon" alt="" src="${svgData(uyariSvg(u))}">`) + `<div class="yan-ic">
     <button class="onayar" data-act="tur"><img alt="" width="24" height="24" src="${svgData(uyariSvg(u))}"><b>${esc(ty.ad)}</b><small>${turAcik ? "Kapat" : "Türü değiştir"}</small></button>
     ${grid}
