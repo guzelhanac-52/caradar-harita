@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.14";
+const SURUM = "v0.15";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -577,16 +577,20 @@ function yolMesafe(from, to, max = 60000) {
 function ortHtml(u) {
   if (u.t === "avgA") {
     const b = v.bitisler(u.id)[0];
-    const otoKm = b && b.m != null ? (b.m / 1000).toFixed(1) : "";
-    const tabela = `<label class="alan">Tabeladaki mesafe (km)<input type="text" inputmode="decimal" data-tm value="${u.tm != null ? (u.tm / 1000).toFixed(1).replace(".", ",") : ""}" placeholder="${otoKm ? otoKm.replace(".", ",") + " (otomatik)" : "boşsa otomatik hesaplanır"}"><small class="ipucu">Sadece tabelada yazan sayı; haritadaki yerleri değiştirmez. Boş bırakırsan yol boyunca hesaplanan mesafe kullanılır.</small></label>`;
+    const tabela = tabelaKutu(u, b);
     if (!b) return tabela + `<div class="bagsiz">Bu ölçümün bitişi yok.<br><button class="btn" data-bitissec>Bitiş noktasını seç</button></div>`;
     return tabela + `<div class="alan">Bitiş<p class="ipucu">${b.m != null ? `Yol boyunca ${km(b.m)}` : `Yol boyunca bağlantı bulunamadı (düz ${km(dist(u.lat, u.lon, b.lat, b.lon))}). Yönleri kontrol et.`}</p>
       <div class="satir"><button class="btn" data-psec="${b.id}">Bitişi göster</button><button class="btn" data-bitissec>Bitişi taşı</button></div></div>`;
   }
   const a = u.a != null ? v.e.get(u.a) : null;
   if (!a || a.t !== "avgA") return `<div class="bagsiz">Bu bitişin başlangıcı yok. Ortalama hız ölçümü başlangıçtan eklenir; bu bitişi silip başlangıcın panelinden "Bitiş noktasını seç" ile yeniden ekle.</div>`;
-  return `<div class="alan">Başlangıç<p class="ipucu">${u.m != null ? `Yol boyunca ${km(u.m)} geride` : `Yol boyunca bağlantı bulunamadı. Yönleri kontrol et.`}${a.tm != null ? ` · tabelada ${km(a.tm)}` : ""}${a.hiz ? ` · hız sınırı ${a.hiz}` : ""}</p>
+  return tabelaKutu(a, u) + `<div class="alan">Başlangıç<p class="ipucu">${u.m != null ? `Yol boyunca ${km(u.m)} geride` : `Yol boyunca bağlantı bulunamadı. Yönleri kontrol et.`}${a.hiz ? ` · hız sınırı ${a.hiz}` : ""}</p>
     <div class="satir"><button class="btn" data-psec="${a.id}">Başlangıcı göster</button></div></div>`;
+}
+// tabeladaki mesafe: başlangıçta tutulur, iki panelden de girilir
+function tabelaKutu(a, b) {
+  const otoKm = b && b.m != null ? (b.m / 1000).toFixed(1) : "";
+  return `<label class="alan">Tabeladaki mesafe (km)<input type="text" inputmode="decimal" data-tm="${a.id}" value="${a.tm != null ? (a.tm / 1000).toFixed(1).replace(".", ",") : ""}" placeholder="${otoKm ? otoKm.replace(".", ",") + " (otomatik)" : "boşsa otomatik hesaplanır"}"><small class="ipucu">${otoKm ? `Hesaplanan: yol boyunca ${otoKm.replace(".", ",")} km. ` : ""}Tabelada farklı yazıyorsa buraya onu gir; haritadaki yerler değişmez. Boşsa hesaplanan kullanılır.</small></label>`;
 }
 function esleTik(t) {
   const A = esle && v.e.get(esle.id); if (!A) { setMode("gez"); return; }
@@ -702,7 +706,7 @@ function bindSide(el) {
     const t = e.target; const e0 = sel && v.e.get(sel.id); if (!e0) return;
     if (t.dataset.satir != null) { const r = signRows(e0); r[+t.dataset.satir].t = t.value.trim(); setPoint(e0.id, { r }, "Tabela yazısı değişti"); return; }
     if (t.dataset.act === "etiket") return applyTagText(e0, t.value);
-    if ("tm" in t.dataset) { const x = parseFloat(String(t.value).replace(",", ".")); setPoint(e0.id, { tm: isFinite(x) && x > 0 ? Math.round(x * 1000) : null }, "Tabela mesafesi değişti"); return; }
+    if ("tm" in t.dataset) { const x = parseFloat(String(t.value).replace(",", ".")); setPoint(+t.dataset.tm || e0.id, { tm: isFinite(x) && x > 0 ? Math.round(x * 1000) : null }, "Tabela mesafesi değişti"); return; }
     const k = t.dataset.k; if (!k) return;
     if (e0.k === "y") {
       if (t.type === "checkbox") setTag(e0.id, k, t.checked ? 1 : null);
