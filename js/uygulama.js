@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.9";
+const SURUM = "v0.10";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -530,7 +530,7 @@ function yonHtml(p) {
   const w = anaYol(p.d), a = w ? yolAci(p.d, w) : null;
   let cur = "iki"; if (p.yon != null) cur = a == null ? "ab" : (Math.abs(((p.yon - a) % 360 + 540) % 360 - 180) <= 90 ? "ab" : "ba");
   return `<div class="alan">Yön${w ? ` <small class="yolad">${esc(wayTitle(w))}</small>` : ""}<div class="seg">${[["ab", "A → B"], ["ba", "B → A"], ["iki", "İki yön"]].map(([k, ad]) => `<button data-pyon="${k}" class="${cur === k ? "sec" : ""}">${ad}</button>`).join("")}</div>
-    <small class="ipucu">A ve B, haritada yolun uçlarında yazıyor.</small></div>
+    <small class="ipucu">${cur === "ab" ? "A'dan B'ye giden sürücüler görür." : cur === "ba" ? "B'den A'ya giden sürücüler görür." : "İki yönden gelen sürücüler de görür."} A ve B haritada yolun uçlarında, koni de gidiş yönünü gösterir.</small></div>
     <div class="satir"><button class="btn" data-noktagit>Bu noktayı seç (başka ekle)</button></div>`;
 }
 function sideAlert(u) {
