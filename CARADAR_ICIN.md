@@ -5,7 +5,7 @@ Caradar'daki işler Caradar sayfasında yapılır; bu depo Caradar'a dokunmaz. Y
 
 | # | Hatırlatma | Durum |
 |---|---|---|
-| 1 | **Ortalama hız tespiti:** Başlangıçta sesli uyarı: "Dikkat, ortalama hız tespit sistemi başlangıcı. 2,3 km boyunca, hız sınırı 70." Ölçüm sürerken ekranda bitişe kalan mesafe gösterilsin. Veri: bitiş uyarısında (`t: "avgB"`) `a` = başlangıcın kimliği, `m` = yol boyunca başlangıç→bitiş mesafesi (metre). Hız sınırı başlangıçtaki `hiz`. Eşleştirme artık `a` ile yapılabilir (en yakın başlangıcı aramaya gerek yok). | ⬜ |
+| 1 | **Ortalama hız tespiti:** Başlangıçta sesli uyarı: "Dikkat, ortalama hız tespit sistemi başlangıcı. 2,3 km boyunca, hız sınırı 70." Ölçüm sürerken ekranda bitişe kalan mesafe gösterilsin. Veri: bitiş uyarısında (`t: "avgB"`) `a` = başlangıcın kimliği, `m` = yol boyunca başlangıç→bitiş mesafesi (metre). Hız sınırı başlangıçtaki `hiz`. Duyurulacak mesafe: başlangıçta `tm` (tabelada yazan, elle girilmiş) varsa o, yoksa bitişin `m`'si. Eşleştirme artık `a` ile yapılabilir (en yakın başlangıcı aramaya gerek yok). | ⬜ |
 | 2 | **Yol türü adları değişti (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Eski adlar (`ekspres`, `ana`, `ikincil`, `ucuncul`, `yerel`, `konut`, `yasam`, `servis`) artık yok. Rampa ayrı tür değil: `bag: 1`. Caradar yolları türe göre çiziyorsa bu adları tanımalı. | ⬜ |
 | 3 | **Uyarı ve tabelalarda `d` alanı:** Bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ⬜ (bilgi) |
 | 4 | **Ad önerisi:** `seyyar` → "Sık kurulan seyyar radar noktası". `edsRed` → "Kırmızı ışık ihlal kamerası" (editörde trafik ışığına bağlı eklenir). | ⬜ |

@@ -45,7 +45,7 @@ Değeri olmayan alan yazılmaz. Düzenleyicide başka anahtarlar da eklenebilir.
 ### Uyarılar (`u`)
 `t`: Caradar'daki tür anahtarları — `radar`, `seyyar`, `edsRed`, `avgA`, `avgB`, `polis`, `kasis`, `cukur`, `viraj`, `okul`, `yaya`, `kaza`, `kazab`, `isik`, `isikU`, `hizsin`.
 `yon`: uyarının geçerli olduğu gidiş yönü (derece, kuzey=0; yoksa iki yön), `hiz`: sınır (km/s).
-Ortalama hız: bitiş (`avgB`) başlangıca (`avgA`) bağlıdır: `a` = başlangıcın `id`'si, `m` = yol boyunca başlangıç→bitiş mesafesi (metre; yol bağlantısı bulunamazsa yazılmaz). Hız sınırı başlangıcın `hiz`'idir.
+Ortalama hız: bitiş (`avgB`) başlangıca (`avgA`) bağlıdır: `a` = başlangıcın `id`'si, `m` = yol boyunca başlangıç→bitiş mesafesi (metre; yol bağlantısı bulunamazsa yazılmaz). Hız sınırı başlangıcın `hiz`'idir. Başlangıçta `tm` varsa tabelada yazan mesafedir (metre, elle girilir); duyuru ve ekran için önce `tm`, yoksa bitişin `m`'si kullanılır.
 
 `d`: bağlı olduğu yol noktasının kimliği. Uyarı ve tabelalar yol noktalarına bağlıdır; `lat`/`lon` her zaman o noktanın konumudur (okuyan uygulama `d`'yi bilmek zorunda değil). Aynı noktada birden çok uyarı/tabela olabilir.
 
