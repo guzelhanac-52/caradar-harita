@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.15";
+const SURUM = "v0.16";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -557,16 +557,19 @@ function yonHtml(p) {
 /* ---------- ortalama hız: başlangıç → bitiş bağı ---------- */
 const km = m => (m / 1000).toFixed(1).replace(".", ",") + " km";
 // yol boyunca en kısa mesafe (tek yönlere uyarak), bulunamazsa null
-function yolMesafe(from, to, max = 60000) {
-  if (from == null || to == null) return null; if (from === to) return 0;
-  const D = new Map([[from, 0]]), done = new Set(), h = [[0, from]];
+function yolMesafe(from, to, max) { const r = yolBul(from, to, max); return r ? r.m : null; }
+// en kısa yol: { m: metre, yol: [nokta id...] }
+function yolBul(from, to, max = 60000) {
+  if (from == null || to == null) return null; if (from === to) return { m: 0, yol: [from] };
+  const D = new Map([[from, 0]]), P = new Map(), done = new Set(), h = [[0, from]];
   const push = (d, n) => { h.push([d, n]); let i = h.length - 1; while (i > 0) { const q = (i - 1) >> 1; if (h[q][0] <= h[i][0]) break; [h[q], h[i]] = [h[i], h[q]]; i = q; } };
   const pop = () => { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < h.length && h[l][0] < h[m][0]) m = l; if (r < h.length && h[r][0] < h[m][0]) m = r; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return top; };
   while (h.length) {
     const [d, n] = pop(); if (done.has(n)) continue; done.add(n);
-    if (n === to) return Math.round(d); if (d > max) return null;
+    if (n === to) { const yol = [n]; let k = n; while (P.has(k)) { k = P.get(k); yol.push(k); } return { m: Math.round(d), yol: yol.reverse() }; }
+    if (d > max) return null;
     const a = v.e.get(n); if (!a) continue;
-    const rel = m => { if (done.has(m)) return; const b = v.e.get(m); if (!b) return; const nd = d + dist(a.lat, a.lon, b.lat, b.lon); if (nd < (D.get(m) ?? Infinity)) { D.set(m, nd); push(nd, m); } };
+    const rel = m => { if (done.has(m)) return; const b = v.e.get(m); if (!b) return; const nd = d + dist(a.lat, a.lon, b.lat, b.lon); if (nd < (D.get(m) ?? Infinity)) { D.set(m, nd); P.set(m, n); push(nd, m); } };
     for (const w of v.parents(n)) {
       if (w.tg.tur === "yaya") continue;
       for (let i = 0; i < w.n.length; i++) if (w.n[i] === n) { if (i + 1 < w.n.length && w.tg.tek !== -1) rel(w.n[i + 1]); if (i > 0 && w.tg.tek !== 1) rel(w.n[i - 1]); }
@@ -606,6 +609,9 @@ function esleTik(t) {
   });
   setMode("gez"); if (id) { select({ k: "u", id }); const b = v.e.get(id); toast(b.m != null ? `Bitiş eklendi: yol boyunca ${km(b.m)}` : "Bitiş eklendi ama yol boyunca bağlantı bulunamadı; yönleri kontrol et", b.m == null); }
 }
+// haritada boyamak için başlangıç→bitiş yolu (değişiklik olunca yeniden bulunur)
+const ortYolCache = new Map();
+H.ortYol = (a, b) => { const k = a.d + ">" + b.d; if (!ortYolCache.has(k)) ortYolCache.set(k, yolBul(a.d, b.d)?.yol || null); return ortYolCache.get(k); };
 // başlangıç ya da bitiş taşınınca mesafeyi yenile (açık işlemin içinde)
 function ortMesafeYenile(e) {
   const ciftler = e.t === "avgA" ? v.bitisler(e.id).map(b => [e, b]) : e.t === "avgB" && e.a != null && v.e.get(e.a) ? [[v.e.get(e.a), e]] : [];
@@ -847,7 +853,7 @@ function onView() {
   const c = H.center(); store.set("view", { lat: c.lat, lon: c.lon, z: H.z });
 }
 H.onView = onView;
-v.onChange = () => { kindCount = null; validateSel(); updateTop(); if (!draw) renderSide(); H.redraw(); saveDraftSoon(); };
+v.onChange = () => { kindCount = null; ortYolCache.clear(); validateSel(); updateTop(); if (!draw) renderSide(); H.redraw(); saveDraftSoon(); };
 
 /* ---------- taslak (kaydedilmemiş değişiklikler cihazda) ---------- */
 const idb = (() => {

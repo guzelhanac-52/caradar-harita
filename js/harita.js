@@ -332,11 +332,20 @@ export class Harita {
     const grp = new Map(), pos = new Map(); this._ppos = pos;
     for (const p of pts) { const k = p.d != null ? "d" + p.d : "p" + p.id; let a = grp.get(k); if (!a) grp.set(k, a = []); a.push(p); }
     for (const a of grp.values()) { a.sort((p, q) => p.id - q.id); a.forEach((p, i) => pos.set(p.id, [this.sx(p.x) + (i - (a.length - 1) / 2) * sz * 0.95, this.sy(p.y)])); }
-    // ortalama hız: başlangıç–bitiş arası kesikli çizgi
-    const esler = new Set(); for (const p of pts) if (p.t === "avgB" && p.a != null) esler.add(p);
+    // ortalama hız: başlangıçtan bitişe yol boyunca boyalı şerit
+    const esler = new Set();
+    for (const p of pts) { if (p.t === "avgB" && p.a != null) esler.add(p); if (p.t === "avgA") for (const q of this.v.bitisler(p.id)) esler.add(q); }
     if (st.selPoint) { const sp = this.v.e.get(st.selPoint); if (sp && sp.t === "avgB" && sp.a != null) esler.add(sp); if (sp && sp.t === "avgA") for (const q of this.v.bitisler(sp.id)) esler.add(q); }
-    c.save(); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = "rgba(29,91,184,.9)";
-    for (const b of esler) { const a = this.v.e.get(b.a); if (!a) continue; const pa = pos.get(a.id) || [this.sx(a.x), this.sy(a.y)], pb = pos.get(b.id) || [this.sx(b.x), this.sy(b.y)]; c.beginPath(); c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.stroke(); }
+    c.save(); c.lineCap = "round"; c.lineJoin = "round";
+    for (const b of esler) {
+      const a = this.v.e.get(b.a); if (!a) continue;
+      const yol = a.d != null && b.d != null && this.ortYol ? this.ortYol(a, b) : null;
+      const sec = st.selPoint === a.id || st.selPoint === b.id;
+      c.beginPath();
+      if (yol && yol.length > 1) { yol.forEach((id, i) => { const n = this.v.e.get(id); if (!n) return; const x = this.sx(n.x), y = this.sy(n.y); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.setLineDash([]); c.lineWidth = Math.max(8, 14 * this.widthF()); c.strokeStyle = sec ? "rgba(40,110,255,.6)" : "rgba(40,110,255,.38)"; }
+      else { const pa = pos.get(a.id) || [this.sx(a.x), this.sy(a.y)], pb = pos.get(b.id) || [this.sx(b.x), this.sy(b.y)]; c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = "rgba(220,60,40,.9)"; }
+      c.stroke();
+    }
     c.restore();
     for (const p of pts) {
       const [x, y] = pos.get(p.id);
