@@ -300,6 +300,18 @@ export class Harita {
       if (s.k === "vertex") { const n = this.v.e.get(s.id); c.beginPath(); c.arc(this.sx(n.x), this.sy(n.y), 10, 0, 7); c.stroke(); }
       else if (s.k === "way") { c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke(); }
     }
+    // seçili tek yolun uçlarında A / B
+    if (st.selWays && st.selWays.size === 1) {
+      const w = this.v.e.get([...st.selWays][0]);
+      if (w && w.k === "y" && w.n.length > 1) {
+        const A = this.v.e.get(w.n[0]), B = this.v.e.get(w.n[w.n.length - 1]);
+        if (A && B && !(A === B)) for (const [n, t] of [[A, "A"], [B, "B"]]) {
+          const x = this.sx(n.x), y = this.sy(n.y) - 18;
+          c.beginPath(); c.arc(x, y, 10, 0, 7); c.fillStyle = "#f6634f"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke();
+          c.fillStyle = "#fff"; c.font = "bold 12px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, x, y + 0.5);
+        }
+      }
+    }
     if (st.konum) { const x = this.sx(mx(st.konum.lon)), y = this.sy(my(st.konum.lat)); c.beginPath(); c.arc(x, y, 8, 0, 7); c.fillStyle = "#fff"; c.fill(); c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fillStyle = "#1a73e8"; c.fill(); }
     if (st.cursorDot) { c.beginPath(); c.arc(st.cursorDot.x, st.cursorDot.y, 4, 0, 7); c.fillStyle = "#f6634f"; c.fill(); }
   }

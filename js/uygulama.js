@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.2";
+const SURUM = "v0.3";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -374,6 +374,7 @@ function doRedo() { if (draw) return; const h = v.redo(); if (h) toast("Yinelend
 /* ---------- yan panel ---------- */
 function renderSide() {
   const el = $("yanIc"); const a = document.activeElement; const keep = a && el.contains(a) && a.dataset.k ? a.dataset.k : null;
+  const gel = el.querySelector("details.gelismis")?.open;
   validateSel();
   if (!sel) el.innerHTML = sideSearch();
   else if (sel.k === "y") el.innerHTML = sideWay(v.e.get(sel.id));
@@ -382,6 +383,7 @@ function renderSide() {
   else if (sel.k === "l") el.innerHTML = sideSign(v.e.get(sel.id));
   else if (sel.k === "o") el.innerHTML = sideObject(v.e.get(sel.id));
   bindSide(el);
+  if (gel) { const g = el.querySelector("details.gelismis"); if (g) g.open = true; }
   if (keep) { const i = el.querySelector(`[data-k="${keep}"]`); if (i && i.type !== "button") i.focus(); }
   $("merkez").classList.toggle("yanacik", !!sel && narrow());
 }
@@ -418,30 +420,30 @@ function sideSearch() {
 let kindCount = null;
 function countKind(k) { if (!kindCount) { kindCount = { n: 0, y: 0, u: 0, l: 0 }; for (const e of v.e.values()) kindCount[e.k]++; } return kindCount[k]; }
 
+const TUR_SIRA = ["otoyol", "sehirlerarasi", "anacadde", "cadde", "sokak", "icyol", "ozelicyol", "toprak", "yaya"];
+const YOL_HIZ = [30, 50, 70, 82, 90, 110, 120, 130, 140];
+const NOLU = { otoyol: 1, sehirlerarasi: 1 };
 function sideWay(w) {
-  const T = TUR[w.tg.tur] || TUR.sokak, tg = w.tg;
-  const turList = turAcik ? `<div class="turler">${Object.entries(TUR).reverse().map(([k, t]) => `<button data-tur="${k}" class="${k === tg.tur ? "sec" : ""}">${swatch(k)}${esc(t.ad)}</button>`).join("")}</div>
+  const tg = w.tg;
+  const turList = turAcik ? `<div class="turler">${TUR_SIRA.filter(k => TUR[k]).map(k => `<button data-tur="${k}" class="${k === tg.tur ? "sec" : ""}">${swatch(k)}${esc(TUR[k].ad)}</button>`).join("")}</div>
     <label class="cb"><input type="checkbox" data-k="bag" ${tg.bag ? "checked" : ""}> Rampa / giriş-çıkış yolu</label>` : "";
-  const hizlar = [20, 30, 50, 70, 82, 90, 110, 120, 140];
+  const disi = tg.hiz != null && !YOL_HIZ.includes(tg.hiz);
   const tags = Object.entries(tg).map(([k, val]) => `${k}=${val}`).join("\n");
+  const yapi = tg.kopru ? "kopru" : tg.tunel ? "tunel" : "";
   return head(wayTitle(w)) + `<div class="yan-ic">
-    <button class="onayar" data-act="tur">${swatch(tg.tur)}<b>${esc(turAd(w))}</b><small>${turAcik ? "Kapat" : "Türü değiştir"}</small></button>
+    <div class="alan">Tür<button class="onayar" data-act="tur">${swatch(tg.tur)}<b>${esc(turAd(w))}</b><small>${turAcik ? "Kapat" : "Değiştir"}</small></button></div>
     ${turList}
     <label class="alan">Ad<input type="text" data-k="ad" value="${esc(tg.ad || "")}" placeholder="ör. Atatürk Bulvarı"></label>
-    <label class="alan">Yol numarası<input type="text" data-k="no" value="${esc(tg.no || "")}" placeholder="ör. O-20, D200"></label>
-    <div class="alan">Şerit sayısı (bir yön için değil, toplam)<div class="adim"><button data-adim="serit,-1">−</button><input type="number" min="1" max="12" data-k="serit" value="${tg.serit || ""}" placeholder="?"><button data-adim="serit,1">+</button></div></div>
-    <div class="alan">Hız sınırı (km/s)<div class="adim"><button data-adim="hiz,-10">−</button><input type="number" min="5" max="160" step="5" data-k="hiz" value="${tg.hiz || ""}" placeholder="?"><button data-adim="hiz,10">+</button></div>
-      <div class="hizlar">${hizlar.map(h => `<button data-hiz="${h}" class="${tg.hiz === h ? "sec" : ""}">${h}</button>`).join("")}<button data-hiz="">Sil</button></div></div>
-    <div class="alan">Genişlik (metre)<div class="adim"><button data-adim="gen,-0.5">−</button><input type="number" min="1" max="80" step="0.5" data-k="gen" value="${tg.gen || ""}" placeholder="?"><button data-adim="gen,0.5">+</button></div></div>
-    <div class="alan">Tek yön<div class="seg">${[["", "Hayır"], ["1", "Evet →"], ["-1", "Ters ←"]].map(([val, ad]) => `<button data-tek="${val}" class="${String(tg.tek || "") === val ? "sec" : ""}">${ad}</button>`).join("")}</div></div>
-    <div class="cbs">
-      <label class="cb"><input type="checkbox" data-k="donel" ${tg.donel ? "checked" : ""}> Dönel kavşak</label>
-      <label class="cb"><input type="checkbox" data-k="kopru" ${tg.kopru ? "checked" : ""}> Köprü</label>
-      <label class="cb"><input type="checkbox" data-k="tunel" ${tg.tunel ? "checked" : ""}> Tünel</label>
-    </div>
+    ${NOLU[tg.tur] ? `<label class="alan">Yol numarası<input type="text" data-k="no" value="${esc(tg.no || "")}" placeholder="ör. O-20, D200"></label>` : ""}
+    <div class="alan">Şerit sayısı (toplam)<div class="adim"><button data-adim="serit,-1">−</button><input type="number" min="1" max="12" data-k="serit" value="${tg.serit || ""}" placeholder="?"><button data-adim="serit,1">+</button></div></div>
+    <div class="alan">Hız sınırı (km/s)${disi ? ` <span class="disi">liste dışı: ${esc(String(tg.hiz))}</span>` : ""}
+      <div class="hizlar">${YOL_HIZ.map(h => `<button data-hiz="${h}" class="${tg.hiz === h ? "sec" : ""}">${h}</button>`).join("")}${tg.hiz != null ? `<button data-hiz="" class="sil">Kaldır</button>` : ""}</div></div>
+    <div class="alan">Yön<div class="seg"><button data-yontip="cift" class="${tg.tek ? "" : "sec"}">Çift yön</button><button data-yontip="tek" class="${tg.tek ? "sec" : ""}">Tek yön</button></div>
+      ${tg.tek ? `<div class="seg ikinci"><button data-tek="1" class="${tg.tek === 1 ? "sec" : ""}">A → B</button><button data-tek="-1" class="${tg.tek === -1 ? "sec" : ""}">B → A</button></div><small class="ipucu">A ve B, haritada yolun uçlarında yazıyor.</small>` : ""}</div>
+    <div class="alan">Köprü / Tünel<div class="seg">${[["", "Yok"], ["kopru", "Köprü"], ["tunel", "Tünel"]].map(([k, ad]) => `<button data-yapi="${k}" class="${yapi === k ? "sec" : ""}">${ad}</button>`).join("")}</div></div>
     ${opsHtml()}
-    <h3>Tüm bilgiler (anahtar=değer)</h3>
-    <textarea rows="${Math.min(10, Object.keys(tg).length + 1)}" data-act="etiket" spellcheck="false">${esc(tags)}</textarea>
+    <details class="gelismis"><summary>Gelişmiş (tüm bilgiler)</summary>
+    <textarea rows="${Math.min(10, Object.keys(tg).length + 1)}" data-act="etiket" spellcheck="false">${esc(tags)}</textarea></details>
     <div class="kunye">${fmtM(wayLen(w))} · ${w.n.length} nokta · #${w.id}</div>
   </div>`;
 }
@@ -508,6 +510,8 @@ function bindSide(el) {
     if (d.adim) { const [k, s] = d.adim.split(","); const cur = e0.tg[k] || (k === "hiz" ? 50 : k === "serit" ? 1 : 6); let nv = Math.round((cur + +s) * 10) / 10; if (nv <= 0) nv = null; setTag(e0.id, k, nv); return; }
     if (d.hiz != null) { setTag(e0.id, "hiz", d.hiz ? +d.hiz : null); return; }
     if (d.tek != null) { setTag(e0.id, "tek", d.tek ? +d.tek : null); return; }
+    if (d.yontip) { if (d.yontip === "cift") setTag(e0.id, "tek", null); else if (!e0.tg.tek) setTag(e0.id, "tek", 1); return; }
+    if (d.yapi != null) { const nw = clone(e0); delete nw.tg.kopru; delete nw.tg.tunel; if (d.yapi) nw.tg[d.yapi] = 1; edit("Köprü / tünel değişti", () => v.put(nw)); return; }
     if (d.ut) { const patch = { t: d.ut }; if (!UYARI[d.ut].lim) patch.hiz = null; setPoint(e0.id, patch, "Uyarı türü değişti"); turAcik = false; return renderSide(); }
     if (d.padim) { const [k, s] = d.padim.split(","); let nv = (e0[k] || 50) + +s; if (nv <= 0) nv = null; setPoint(e0.id, { [k]: nv }, "Hız sınırı değişti"); return; }
     if (d.phiz) { setPoint(e0.id, { hiz: +d.phiz }, "Hız sınırı değişti"); return; }
@@ -545,6 +549,7 @@ function applyTagText(w, txt) {
     tg[k] = /^-?\d+(\.\d+)?$/.test(raw) && k !== "ad" && k !== "no" ? +raw : raw;
   }
   if (!tg.tur) tg.tur = w.tg.tur || "sokak";
+  if (!TUR[tg.tur]) { toast("Bilinmeyen yol türü: " + tg.tur); return renderSide(); }
   const nw = clone(w); nw.tg = tg; edit("Yol bilgileri değişti", () => v.put(nw));
 }
 

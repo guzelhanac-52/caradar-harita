@@ -5,8 +5,8 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | # | Konu | Durum | Sürüm |
 |---|---|---|---|
 | 1 | Yol türleri güncellendi | ✅ Bitti | v0.2 |
-| 2 | Yol düzenleme ekranı kontrol / düzeltme | ⏳ Sırada | |
-| 3 | Şerit bilgisinin tartışılması | ⬜ | |
+| 2 | Yol düzenleme ekranı kontrol / düzeltme | ✅ Bitti | v0.3 |
+| 3 | Şerit bilgisinin tartışılması | ⏳ Sırada | |
 | 4 | Haritaya nesne / yol ekleme sisteminin kontrolü | ⬜ | |
 | 5 | Trafik tabela türleri | ⬜ | |
 | 6 | Yön tabelası ekleyebilme, düzenleyebilme | ⬜ | |
