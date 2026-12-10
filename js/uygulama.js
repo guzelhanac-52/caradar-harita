@@ -1,9 +1,9 @@
-/* Caradar Harita Düzenleyici — ana uygulama */
+/* Caradar ME Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.6";
+const SURUM = "v0.7";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -659,7 +659,7 @@ function updateTop() {
   const u = v.undoS[v.undoS.length - 1], r = v.redoS[v.redoS.length - 1];
   $("bGeri").disabled = !u && !(draw && draw.steps); $("bIleri").disabled = !r;
   $("bGeri").title = u ? `Geri al: ${u.label} (Ctrl+Z)` : "Geri al (Ctrl+Z)"; $("bIleri").title = r ? `Yinele: ${r.label} (Ctrl+Shift+Z)` : "Yinele";
-  document.title = (c ? `(${c}) ` : "") + "Caradar Harita";
+  document.title = (c ? `(${c}) ` : "") + "Caradar ME";
 }
 function onView() {
   $("yakin").hidden = H.z >= 16;

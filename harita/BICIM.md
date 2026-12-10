@@ -1,6 +1,6 @@
 # Caradar harita biçimi (sürüm 1)
 
-Bu klasör Caradar Harita uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı biçimde caradar deposunun harita/ klasörüne kopyalanır.
+Bu klasör Caradar ME uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı biçimde caradar deposunun harita/ klasörüne kopyalanır.
 İlk veri Ankara için OpenStreetMap'ten bir kez alındı (ODbL); sonrası tamamen bu dosyalarla yönetilir, OSM ile bağlantı yoktur.
 
 ## meta.json

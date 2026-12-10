@@ -1,6 +1,6 @@
 {
-  "name": "Caradar Harita",
-  "short_name": "Harita",
+  "name": "Caradar ME",
+  "short_name": "Caradar ME",
   "description": "Caradar için Ankara yol haritası düzenleyici",
   "lang": "tr",
   "start_url": "./",
