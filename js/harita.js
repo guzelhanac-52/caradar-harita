@@ -326,8 +326,16 @@ export class Harita {
       p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : p.k === "o" ? this.goster.nesne !== false && z >= 14 : this.goster.tabela);
   }
   drawPoints(c) {
-    const st = this.st, z = this.z; const pts = this.visiblePoints(); this._pts = pts;
+    const st = this.st, z = this.z; let pts = this.visiblePoints();
     const sz = z >= 17 ? 30 : z >= 15 ? 24 : 18;
+    // ışık + ihlal kamerası aynı noktadaysa tek tabela: ışık, kamera simgesiyle çizilir
+    const kamera = new Map();
+    for (const p of pts) if (p.t === "edsRed" && p.d != null) kamera.set(p.d, p);
+    if (kamera.size) {
+      const isikli = new Set(); for (const p of pts) if (p.t === "isik" && kamera.has(p.d)) isikli.add(p.d);
+      pts = pts.filter(p => !(p.t === "edsRed" && isikli.has(p.d)));
+    }
+    this._pts = pts;
     // aynı noktadakiler yan yana
     const grp = new Map(), pos = new Map(); this._ppos = pos;
     for (const p of pts) { const k = p.d != null ? "d" + p.d : "p" + p.id; let a = grp.get(k); if (!a) grp.set(k, a = []); a.push(p); }
@@ -357,7 +365,8 @@ export class Harita {
     for (const p of pts) {
       const [x, y] = pos.get(p.id);
       if (p.id === st.selPoint || p.id === st.hoverPoint) { c.beginPath(); c.arc(x, y, sz * 0.72, 0, 7); c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.75)"; c.fill(); }
-      const im = svgImg(this.pointSvg(p), () => this.redraw());
+      const kp = p.t === "isik" && p.d != null ? kamera.get(p.d) : null;
+      const im = svgImg(this.pointSvg(kp || p), () => this.redraw());
       if (im) c.drawImage(im, x - sz / 2, y - sz / 2, sz, sz);
       else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#e33"; c.fill(); }
     }
