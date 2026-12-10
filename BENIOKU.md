@@ -14,9 +14,12 @@ Caradar'dan bağımsız, kendi ikonuyla kurulan harita düzenleyici (iD benzeri)
 
 ## Kullanım
 Yola tıkla → ad, tür, şerit, hız sınırı, genişlik. Noktayı sürükle → kavşaktaki yollar birlikte gelir.
-Böl (X), Ayır (D), Birleştir (C), Ters çevir (V), Sil (Del). Üstte Yol çiz (2), Uyarı (3), Tabela (4), Nesne (5): çöp kovası gibi kendi nesne türlerini tanımlayıp ekle.
+Böl (X), Ayır (D), Birleştir (C), Ters çevir (V), Sil (Del). Üstte Yol çiz (2), Uyarı (3), Tabela (4). Nesne düğmesi, sisteme nesne türü (js/nesneler.js) eklenince görünür.
 Arka plan: Esri / Bing uydu; "Arka plan kaydırma" yalnız uyduyu kaydırır.
 
 ## Geliştirme
 Derleme yok. Yerelde: `python3 -m http.server` → `http://localhost:8000/?yerel` (harita yerel klasörden okunur, kaydedilmez).
 Harita biçimi: `harita/BICIM.md`. İlk veri `araclar/osm_donustur.py` ile bir kez üretildi.
+
+## Sürüm
+Sol üstte görünür (`js/uygulama.js` → `SURUM`). Her güncellemede artırılır (v0.1, v0.2, …); commit mesajı sürümle başlar.

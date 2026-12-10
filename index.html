@@ -67,6 +67,7 @@
     </header>
 
     <div id="harita" aria-label="Harita"></div>
+    <div id="surum"></div>
     <div id="cizBar" hidden><span id="cizTxt">Yolun ilk noktasını koy</span><button id="cizBitir" class="btn">Bitir</button><button id="cizIptal" class="btn">Vazgeç</button></div>
     <div id="yakin" hidden>Düzenlemek için yakınlaştır</div>
 
@@ -147,7 +148,7 @@
         <h3>Kısayollar</h3>
         <table>
           <tr><td><kbd>2</kbd></td><td>Yol çiz</td></tr>
-          <tr><td><kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd></td><td>Uyarı / tabela / nesne ekle</td></tr>
+          <tr><td><kbd>3</kbd> / <kbd>4</kbd></td><td>Uyarı / tabela ekle</td></tr>
           <tr><td><kbd>X</kbd></td><td>Böl (yolu seçili noktada ikiye ayır)</td></tr>
           <tr><td><kbd>D</kbd></td><td>Ayır (kavşaktaki ortak noktayı kopar)</td></tr>
           <tr><td><kbd>C</kbd></td><td>Birleştir (uç uca iki yol)</td></tr>
@@ -176,7 +177,7 @@
 </div>
 
 <div id="modal" hidden></div>
-<div id="yukleme"><div class="kutu"><b>Caradar Harita</b><p id="yukTxt">Harita yükleniyor…</p><div class="bar"><i id="yukBar"></i></div><div id="yukBtn"></div></div></div>
+<div id="yukleme"><div class="kutu"><b>Caradar Harita</b> <small id="yukSurum"></small><p id="yukTxt">Harita yükleniyor…</p><div class="bar"><i id="yukBar"></i></div><div id="yukBtn"></div></div></div>
 
 <script type="module" src="js/uygulama.js"></script>
 </body>

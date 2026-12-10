@@ -168,11 +168,6 @@ export class Veri {
   }
   resetBase() { this.orig.clear(); this.undoS.length = 0; this.redoS.length = 0; this.onChange(); }
 
-  /* ---------- nesne türleri (meta.json içinde saklanır) ---------- */
-  loadTypes(list) { for (const t of list || []) this._set(Object.assign({}, t, { k: "t" })); }
-  types() { return [...this.e.values()].filter(e => e.k === "t").sort((a, b) => a.id - b.id); }
-  typesJson() { return this.types().map(t => pick(t, ["id", "ad", "sekil", "renk", "yazi", "resim"])); }
-
   /* ---------- karolara böl ve yaz ---------- */
   tileKey(lat, lon) { const m = this.meta; return Math.floor((lat - m.kutu[0]) / m.karo) + "_" + Math.floor((lon - m.kutu[1]) / m.karo); }
   serializeAll() {

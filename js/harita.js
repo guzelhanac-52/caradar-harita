@@ -1,6 +1,7 @@
 /* Harita görünümü: arka plan (uydu) + yollar + uyarılar/tabelalar, tuval (canvas) üzerinde. */
 import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
 import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
+import { NESNE } from "./nesneler.js";
 
 const EARTH = 40075016.686;
 const quad = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) { const m = 1 << (i - 1); q += ((x & m) ? 1 : 0) + ((y & m) ? 2 : 0); } return q; };
@@ -27,9 +28,7 @@ export function uyariSvg(u) {
   return IC[u.t] || IC.kaza;
 }
 
-// Kendi nesne türlerin: şekil + renk + kısa yazı, ya da yüklediğin resim
-export const SEKIL = { daire: "Daire", kare: "Kare", elmas: "Elmas", ucgen: "Üçgen" };
-export const RENKLER = ["#1d5bb8", "#0f7a46", "#d92d2f", "#f39c12", "#8e44ad", "#7a4a24", "#555555", "#111111"];
+// Nesne simgesi: şekil + renk + kısa yazı (türler js/nesneler.js içinde)
 export function nesneSvg(t) {
   if (!t) return '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#999" stroke="#fff" stroke-width="3"/><text x="20" y="26" font-size="16" font-weight="700" font-family="Arial" text-anchor="middle" fill="#fff">?</text></svg>';
   if (t.resim) return `<svg viewBox="0 0 40 40"><image href="${t.resim}" x="0" y="0" width="40" height="40" preserveAspectRatio="xMidYMid meet"/></svg>`;
@@ -264,7 +263,7 @@ export class Harita {
       }
     }
   }
-  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? nesneSvg(this.v.e.get(p.t)) : signMini(p); }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? nesneSvg(NESNE[p.t]) : signMini(p); }
   visiblePoints() {
     const z = this.z; if (z < 13) return [];
     const m = 30 / this.scale;

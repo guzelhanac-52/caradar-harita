@@ -1,6 +1,9 @@
 /* Caradar Harita Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
-import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg, SEKIL, RENKLER } from "./harita.js";
+import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
+import { NESNE, nesneListesi } from "./nesneler.js";
+
+const SURUM = "v0.1";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -20,7 +23,7 @@ const YEREL = new URLSearchParams(location.search).has("yerel");
 let depo = YEREL ? new YerelDepo(cfg) : new Depo(cfg);
 const v = new Veri();
 const H = new Harita($("harita"), v);
-let yuklu = { sha: null, base: new Map(), hashes: new Map(), turHash: "" }; // yüklenen sürüm
+let yuklu = { sha: null, base: new Map(), hashes: new Map() }; // yüklenen sürüm
 let mode = "gez", sel = null, draw = null, aramaTxt = "", turAcik = false;
 
 /* ---------- küçük yardımcılar ---------- */
@@ -175,79 +178,23 @@ function placePoint(k, x, y) {
   setMode("gez"); select({ k, id }, { turAc: k === "u" });
   if (k === "l") setTimeout(() => { const i = document.querySelector(".tsatir input"); i && i.focus(); }, 50);
 }
-/* ---------- nesneler (kendi türlerin) ---------- */
+/* ---------- nesneler (türler sistemde tanımlı: js/nesneler.js) ---------- */
 function placeObject(x, y) {
+  const keys = Object.keys(NESNE); if (!keys.length) { setMode("gez"); return; }
   if (H.z < 15) { toast("Eklemek için yakınlaştır"); return; }
-  const l = H.ll(x, y);
-  const put = tid => {
-    const id = v.newId();
-    edit("Nesne eklendi", () => v.put({ id, k: "o", t: tid, lat: r6(l.lat), lon: r6(l.lon) }));
-    store.set("sonTur", tid); setMode("gez"); select({ k: "o", id });
-  };
-  const types = v.types();
-  if (!types.length) { openTypeEditor(null, put); return; }
-  const last = store.get("sonTur", null);
-  put(types.some(t => t.id === last) ? last : types[0].id);
+  const l = H.ll(x, y), id = v.newId(), last = store.get("sonTur", null);
+  edit("Nesne eklendi", () => v.put({ id, k: "o", t: NESNE[last] ? last : keys[0], lat: r6(l.lat), lon: r6(l.lon) }));
+  setMode("gez"); select({ k: "o", id });
 }
-const typeImg = t => `<img alt="" src="${svgData(nesneSvg(t))}">`;
 function sideObject(o) {
-  const t = v.e.get(o.t);
+  const t = NESNE[o.t];
   return head(t ? t.ad : "Nesne", `<img class="ikon" alt="" src="${svgData(nesneSvg(t))}">`) + `<div class="yan-ic">
     <h3>Tür</h3>
-    <div class="turler">${v.types().map(tt => `<button data-nt="${tt.id}" class="${tt.id === o.t ? "sec" : ""}">${typeImg(tt)}${esc(tt.ad)}</button>`).join("")}</div>
-    <div class="satir"><button class="btn" data-act="yenitur">+ Yeni tür</button>${t ? `<button class="btn" data-act="turduzenle">"${esc(t.ad)}" türünü düzenle</button>` : ""}</div>
+    <div class="turler">${nesneListesi().map(tt => `<button data-nt="${esc(tt.id)}" class="${tt.id === o.t ? "sec" : ""}"><img alt="" src="${svgData(nesneSvg(tt))}">${esc(tt.ad)}</button>`).join("")}</div>
     <label class="alan">Not<input type="text" data-k="not" value="${esc(o.not || "")}" placeholder="isteğe bağlı"></label>
     ${opsHtml()}
     <div class="kunye">Sürükleyerek taşı. ${o.lat.toFixed(6)}, ${o.lon.toFixed(6)} · #${o.id}</div>
   </div>`;
-}
-// Nesne türü oluştur / düzenle. bitince(tid) yeni tür kaydedilince çağrılır.
-function openTypeEditor(t, bitince) {
-  const st = t ? { ad: t.ad, sekil: t.sekil || "daire", renk: t.renk || RENKLER[0], yazi: t.yazi || "", resim: t.resim || "" } : { ad: "", sekil: "daire", renk: RENKLER[0], yazi: "", resim: "" };
-  const kullanan = t ? [...v.e.values()].filter(e => e.k === "o" && e.t === t.id).length : 0;
-  modal(`<div class="yan-bas"><h2>${t ? "Nesne türünü düzenle" : "Yeni nesne türü"}</h2><button class="kapat" id="ntKapat"><svg><use href="#i-kapat"/></svg></button></div><div class="ic">
-    <div class="tur-on"><img id="ntOn" alt=""></div>
-    <label class="alan">Adı<input type="text" id="ntAd" placeholder="ör. Çöp kovası" value="${esc(st.ad)}"></label>
-    <div class="alan">Şekil<div class="seg" id="ntSekil">${Object.entries(SEKIL).map(([k, a]) => `<button data-s="${k}">${a}</button>`).join("")}</div></div>
-    <div class="alan">Renk<div class="renkler yuvarlak" id="ntRenk">${RENKLER.map(r => `<button data-r="${r}" style="background:${r}" title="${r}"></button>`).join("")}</div></div>
-    <label class="alan">Simgedeki yazı (en çok 3 harf ya da bir emoji)<input type="text" id="ntYazi" maxlength="6" value="${esc(st.yazi)}" placeholder="ör. Ç ya da 🗑"></label>
-    <div class="alan">Ya da kendi resmin<div class="satir" style="margin-top:4px"><label class="btn">Resim seç<input type="file" accept="image/*" id="ntDosya" hidden></label><button class="btn" id="ntResimSil">Resmi kaldır</button></div></div>
-    <p class="not">Bu tür haritayla birlikte kaydedilir. "Caradar'a aktar" ile Caradar'a gider; görünüp görünmeyeceğini Caradar'da seçersin.</p>
-    ${kullanan ? `<p class="not">Haritada bu türden ${kullanan} nesne var.</p>` : ""}
-    <div class="satir"><button class="btn pri" id="ntKaydet">Kaydet</button><button class="btn" id="ntIptal">Vazgeç</button>${t ? `<button class="btn kirmizi" id="ntSil">Türü sil</button>` : ""}</div></div>`);
-  const upd = () => {
-    $("ntOn").src = svgData(nesneSvg(st));
-    for (const b of $("ntSekil").children) b.classList.toggle("sec", b.dataset.s === st.sekil);
-    for (const b of $("ntRenk").children) b.classList.toggle("sec", b.dataset.r === st.renk);
-    $("ntResimSil").disabled = !st.resim;
-  };
-  upd();
-  $("ntSekil").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { st.sekil = b.dataset.s; st.resim = ""; upd(); } };
-  $("ntRenk").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { st.renk = b.dataset.r; st.resim = ""; upd(); } };
-  $("ntYazi").oninput = () => { st.yazi = [...$("ntYazi").value.trim()].slice(0, 3).join(""); upd(); };
-  $("ntResimSil").onclick = () => { st.resim = ""; upd(); };
-  $("ntDosya").onchange = () => {
-    const f = $("ntDosya").files[0]; if (!f) return;
-    const img = new Image(); img.onload = () => {
-      const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
-      const k = Math.min(64 / img.width, 64 / img.height), w = img.width * k, h = img.height * k;
-      x.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h); st.resim = c.toDataURL("image/png"); URL.revokeObjectURL(img.src); upd();
-    };
-    img.onerror = () => toast("Resim açılamadı", true);
-    img.src = URL.createObjectURL(f);
-  };
-  $("ntKapat").onclick = $("ntIptal").onclick = closeModal;
-  $("ntKaydet").onclick = () => {
-    st.ad = $("ntAd").value.trim(); if (!st.ad) { toast("Türe bir ad ver", true); $("ntAd").focus(); return; }
-    const e = Object.assign({ id: t ? t.id : v.newId(), k: "t" }, st); if (!e.resim) delete e.resim; if (!e.yazi) delete e.yazi;
-    edit(t ? "Nesne türü değişti" : "Nesne türü eklendi", () => v.put(e));
-    closeModal(); H.redraw(); renderSide(); if (!t && bitince) bitince(e.id);
-  };
-  if (t) $("ntSil").onclick = () => {
-    if (!confirm(kullanan ? `"${t.ad}" türü ve haritadaki ${kullanan} nesnesi silinsin mi?` : `"${t.ad}" türü silinsin mi?`)) return;
-    edit("Nesne türü silindi", () => { for (const e of [...v.e.values()]) if (e.k === "o" && e.t === t.id) v.remove(e.id); v.remove(t.id); });
-    closeModal(); select(null);
-  };
 }
 // konuma en yakın yol parçasının yönü (derece)
 function roadBearing(lat, lon, ters) {
@@ -408,7 +355,7 @@ addEventListener("keydown", e => {
   if (k === "2") setMode(mode === "cizgi" ? "gez" : "cizgi");
   else if (k === "3") setMode(mode === "uyari" ? "gez" : "uyari");
   else if (k === "4") setMode(mode === "tabela" ? "gez" : "tabela");
-  else if (k === "5") setMode(mode === "nesne" ? "gez" : "nesne");
+  else if (k === "5" && Object.keys(NESNE).length) setMode(mode === "nesne" ? "gez" : "nesne");
   else if (lk === "x") runOp("bol");
   else if (lk === "d") runOp("ayir");
   else if (lk === "c") runOp("birles");
@@ -556,9 +503,7 @@ function bindSide(el) {
     if (d.git) { const [a, c] = d.git.split(",").map(Number); H.setCenter(a, c, 18); return; }
     if (d.op) return runOp(d.op);
     const e0 = sel && v.e.get(sel.id); if (!e0) return;
-    if (d.nt) { setPoint(e0.id, { t: +d.nt }, "Nesne türü değişti"); store.set("sonTur", +d.nt); return; }
-    if (d.act === "yenitur") { openTypeEditor(null, tid => { setPoint(e0.id, { t: tid }, "Nesne türü değişti"); store.set("sonTur", tid); }); return; }
-    if (d.act === "turduzenle") { openTypeEditor(v.e.get(e0.t)); return; }
+    if (d.nt) { setPoint(e0.id, { t: d.nt }, "Nesne türü değişti"); store.set("sonTur", d.nt); return; }
     if (d.tur) { const nw = clone(e0); nw.tg.tur = d.tur; edit("Yol türü değişti", () => v.put(nw)); turAcik = false; return renderSide(); }
     if (d.adim) { const [k, s] = d.adim.split(","); const cur = e0.tg[k] || (k === "hiz" ? 50 : k === "serit" ? 1 : 6); let nv = Math.round((cur + +s) * 10) / 10; if (nv <= 0) nv = null; setTag(e0.id, k, nv); return; }
     if (d.hiz != null) { setTag(e0.id, "hiz", d.hiz ? +d.hiz : null); return; }
@@ -690,6 +635,8 @@ $("mCizgi").onclick = () => setMode(mode === "cizgi" ? "gez" : "cizgi");
 $("mUyari").onclick = () => setMode(mode === "uyari" ? "gez" : "uyari");
 $("mTabela").onclick = () => setMode(mode === "tabela" ? "gez" : "tabela");
 $("mNesne").onclick = () => setMode(mode === "nesne" ? "gez" : "nesne");
+$("mNesne").hidden = !Object.keys(NESNE).length; // tür tanımlanınca görünür
+$("surum").textContent = SURUM; $("yukSurum").textContent = SURUM;
 $("cizBitir").onclick = () => finishDraw();
 $("cizIptal").onclick = () => { if (draw) { const s = draw.steps; draw = null; for (let i = 0; i < s; i++) v.undo(); v.redoS.length = 0; } setMode("gez"); };
 $("bGeri").onclick = doUndo; $("bIleri").onclick = doRedo;
@@ -782,14 +729,13 @@ async function doSave(mesaj) {
     const files = new Map(), newHashes = new Map();
     for (const [k, txt] of ser) { const h = hash(txt); newHashes.set(k, h); if (yuklu.hashes.get(k) !== h) files.set(`${P}/karo/${k}.json`, txt); }
     for (const k of yuklu.hashes.keys()) if (!ser.has(k)) files.set(`${P}/karo/${k}.json`, null);
-    const turlar = v.typesJson(), turHash = hash(JSON.stringify(turlar));
-    if (!files.size && turHash === yuklu.turHash) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
-    const meta = Object.assign({}, v.meta, { nesneTurleri: turlar, karolar: [...ser.keys()].sort(), guncelleme: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+    if (!files.size) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
+    const meta = Object.assign({}, v.meta, { nesneTurleri: nesneListesi(), karolar: [...ser.keys()].sort(), guncelleme: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
     files.set(`${P}/meta.json`, JSON.stringify(meta, null, 1) + "\n");
     durum(`${files.size} dosya yazılıyor…`);
     const r = await depo.yaz(files, yuklu.base, mesaj, (a, b) => durum(`Yükleniyor ${a}/${b}…`));
     for (const [p, s] of r.shas) { if (s) yuklu.base.set(p, s); else yuklu.base.delete(p); }
-    yuklu.hashes = newHashes; yuklu.sha = r.sha; yuklu.turHash = turHash; v.meta = meta;
+    yuklu.hashes = newHashes; yuklu.sha = r.sha; v.meta = meta;
     v.resetBase(); await idb.del("taslak").catch(() => { });
     closeModal(); toast(`Kaydedildi ✔ (${files.size - 1} karo). Caradar\'a göndermek için "Caradar\'a aktar".`);
   } catch (e) {
@@ -820,7 +766,7 @@ async function doAktar() {
     durum("Hazırlanıyor…"); await new Promise(r => setTimeout(r, 30));
     const ser = v.serializeAll(), P = cfg.path.replace(/\/$/, ""), files = new Map();
     for (const [k, txt] of ser) files.set(`${P}/karo/${k}.json`, txt);
-    files.set(`${P}/meta.json`, JSON.stringify(Object.assign({}, v.meta, { nesneTurleri: v.typesJson(), karolar: [...ser.keys()].sort() }), null, 1) + "\n");
+    files.set(`${P}/meta.json`, JSON.stringify(Object.assign({}, v.meta, { nesneTurleri: nesneListesi(), karolar: [...ser.keys()].sort() }), null, 1) + "\n");
     durum("Caradar deposu karşılaştırılıyor…");
     const hedef = new Depo(Object.assign({}, cfg, { repo: cfg.hedef }));
     const r = await hedef.aktar(files, `Harita aktarıldı (${cfg.repo} @${(yuklu.sha || "").slice(0, 7)})`, (a, b) => durum(`Gönderiliyor ${a}/${b}…`));
@@ -842,7 +788,7 @@ async function load() {
     if (!agac.has(`${P}/meta.json`)) throw new Error(`Depoda ${P}/meta.json bulunamadı (dal: ${cfg.branch}).`);
     const meta = JSON.parse(await depo.dosya(son.sha, `${P}/meta.json`));
     if (meta.bicim !== "caradar-harita") throw new Error("meta.json tanınmayan biçimde.");
-    v.meta = meta; v.loadTypes(meta.nesneTurleri);
+    v.meta = meta;
     const keys = meta.karolar.filter(k => agac.has(`${P}/karo/${k}.json`));
     let done = 0, i = 0; const texts = new Map();
     const work = async () => { while (i < keys.length) { const k = keys[i++]; texts.set(k, await depo.dosya(son.sha, `${P}/karo/${k}.json`)); done++; bar(done / keys.length * 0.8); txt(`Harita yükleniyor ${done}/${keys.length}`); } };
@@ -853,7 +799,7 @@ async function load() {
     await new Promise(r => setTimeout(r, 20));
     // karoların şimdiki hali (kaydette yalnız değişenler yazılsın)
     for (const [k, s] of v.serializeAll()) yuklu.hashes.set(k, hash(s));
-    yuklu.sha = son.sha; yuklu.base = agac; yuklu.turHash = hash(JSON.stringify(v.typesJson())); bar(1);
+    yuklu.sha = son.sha; yuklu.base = agac; bar(1);
     $("yukleme").hidden = true;
     const vw = store.get("view", null);
     if (vw) H.setCenter(vw.lat, vw.lon, vw.z); else H.setCenter(39.9208, 32.8541, 15);
