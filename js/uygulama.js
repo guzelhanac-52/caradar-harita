@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.12";
+const SURUM = "v0.13";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -24,7 +24,7 @@ let depo = YEREL ? new YerelDepo(cfg) : new Depo(cfg);
 const v = new Veri();
 const H = new Harita($("harita"), v);
 let yuklu = { sha: null, base: new Map(), hashes: new Map() }; // yüklenen sürüm
-let mode = "gez", sel = null, draw = null, aramaTxt = "", turAcik = false;
+let mode = "gez", esle = null, sel = null, draw = null, aramaTxt = "", turAcik = false;
 
 /* ---------- küçük yardımcılar ---------- */
 let toastT;
@@ -146,7 +146,8 @@ function setMode(m) {
   H.el.classList.toggle("ciz", m !== "gez");
   $("cizBar").hidden = m === "gez";
   $("cizBitir").hidden = m !== "cizgi";
-  $("cizTxt").textContent = m === "cizgi" ? "Yolun ilk noktasını koy (var olan yola tıklarsan bağlanır)" : m === "uyari" ? "Uyarının yerine tıkla" : m === "tabela" ? "Tabelanın yerine tıkla" : m === "nesne" ? "Nesnenin yerine tıkla" : "";
+  $("cizTxt").textContent = m === "cizgi" ? "Yolun ilk noktasını koy (var olan yola tıklarsan bağlanır)" : m === "uyari" ? "Uyarının yerine tıkla" : m === "tabela" ? "Tabelanın yerine tıkla" : m === "nesne" ? "Nesnenin yerine tıkla" : m === "esle" ? "Ortalama hız bitişinin yerine tıkla (yolun üstüne)" : "";
+  if (m !== "esle") esle = null;
   if (m !== "gez") { select(null); if (H.z < 16) toast("Eklemek için önce yakınlaştır"); }
   H.st.preview = null; H.st.snap = null; H.st.cursorDot = null; H.redraw();
 }
@@ -271,7 +272,7 @@ fg.addEventListener("pointerdown", e => {
   }
   if (ptrs.size > 2) return;
   const touch = e.pointerType !== "mouse";
-  const t = H.hit(p.x, p.y, { tol: touch ? 16 : 7, anyVertex: mode === "cizgi" });
+  const t = H.hit(p.x, p.y, { tol: touch ? 16 : 7, anyVertex: mode === "cizgi" || mode === "esle" });
   if (e.button === 2) { if (mode === "gez") { clickSelect(t); if (sel) openMenu(p.x, p.y); } return; }
   g = { type: "bekle", x0: p.x, y0: p.y, x: p.x, y: p.y, t, touch, alt: e.altKey };
   if (touch && mode === "gez") pressT = setTimeout(() => { if (g && g.type === "bekle") { clickSelect(g.t); if (sel) openMenu(g.x, g.y); g = null; } }, 550);
@@ -336,6 +337,7 @@ function endDrag(cancel) {
     const w = anaYol(nid);
     const g = gidisAci(nid, w);
     v.put(Object.assign({}, e, { d: nid, lat: n.lat, lon: n.lon, yon: g != null ? g : hizala(e.yon, w ? yolAci(nid, w) : null) }));
+    ortMesafeYenile(v.e.get(gg.id));
     v.tx.label = "Taşındı"; v.commit(); syncState(); renderSide();
   }
 }
@@ -362,6 +364,7 @@ function tap(gg, p) {
   const t = gg.t;
   if (mode === "cizgi") { drawClick(t, p.x, p.y); return; }
   if (mode === "nesne") { placeObject(p.x, p.y); return; }
+  if (mode === "esle") { esleTik(t); return; }
   if (dbl) {
     if (t && t.k === "way" && H.z >= 16) { const id = edit("Nokta eklendi", () => op.insertOnSegment(v, t.id, t.i, r6(t.lat), r6(t.lon))); select({ k: "n", id }); return; }
     if (!t) { H.zoomAt(Math.round(H.z) + 1, p.x, p.y); return; }
@@ -551,6 +554,57 @@ function yonHtml(p) {
     <small class="ipucu">${cur === "ab" ? "A'dan B'ye giden sürücüler görür." : cur === "ba" ? "B'den A'ya giden sürücüler görür." : "İki yönden gelen sürücüler de görür."} A ve B haritada yolun uçlarında, koni de gidiş yönünü gösterir.</small></div>
     <div class="satir"><button class="btn" data-noktagit>Bu noktayı seç (başka ekle)</button></div>`;
 }
+/* ---------- ortalama hız: başlangıç → bitiş bağı ---------- */
+const km = m => (m / 1000).toFixed(1).replace(".", ",") + " km";
+// yol boyunca en kısa mesafe (tek yönlere uyarak), bulunamazsa null
+function yolMesafe(from, to, max = 60000) {
+  if (from == null || to == null) return null; if (from === to) return 0;
+  const D = new Map([[from, 0]]), done = new Set(), h = [[0, from]];
+  const push = (d, n) => { h.push([d, n]); let i = h.length - 1; while (i > 0) { const q = (i - 1) >> 1; if (h[q][0] <= h[i][0]) break; [h[q], h[i]] = [h[i], h[q]]; i = q; } };
+  const pop = () => { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < h.length && h[l][0] < h[m][0]) m = l; if (r < h.length && h[r][0] < h[m][0]) m = r; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return top; };
+  while (h.length) {
+    const [d, n] = pop(); if (done.has(n)) continue; done.add(n);
+    if (n === to) return Math.round(d); if (d > max) return null;
+    const a = v.e.get(n); if (!a) continue;
+    const rel = m => { if (done.has(m)) return; const b = v.e.get(m); if (!b) return; const nd = d + dist(a.lat, a.lon, b.lat, b.lon); if (nd < (D.get(m) ?? Infinity)) { D.set(m, nd); push(nd, m); } };
+    for (const w of v.parents(n)) {
+      if (w.tg.tur === "yaya") continue;
+      for (let i = 0; i < w.n.length; i++) if (w.n[i] === n) { if (i + 1 < w.n.length && w.tg.tek !== -1) rel(w.n[i + 1]); if (i > 0 && w.tg.tek !== 1) rel(w.n[i - 1]); }
+    }
+  }
+  return null;
+}
+function ortHtml(u) {
+  if (u.t === "avgA") {
+    const b = v.bitisler(u.id)[0];
+    if (!b) return `<div class="bagsiz">Bu ölçümün bitişi yok.<br><button class="btn" data-bitissec>Bitiş noktasını seç</button></div>`;
+    return `<div class="alan">Bitiş<p class="ipucu">${b.m != null ? `Yol boyunca ${km(b.m)}` : `Yol boyunca bağlantı bulunamadı (düz ${km(dist(u.lat, u.lon, b.lat, b.lon))}). Yönleri kontrol et.`}</p>
+      <div class="satir"><button class="btn" data-psec="${b.id}">Bitişi göster</button><button class="btn" data-bitissec>Bitişi taşı</button></div></div>`;
+  }
+  const a = u.a != null ? v.e.get(u.a) : null;
+  if (!a || a.t !== "avgA") return `<div class="bagsiz">Bu bitişin başlangıcı yok. Ortalama hız ölçümü başlangıçtan eklenir; bu bitişi silip başlangıcın panelinden "Bitiş noktasını seç" ile yeniden ekle.</div>`;
+  return `<div class="alan">Başlangıç<p class="ipucu">${u.m != null ? `Yol boyunca ${km(u.m)} geride` : `Yol boyunca bağlantı bulunamadı. Yönleri kontrol et.`}${a.hiz ? ` · hız sınırı ${a.hiz}` : ""}</p>
+    <div class="satir"><button class="btn" data-psec="${a.id}">Başlangıcı göster</button></div></div>`;
+}
+function esleTik(t) {
+  const A = esle && v.e.get(esle.id); if (!A) { setMode("gez"); return; }
+  if (!t || (t.k !== "vertex" && t.k !== "way")) { toast("Yolun üstüne tıkla"); return; }
+  const eski = v.bitisler(A.id)[0];
+  const id = edit(eski ? "Bitiş taşındı" : "Ortalama hız bitişi eklendi", () => {
+    const nid = t.k === "vertex" ? t.id : op.insertOnSegment(v, t.id, t.i, r6(t.lat), r6(t.lon)); const n = v.e.get(nid), w = anaYol(nid);
+    const g = gidisAci(nid, w), yon = g != null ? g : A.yon == null ? null : hizala(A.yon, w ? yolAci(nid, w) : null);
+    const b = Object.assign(eski ? clone(eski) : { id: v.newId(), k: "u", t: "avgB" }, { d: nid, lat: n.lat, lon: n.lon, a: A.id });
+    if (yon == null) delete b.yon; else b.yon = yon;
+    const m = yolMesafe(A.d, nid); if (m == null) delete b.m; else b.m = m;
+    v.put(b); return b.id;
+  });
+  setMode("gez"); if (id) { select({ k: "u", id }); const b = v.e.get(id); toast(b.m != null ? `Bitiş eklendi: yol boyunca ${km(b.m)}` : "Bitiş eklendi ama yol boyunca bağlantı bulunamadı; yönleri kontrol et", b.m == null); }
+}
+// başlangıç ya da bitiş taşınınca mesafeyi yenile (açık işlemin içinde)
+function ortMesafeYenile(e) {
+  const ciftler = e.t === "avgA" ? v.bitisler(e.id).map(b => [e, b]) : e.t === "avgB" && e.a != null && v.e.get(e.a) ? [[v.e.get(e.a), e]] : [];
+  for (const [a, b] of ciftler) { const m = yolMesafe(a.d, b.d); const nb = clone(v.e.get(b.id)); if (m == null) delete nb.m; else nb.m = m; v.put(nb); }
+}
 // trafik ışığındaki kırmızı ışık ihlal kamerası (aynı noktada edsRed uyarısı)
 const kameraOf = u => v.attached(u.d).find(p => p.k === "u" && p.t === "edsRed");
 function kameraHtml(u) {
@@ -571,13 +625,14 @@ function kameraAyarla(u, x) {
 }
 function sideAlert(u) {
   const ty = UYARI[u.t] || UYARI.kaza;
-  const grid = turAcik || !UYARI[u.t] ? `<div class="turler">${Object.entries(UYARI).filter(([k]) => k !== "edsRed" || u.t === "edsRed").map(([k, t]) => `<button data-ut="${k}" class="${k === u.t ? "sec" : ""}"><img alt="" src="${svgData(uyariSvg({ t: k }))}">${esc(t.ad)}</button>`).join("")}</div>` : "";
+  const grid = turAcik || !UYARI[u.t] ? `<div class="turler">${Object.entries(UYARI).filter(([k]) => (k !== "edsRed" && k !== "avgB") || u.t === k).map(([k, t]) => `<button data-ut="${k}" class="${k === u.t ? "sec" : ""}"><img alt="" src="${svgData(uyariSvg({ t: k }))}">${esc(t.ad)}</button>`).join("")}</div>` : "";
   return head(ty.ad, `<img class="ikon" alt="" src="${svgData(uyariSvg(u))}">`) + `<div class="yan-ic">
     <button class="onayar" data-act="tur"><img alt="" width="24" height="24" src="${svgData(uyariSvg(u))}"><b>${esc(ty.ad)}</b><small>${turAcik ? "Kapat" : "Türü değiştir"}</small></button>
     ${grid}
     ${ty.lim ? `<div class="alan">Hız sınırı (km/s)<div class="adim"><button data-padim="hiz,-10">−</button><input type="number" data-k="hiz" value="${u.hiz || ""}" placeholder="?"><button data-padim="hiz,10">+</button></div><div class="hizlar">${[30, 50, 70, 82, 90, 110, 120].map(h => `<button data-phiz="${h}" class="${u.hiz === h ? "sec" : ""}">${h}</button>`).join("")}</div></div>` : ""}
     ${yonHtml(u)}
     ${u.t === "isik" && u.d != null ? kameraHtml(u) : ""}
+    ${u.t === "avgA" || u.t === "avgB" ? ortHtml(u) : ""}
     ${u.t === "edsRed" ? `<p class="ipucu">Kırmızı ışık ihlal kamerası trafik ışığına bağlıdır; ışığın panelinden açılıp kapatılır.</p>` : ""}
     <label class="alan">Not<input type="text" data-k="not" value="${esc(u.not || "")}" placeholder="isteğe bağlı"></label>
     ${opsHtml()}
@@ -614,12 +669,13 @@ function bindSide(el) {
     if (d.sec) { const w = v.e.get(+d.sec); if (!w) return; const araydi = !sel; select({ k: "y", id: w.id }); if (araydi) zoomTo(w); return; }
     if (d.git) { const [a, c] = d.git.split(",").map(Number); H.setCenter(a, c, 18); return; }
     if (d.op) return runOp(d.op);
-    if (d.psec) { const p = v.e.get(+d.psec); if (p) select({ k: p.k, id: p.id }); return; }
+    if (d.psec) { const p = v.e.get(+d.psec); if (p) { select({ k: p.k, id: p.id }); const x = H.sx(p.x), y = H.sy(p.y); if (x < 0 || y < 0 || x > H.w || y > H.h) H.setCenter(p.lat, p.lon); } return; }
     const e0 = sel && v.e.get(sel.id); if (!e0) return;
     if (d.ekle) return noktayaEkle(d.ekle, e0.id);
     if ("noktagit" in d) return select({ k: "n", id: e0.d });
     if ("bagla" in d) return yolaBagla(e0);
     if (d.kam) return kameraAyarla(e0, d.kam);
+    if ("bitissec" in d) { if (H.z < 15) { toast("Önce yakınlaştır"); return; } const id = e0.id; setMode("esle"); esle = { id }; toast("Bitişin yerine tıkla (Esc: vazgeç)"); return; }
     if ("gidis" in d) { const g = gidisAci(e0.d, anaYol(e0.d)); if (g != null) setPoint(e0.id, { yon: g }, "Yön değişti"); return; }
     if (d.pyon) { const w = anaYol(e0.d), a = w ? yolAci(e0.d, w) : null; const y = d.pyon === "iki" ? null : a == null ? e0.yon : d.pyon === "ab" ? a : (a + 180) % 360; setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
     if (d.nt) { setPoint(e0.id, { t: d.nt }, "Nesne türü değişti"); store.set("sonTur", d.nt); return; }

@@ -332,6 +332,12 @@ export class Harita {
     const grp = new Map(), pos = new Map(); this._ppos = pos;
     for (const p of pts) { const k = p.d != null ? "d" + p.d : "p" + p.id; let a = grp.get(k); if (!a) grp.set(k, a = []); a.push(p); }
     for (const a of grp.values()) { a.sort((p, q) => p.id - q.id); a.forEach((p, i) => pos.set(p.id, [this.sx(p.x) + (i - (a.length - 1) / 2) * sz * 0.95, this.sy(p.y)])); }
+    // ortalama hız: başlangıç–bitiş arası kesikli çizgi
+    const esler = new Set(); for (const p of pts) if (p.t === "avgB" && p.a != null) esler.add(p);
+    if (st.selPoint) { const sp = this.v.e.get(st.selPoint); if (sp && sp.t === "avgB" && sp.a != null) esler.add(sp); if (sp && sp.t === "avgA") for (const q of this.v.bitisler(sp.id)) esler.add(q); }
+    c.save(); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = "rgba(29,91,184,.9)";
+    for (const b of esler) { const a = this.v.e.get(b.a); if (!a) continue; const pa = pos.get(a.id) || [this.sx(a.x), this.sy(a.y)], pb = pos.get(b.id) || [this.sx(b.x), this.sy(b.y)]; c.beginPath(); c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.stroke(); }
+    c.restore();
     for (const p of pts) {
       const [x, y] = pos.get(p.id);
       if (p.yon != null && z >= 15) { // yön konisi

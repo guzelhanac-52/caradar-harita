@@ -37,6 +37,7 @@ export class Veri {
     this.wgrid = new Map();     // göz -> Set(yol id)
     this.pgrid = new Map();     // göz -> Set(uyarı/tabela id)
     this.ek = new Map();        // nokta id -> Set(bu noktaya bağlı uyarı/tabela id)
+    this.es = new Map();        // ortalama hız başlangıcı id -> Set(bitiş id)
     this.wcell = new Map();     // yol id -> [göz anahtarları]
     this.undoS = []; this.redoS = [];
     this.tx = null;
@@ -70,6 +71,8 @@ export class Veri {
       else if (n.lat !== e.lat || n.lon !== e.lon) this._set(Object.assign({}, e, { lat: n.lat, lon: n.lon }));
     }
   }
+  // ortalama hız başlangıcının bitiş(ler)i
+  bitisler(aId) { return [...(this.es.get(aId) || [])].map(id => this.e.get(id)).filter(Boolean); }
   // noktaya bağlı uyarı/tabelalar
   attached(nid) { return [...(this.ek.get(nid) || [])].map(id => this.e.get(id)).filter(Boolean); }
 
@@ -82,7 +85,7 @@ export class Veri {
     if (e.k === "y") {
       for (const n of e.n) { const a = this.par.get(n); if (a) { if (!a.includes(e.id)) a.push(e.id); } else this.par.set(n, [e.id]); }
       if (!deferWay) this._idxWay(e);
-    } else if (e.k === "u" || e.k === "l" || e.k === "o") { this._gridAdd(this.pgrid, e.x, e.y, e.id); if (e.d != null) { let s = this.ek.get(e.d); if (!s) this.ek.set(e.d, s = new Set()); s.add(e.id); } }
+    } else if (e.k === "u" || e.k === "l" || e.k === "o") { this._gridAdd(this.pgrid, e.x, e.y, e.id); if (e.d != null) { let s = this.ek.get(e.d); if (!s) this.ek.set(e.d, s = new Set()); s.add(e.id); } if (e.a != null) { let s = this.es.get(e.a); if (!s) this.es.set(e.a, s = new Set()); s.add(e.id); } }
     else if (e.k === "n" && old && (old.x !== e.x || old.y !== e.y)) for (const w of this.par.get(e.id) || []) this._idxWay(this.e.get(w));
   }
   _del(id) { const old = this.e.get(id); if (!old) return; this._unidx(old); this.e.delete(id); }
@@ -91,7 +94,7 @@ export class Veri {
       for (const n of e.n) { const a = this.par.get(n); if (!a) continue; const i = a.indexOf(e.id); if (i >= 0) a.splice(i, 1); if (!a.length) this.par.delete(n); }
       for (const c of this.wcell.get(e.id) || []) { const s = this.wgrid.get(c); if (s) { s.delete(e.id); if (!s.size) this.wgrid.delete(c); } }
       this.wcell.delete(e.id);
-    } else if (e.k === "u" || e.k === "l" || e.k === "o") { this._gridDel(this.pgrid, e.x, e.y, e.id); if (e.d != null) { const s = this.ek.get(e.d); if (s) { s.delete(e.id); if (!s.size) this.ek.delete(e.d); } } }
+    } else if (e.k === "u" || e.k === "l" || e.k === "o") { this._gridDel(this.pgrid, e.x, e.y, e.id); if (e.d != null) { const s = this.ek.get(e.d); if (s) { s.delete(e.id); if (!s.size) this.ek.delete(e.d); } } if (e.a != null) { const s = this.es.get(e.a); if (s) { s.delete(e.id); if (!s.size) this.es.delete(e.a); } } }
   }
   _gridAdd(g, x, y, id) { const k = ck(Math.floor(x / CELL), Math.floor(y / CELL)); let s = g.get(k); if (!s) g.set(k, s = new Set()); s.add(id); }
   _gridDel(g, x, y, id) { const k = ck(Math.floor(x / CELL), Math.floor(y / CELL)); const s = g.get(k); if (s) { s.delete(id); if (!s.size) g.delete(k); } }
@@ -199,7 +202,7 @@ export class Veri {
       t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId); t.o.sort(byId);
       const n = t.n.map(e => JSON.stringify([e.id, e.lat, e.lon]));
       const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
-      const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "not"])));
+      const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "a", "m", "not"])));
       const l = t.l.map(e => JSON.stringify(pick(e, ["id", "lat", "lon", "d", "yon", "c", "r", "not"])));
       const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "not"])));
       out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}}\n`);
