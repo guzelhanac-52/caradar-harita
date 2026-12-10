@@ -49,18 +49,41 @@ for (const n of SIGN_FILES) IC[n] = fileIcon(n);
 const SGCOL = { k: { bg: "#7a4a24", fg: "#fff", ad: "Kahverengi (turistik)" }, g: { bg: "#0f7a46", fg: "#fff", ad: "Yeşil (otoyol)" }, b: { bg: "#1d5bb8", fg: "#fff", ad: "Mavi (şehirlerarası)" }, w: { bg: "#fff", fg: "#111", ad: "Beyaz (şehir içi)" } };
 const SGARR = { u: { ad: "Düz", sa: "düz", r: 0 }, ul: { ad: "Sol çapraz", sa: "sol çapraz", r: -45 }, l: { ad: "Sola", sa: "sola", r: -90 }, ur: { ad: "Sağ çapraz", sa: "sağ çapraz", r: 45 }, r: { ad: "Sağa", sa: "sağa", r: 90 } };
 const sgArrow = (a, x, y, sz, col) => `<g transform="translate(${x} ${y}) rotate(${(SGARR[a] || SGARR.u).r}) scale(${sz / 24})"><path d="M0-11 9-1H3.5V11h-7V-1H-9z" fill="${col}"/></g>`;
+// yer logoları (yazının sonuna): kutu rengi, simge rengi, 24x24 simge
+const SGLOGO = {
+  havalimani: { ad: "Havalimanı", sv: '<path d="M12 2c.8 0 1.4.7 1.4 1.6V9l7.6 4.4v2l-7.6-2.3v4.6l2.2 1.6V21L12 20l-3.6 1v-1.7l2.2-1.6v-4.6L3 15.4v-2L10.6 9V3.6C10.6 2.7 11.2 2 12 2z"/>' },
+  otogar: { ad: "Otogar", sv: '<rect x="4" y="2.5" width="16" height="15.5" rx="2"/><rect x="6" y="5" width="12" height="6.5" fill="#fff"/><circle cx="8" cy="15" r="1.4" fill="#fff"/><circle cx="16" cy="15" r="1.4" fill="#fff"/><rect x="5" y="18" width="3" height="3.5"/><rect x="16" y="18" width="3" height="3.5"/>' },
+  hastane: { ad: "Hastane", bg: "#1d5bb8", sv: '<path d="M6 4h3.6v6.2h4.8V4H18v16h-3.6v-6.4H9.6V20H6z" fill="#fff"/>' },
+  tren: { ad: "Tren garı", sv: '<rect x="5" y="2" width="14" height="15.5" rx="3"/><rect x="7" y="4.8" width="10" height="5.2" fill="#fff"/><circle cx="8.6" cy="13.8" r="1.4" fill="#fff"/><circle cx="15.4" cy="13.8" r="1.4" fill="#fff"/><path d="M7.5 22l2.3-4h4.4l2.3 4" stroke="#111" stroke-width="2" fill="none"/>' },
+  metro: { ad: "Metro", bg: "#d92d2f", sv: '<path d="M4 20V4h3.4L12 11.5 16.6 4H20v16h-3.4V10.2L12 17.4l-4.6-7.2V20z" fill="#fff"/>' },
+  liman: { ad: "Liman", sv: '<circle cx="12" cy="5" r="2.3" fill="none" stroke="#111" stroke-width="2"/><path d="M12 7.3V21M8 11h8M4 14c0 4 3.6 7 8 7s8-3 8-7" fill="none" stroke="#111" stroke-width="2.2"/>' },
+  sanayi: { ad: "Sanayi", sv: '<path d="M2 21V10l6 4v-4l6 4V3.5h4l1 6.5h3v11z"/>' },
+  universite: { ad: "Üniversite", sv: '<path d="M12 4 1 9l11 5 11-5z"/><path d="M6 11.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-4.5L12 14z"/>' },
+  otopark: { ad: "Otopark", bg: "#1d5bb8", sv: '<path d="M7 3h6a5.5 5.5 0 0 1 0 11h-2.6v7H7zm3.4 3.2v4.6H13a2.3 2.3 0 0 0 0-4.6z" fill="#fff"/>' },
+};
+const logoSvg = (k, x, y, sz) => { const L = SGLOGO[k]; if (!L) return "";
+  return `<g transform="translate(${x} ${y})"><rect width="${sz}" height="${sz}" rx="${sz * .12}" fill="${L.bg || "#fff"}" stroke="#111" stroke-width="1"/><g transform="translate(${sz * .1} ${sz * .1}) scale(${sz * .8 / 24})" fill="#111">${L.sv}</g></g>`; };
+// yazı genişliği (tarayıcıda ölç, yoksa tahmin)
+let _ctx = null;
+const yaziGen = (t, px) => { try { _ctx = _ctx || document.createElement("canvas").getContext("2d"); _ctx.font = `700 ${px}px Arial,Helvetica,sans-serif`; return _ctx.measureText(t).width; } catch (e) { return t.length * px * .62; } };
 function signSvg(sg, wMin) {
-  const c = SGCOL[sg.c] || SGCOL.g, rows = (sg.r || []).filter(r => r && r.t).slice(0, 4);
+  const c = SGCOL[sg.c] || SGCOL.g, rows = (sg.r || []).filter(r => r && (r.t || r.lg)).slice(0, 6);
   if (!rows.length) rows.push({ t: "?", a: "u" });
-  const H = 40, w = Math.max(wMin || 220, 70 + Math.max(...rows.map(r => r.t.length)) * 15), h = rows.length * H + 12;
+  const H = 40, FS = 23, LG = 30;
+  const rw = r => yaziGen(r.t || "", FS) + (r.z ? 14 : 0) + (r.lg ? LG + 10 : 0);
+  const w = Math.round(Math.max(wMin || 220, 80 + Math.max(...rows.map(rw)))), h = rows.length * H + 12;
   const body = rows.map((r, i) => { const y = 6 + i * H + H / 2, right = r.a === "r" || r.a === "ur";
-    return (i ? `<path d="M10 ${6 + i * H}H${w - 10}" stroke="${c.fg}" stroke-opacity=".5" stroke-width="1.5"/>` : "")
-      + sgArrow(r.a, right ? w - 28 : 28, y, 26, c.fg)
-      + `<text x="${right ? 16 : 52}" y="${y + 8}" font-size="23" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${c.fg}">${esc(r.t)}</text>`; }).join("");
+    const z = r.z && SGCOL[r.z], tx = (right ? 16 : 52) + (z ? 7 : 0), tw = yaziGen(r.t || "", FS);
+    let o = (i ? `<path d="M10 ${6 + i * H}H${w - 10}" stroke="${c.fg}" stroke-opacity=".5" stroke-width="1.5"/>` : "")
+      + sgArrow(r.a, right ? w - 28 : 28, y, 26, c.fg);
+    if (z && r.t) o += `<rect x="${tx - 7}" y="${y - 15}" width="${tw + 14}" height="30" rx="3" fill="${z.bg}"${r.z === "w" || r.z === sg.c ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
+    if (r.t) o += `<text x="${tx}" y="${y + 8}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(r.t)}</text>`;
+    if (r.lg) o += logoSvg(r.lg, tx + (r.t ? tw + (z ? 7 : 0) + 10 : 0), y - LG / 2, LG);
+    return o; }).join("");
   return `<svg viewBox="0 0 ${w} ${h}" class="sign-sv"><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="8" fill="${c.bg}" stroke="${sg.c === "w" ? "#111" : "#fff"}" stroke-width="3"/>${body}</svg>`;
 }
 const signMini = sg => { const c = SGCOL[(sg && sg.c) || "g"] || SGCOL.g, r = (sg && sg.r && sg.r[0]) || { a: "u" };
   return `<svg viewBox="0 0 40 40"><rect x="1.5" y="5" width="37" height="30" rx="4" fill="${c.bg}" stroke="${sg && sg.c === "w" ? "#111" : "#fff"}" stroke-width="2"/>${sgArrow(r.a, 11, 20, 15, c.fg)}<path d="M20 15.5h13M20 20h11M20 24.5h13" stroke="${c.fg}" stroke-width="2.4" stroke-linecap="round"/></svg>`; };
 const signSpeech = sg => (sg.r || []).filter(r => r && r.t).map(r => `${r.t} ${(SGARR[r.a] || SGARR.u).sa}`).join(", ");
 
-export { esc, IC, SGCOL, SGARR, sgArrow, signSvg, signMini, limIcon, radarIcon, avgIcon };
+export { SGLOGO, logoSvg, esc, IC, SGCOL, SGARR, sgArrow, signSvg, signMini, limIcon, radarIcon, avgIcon };

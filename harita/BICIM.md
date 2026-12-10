@@ -50,7 +50,7 @@ Ortalama hız: bitiş (`avgB`) başlangıca (`avgA`) bağlıdır: `a` = başlang
 `d`: bağlı olduğu yol noktasının kimliği. Uyarı ve tabelalar yol noktalarına bağlıdır; `lat`/`lon` her zaman o noktanın konumudur (okuyan uygulama `d`'yi bilmek zorunda değil). Aynı noktada birden çok uyarı/tabela olabilir.
 
 ### Yön tabelaları (`l`)
-`c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa). `yon`: tabelanın baktığı gidiş yönü. `d`: bağlı yol noktası (uyarılardaki gibi).
+`c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa); isteğe bağlı `z` (yazının zemin kutusu rengi, `c` ile aynı harfler; yoksa yazı tabela renginde, zeminsiz) ve `lg` (yazının sonundaki logo: `havalimani`, `otogar`, `hastane`, `tren`, `metro`, `liman`, `sanayi`, `universite`, `otopark`). `yon`: tabelanın baktığı gidiş yönü. `d`: bağlı yol noktası (uyarılardaki gibi).
 
 ### Nesneler (`o`) ve nesne türleri (`meta.json` → `nesneTurleri`)
 Basit nesneler (ör. çöp kovası). Sesli uyarı yoktur; yalnız haritada görünür.
