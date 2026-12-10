@@ -357,8 +357,9 @@ export class Harita {
     c.restore();
     for (const p of pts) {
       const [x, y] = pos.get(p.id);
-      if (p.yon != null && z >= 15) { // yön konisi
-        const a = (p.yon - 90) * D2R; c.beginPath(); c.moveTo(x, y); c.arc(x, y, sz * 1.6, a - 0.45, a + 0.45); c.closePath();
+      const kol = p.k === "l" && p.h != null ? this.v.e.get(p.h) : null;
+      if ((p.yon != null || kol) && z >= 15) { // yön konisi (kollu tabelada kolun yönü)
+        const a = kol ? Math.atan2(kol.y - p.y, kol.x - p.x) : (p.yon - 90) * D2R; c.beginPath(); c.moveTo(x, y); c.arc(x, y, sz * 1.6, a - 0.45, a + 0.45); c.closePath();
         c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.55)" : "rgba(30,120,255,.45)"; c.fill();
       }
     }
@@ -371,6 +372,18 @@ export class Harita {
       else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#e33"; c.fill(); }
     }
   }
+  // ayrım noktası d'den kolun ilk noktası h yönünde, yol boyunca en çok px piksel (ekran koordinatı)
+  kolYolu(d, h, px) {
+    const w = this.v.parents(d).find(w => w.n.some((id, i) => id === d && (w.n[i + 1] === h || w.n[i - 1] === h))); if (!w) return [];
+    const i = w.n.findIndex((id, i) => id === d && (w.n[i + 1] === h || w.n[i - 1] === h)), s = w.n[i + 1] === h ? 1 : -1;
+    const out = []; let L = 0;
+    for (let j = i; j >= 0 && j < w.n.length; j += s) {
+      const n = this.v.e.get(w.n[j]); if (!n) break; const q = [this.sx(n.x), this.sy(n.y)];
+      if (out.length) { const p = out[out.length - 1], dl = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L + dl > px) { const t = (px - L) / dl; out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); break; } L += dl; }
+      out.push(q);
+    }
+    return out;
+  }
   drawOverlay(c) {
     const st = this.st;
     // çizim modunda imleçe giden kesikli çizgi
@@ -382,6 +395,19 @@ export class Harita {
       const s = st.snap; c.lineWidth = 2; c.strokeStyle = "#f6634f";
       if (s.k === "vertex") { const n = this.v.e.get(s.id); c.beginPath(); c.arc(this.sx(n.x), this.sy(n.y), 10, 0, 7); c.stroke(); }
       else if (s.k === "way") { c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke(); }
+    }
+    // seçili tabelanın kolu: ayrımdan kola doğru mavi ok
+    const sp = st.selPoint ? this.v.e.get(st.selPoint) : null;
+    if (sp && sp.k === "l" && sp.d != null && sp.h != null) {
+      const yol = this.kolYolu(sp.d, sp.h, 150);
+      if (yol.length > 1) {
+        c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();
+        yol.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+        c.lineWidth = 9; c.strokeStyle = "rgba(40,110,255,.75)"; c.stroke();
+        const [x1, y1] = yol[yol.length - 2], [x2, y2] = yol[yol.length - 1], an = Math.atan2(y2 - y1, x2 - x1);
+        c.beginPath(); c.moveTo(x2 + Math.cos(an) * 12, y2 + Math.sin(an) * 12); c.lineTo(x2 + Math.cos(an + 2.3) * 13, y2 + Math.sin(an + 2.3) * 13); c.lineTo(x2 + Math.cos(an - 2.3) * 13, y2 + Math.sin(an - 2.3) * 13); c.closePath();
+        c.fillStyle = "rgba(40,110,255,.95)"; c.fill(); c.restore();
+      }
     }
     // seçili tek yolun uçlarında A / B
     const abId = st.abWay || (st.selWays && st.selWays.size === 1 ? [...st.selWays][0] : null);

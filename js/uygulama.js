@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.21";
+const SURUM = "v0.22";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg } from "./ikonlar.js";
@@ -197,7 +197,9 @@ function finishDraw() {
   else { for (let i = 0; i < d.steps; i++) v.undo(); v.redoS.length = 0; syncState(); }
 }
 // yol noktası yardımcıları
-function anaYol(nid) { return v.parents(nid).sort((a, b) => (TUR[b.tg.tur]?.sira || 0) - (TUR[a.tg.tur]?.sira || 0))[0] || null; }
+// noktanın ana yolu: en büyük tür; eşitse bağlantı (rampa) olmayan
+const yolSira = w => (TUR[w.tg.tur]?.sira || 0) - (w.tg.bag ? 0.5 : 0);
+function anaYol(nid) { return v.parents(nid).sort((a, b) => yolSira(b) - yolSira(a))[0] || null; }
 function yolAci(nid, w) {
   const i = w.n.indexOf(nid); if (i < 0) return null;
   const a = v.e.get(w.n[Math.max(0, i - 1)]), b = v.e.get(w.n[Math.min(w.n.length - 1, i + 1)]);
@@ -653,6 +655,66 @@ function sideAlert(u) {
 }
 const ARR = ["ul", "u", "ur", "l", "r"];
 const arrSvg = a => `<svg viewBox="-12 -12 24 24">${sgArrow(a, 0, 0, 20, "currentColor").replace('fill="currentColor"', 'fill="currentColor"')}</svg>`;
+// tabelanın noktasından çıkılabilen kollar (tek yönlere uyarak, geri dönüş hariç)
+const okOf = df => df == null || Math.abs(df) <= 20 ? "u" : df > 0 ? (df <= 70 ? "ur" : "r") : (df >= -70 ? "ul" : "l");
+// nid'den yol boyunca (adım +1/-1) ~m metre ötedeki nokta
+function ileriNokta(w, i, adim, m) { const a = v.e.get(w.n[i]); let b = a, L = 0; for (let k = i + adim; k >= 0 && k < w.n.length && L < m; k += adim) { const n = v.e.get(w.n[k]); if (!n) break; L += dist(b.lat, b.lon, n.lat, n.lon); b = n; } return b; }
+function kollar(p) {
+  const nid = p.d; if (nid == null) return [];
+  const a = v.e.get(nid), out = [], seen = new Set(); if (!a) return out;
+  // gelinen yol: bu noktaya giriş izni olan ve tabelanın yönüne en uygun kol
+  let gel = null, ref = p.yon;
+  if (p.yon != null) for (const w of v.parents(nid)) {
+    if (w.tg.tur === "yaya") continue;
+    w.n.forEach((id, i) => {
+      if (id !== nid) return;
+      for (const [adim, izin] of [[-1, w.tg.tek !== -1], [1, w.tg.tek !== 1]]) {
+        if (!izin || w.n[i + adim] == null) continue;
+        const b = ileriNokta(w, i, adim, 80), aci = brg(b.lat, b.lon, a.lat, a.lon), df = Math.abs(((aci - p.yon) % 360 + 540) % 360 - 180);
+        if (df < 90 && (!gel || df < gel.df)) gel = { w, df, aci };
+      }
+    });
+  }
+  if (gel) ref = gel.aci;
+  for (const w of v.parents(nid)) {
+    if (w.tg.tur === "yaya") continue;
+    w.n.forEach((id, i) => {
+      if (id !== nid) return;
+      for (const [j, ileri] of [[i + 1, true], [i - 1, false]]) {
+        const h = w.n[j]; if (h == null || h === nid || seen.has(h)) continue;
+        if ((w.tg.tek === 1 && !ileri) || (w.tg.tek === -1 && ileri)) continue;
+        if (!v.e.get(h)) continue;
+        // yön, kolun ~80 m ilerisine göre (rampalar yavaş ayrılır)
+        const b = ileriNokta(w, i, ileri ? 1 : -1, 80);
+        const aci = brg(a.lat, a.lon, b.lat, b.lon), df = ref == null ? null : ((aci - ref) % 360 + 540) % 360 - 180;
+        if (df != null && Math.abs(df) > 135) continue;
+        seen.add(h); out.push({ h, w, aci, df, ok: okOf(df) });
+      }
+    });
+  }
+  out.sort((x, y) => (x.df ?? 0) - (y.df ?? 0));
+  // en düz giden "düz devam", ötekiler ona göre sağa/sola (az açıyla ayrılsa da)
+  if (out.length > 1 && p.yon != null) {
+    // gelinen yolun devamı düzdür; yoksa en az dönen
+    const duz = (gel && out.find(k => k.w === gel.w)) || out.reduce((m, k) => Math.abs(k.df) < Math.abs(m.df) ? k : m);
+    for (const k of out) {
+      if (k === duz) { k.ok = "u"; k.ad = "Düz devam edenler"; continue; }
+      const sag = k.df > duz.df; if (k.ok === "u") k.ok = sag ? "ur" : "ul";
+      k.ad = sag ? "Sağa sapanlar" : "Sola sapanlar";
+    }
+  }
+  for (const k of out) k.ad = k.ad || SGARR[k.ok].ad + " gidenler";
+  return out;
+}
+function kolHtml(l) {
+  if (l.d == null) return "";
+  const K = kollar(l); if (K.length < 2 && l.h == null) return "";
+  const cur = K.some(k => k.h === l.h) ? l.h : null;
+  return `<div class="alan">Kimler görsün?<div class="kollar">
+    <button data-kol="" class="${cur == null ? "sec" : ""}"><span>Bu yönden gelen herkes</span></button>
+    ${K.map(k => `<button data-kol="${k.h}" class="${cur === k.h ? "sec" : ""}">${arrSvg(k.ok)}<span>${esc(k.ad)}</span><small>${esc(wayTitle(k.w))}</small></button>`).join("")}
+    </div><small class="ipucu">${cur != null ? "Sadece haritada mavi okla gösterilen kola sapan sürücüler görür." : "Burası bir ayrım: bir kol seçersen tabela sadece o kola sapanlara görünür."}</small></div>`;
+}
 function sideSign(l) {
   const rows = l.r && l.r.length ? l.r : [{ t: "", a: "u" }];
   return head("Yön tabelası") + `<div class="yan-ic">
@@ -664,6 +726,7 @@ function sideSign(l) {
       <select data-logo="${i}" title="Yazının sonuna logo"><option value="">Logo yok</option>${Object.entries(SGLOGO).map(([k, L]) => `<option value="${k}" ${r.lg === k ? "selected" : ""}>${esc(L.ad)}</option>`).join("")}</select></div></div>`).join("")}
     <div class="satir"><button class="btn" data-act="satirekle" ${rows.length >= 6 ? "disabled" : ""}>+ Satır ekle</button></div>
     ${yonHtml(l)}
+    ${kolHtml(l)}
     ${opsHtml()}
     <div class="kunye">Sürükleyerek taşı. ${l.lat.toFixed(6)}, ${l.lon.toFixed(6)} · #${l.id}</div>
   </div>`;
@@ -706,6 +769,11 @@ function bindSide(el) {
     if (d.yolyon != null) { const y = roadBearing(e0.lat, e0.lon, d.yolyon === "1"); if (y == null) toast("Yakında yol bulunamadı (haritayı yakınlaştır)"); else setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
     if ("yonsil" in d) { setPoint(e0.id, { yon: null }, "Yön kaldırıldı"); return; }
     if (d.renk) { setPoint(e0.id, { c: d.renk }, "Tabela rengi değişti"); return; }
+    if (d.kol != null) {
+      if (d.kol === "") { setPoint(e0.id, { h: null }, "Tabela herkese görünür"); return; }
+      const k = kollar(e0).find(k => k.h === +d.kol); if (!k) return;
+      setPoint(e0.id, { h: k.h, r: signRows(e0).map(r => Object.assign(r, { a: k.ok })) }, "Tabela kolu seçildi"); return;
+    }
     if (d.zemin != null) { const [i, c] = d.zemin.split(","); const r = signRows(e0); if (c) r[+i].z = c; else delete r[+i].z; setPoint(e0.id, { r }, "Yazı zemini değişti"); return; }
     if (d.ok) { const [i, a] = d.ok.split(","); const r = signRows(e0); r[+i].a = a; setPoint(e0.id, { r }, "Tabela oku değişti"); return; }
     if (d.satirsil != null) { const r = signRows(e0); r.splice(+d.satirsil, 1); if (!r.length) r.push({ t: "", a: "u" }); setPoint(e0.id, { r }, "Tabela satırı silindi"); return; }
