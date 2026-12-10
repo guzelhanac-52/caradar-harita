@@ -1,0 +1,53 @@
+# Caradar harita biçimi (sürüm 1)
+
+Bu klasör Caradar Harita uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı biçimde caradar deposunun harita/ klasörüne kopyalanır.
+İlk veri Ankara için OpenStreetMap'ten bir kez alındı (ODbL); sonrası tamamen bu dosyalarla yönetilir, OSM ile bağlantı yoktur.
+
+## meta.json
+```json
+{ "bicim": "caradar-harita", "surum": 1, "ad": "Ankara",
+  "kutu": [güney, batı, kuzey, doğu], "karo": 0.05,
+  "karolar": ["0_0", "0_1", ...], "guncelleme": "2026-12-10T03:31:00Z" }
+```
+
+## karo/{i}_{j}.json
+Harita 0,05°'lik karolara bölünür: `i = floor((enlem - kutu[0]) / karo)`, `j = floor((boylam - kutu[1]) / karo)`.
+Bir nokta konumunun karosundadır; bir yol ilk noktasının karosundadır (diğer noktaları başka karoda olabilir — hepsini yükle).
+Kimlikler (id) bütün haritada tektir; yeni eklenenler zamana dayalı büyük sayılardır.
+
+```json
+{ "n": [[id, enlem, boylam], ...],
+  "y": [{ "id": 1, "n": [nokta id, ...], "tur": "ana", "ad": "…", ... }],
+  "u": [{ "id": 2, "t": "radar", "lat": 39.9, "lon": 32.8, "yon": 90, "hiz": 70, "not": "…" }],
+  "l": [{ "id": 3, "lat": 39.9, "lon": 32.8, "yon": 90, "c": "b", "r": [{ "t": "Kızılay", "a": "ul" }] }] }
+```
+
+### Noktalar (`n`)
+Kavşakta yollar aynı nokta kimliğini paylaşır.
+
+### Yollar (`y`)
+| alan | anlamı |
+|---|---|
+| `n` | sıralı nokta kimlikleri (yolun yönü bu sıradır) |
+| `tur` | `otoyol`, `ekspres`, `ana`, `ikincil`, `ucuncul`, `yerel`, `konut`, `yasam`, `servis` |
+| `bag` | 1 = bağlantı kolu / rampa |
+| `ad`, `no` | yol adı, yol numarası (ör. O-20) |
+| `serit` | toplam şerit sayısı |
+| `hiz` | hız sınırı (km/s) |
+| `gen` | genişlik (metre) |
+| `tek` | 1 = yalnız `n` sırası yönünde tek yön, -1 = ters yönde tek yön |
+| `donel`, `kopru`, `tunel` | 1 = dönel kavşak / köprü / tünel |
+
+Değeri olmayan alan yazılmaz. Düzenleyicide başka anahtarlar da eklenebilir.
+
+### Uyarılar (`u`)
+`t`: Caradar'daki tür anahtarları — `radar`, `seyyar`, `edsRed`, `avgA`, `avgB`, `polis`, `kasis`, `cukur`, `viraj`, `okul`, `yaya`, `kaza`, `kazab`, `isik`, `isikU`, `hizsin`.
+`yon`: uyarının geçerli olduğu gidiş yönü (derece, kuzey=0; yoksa iki yön), `hiz`: sınır (km/s).
+
+### Yön tabelaları (`l`)
+`c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa). `yon`: tabelanın baktığı gidiş yönü.
+
+## Okuma (Caradar için)
+En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;
+sonra `https://raw.githubusercontent.com/guzelhanac-52/caradar/{sha}/harita/meta.json` ve `.../harita/karo/{k}.json`.
+(GitHub Pages üzerinden `harita/...` de okunabilir ama birkaç dakika gecikmeli olabilir.)

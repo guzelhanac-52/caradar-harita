@@ -1,0 +1,220 @@
+/* Harita verisi: noktalar (n), yollar (y), uyarılar (u), tabelalar (l).
+   Tüm değişiklikler işlem (transaction) içinde yapılır; geri al / yinele bu kayıtlarla çalışır.
+   Kavşakta yollar aynı noktayı paylaşır: nokta taşınınca bağlı bütün yollar onunla gelir. */
+
+export const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+// Web Mercator: 0..1 aralığında dünya koordinatı
+export const mx = lon => (lon + 180) / 360;
+export const my = lat => { const s = Math.sin(lat * D2R); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+export const lonOf = x => x * 360 - 180;
+export const latOf = y => R2D * Math.atan(Math.sinh(Math.PI * (1 - 2 * y)));
+export const r6 = v => Math.round(v * 1e6) / 1e6;
+export function dist(a, b, c, d) { const k = Math.cos(((a + c) / 2) * D2R); return Math.hypot((d - b) * k * 111320, (c - a) * 110540); }
+export function brg(a, b, c, d) { const k = Math.cos(((a + c) / 2) * D2R); return (Math.atan2((d - b) * k, c - a) * R2D + 360) % 360; }
+
+// Yol türleri (sıra: çizim önceliği, düşükten yükseğe)
+export const TUR = {
+  servis: { ad: "Servis yolu", renk: "#ffffff", kenar: "#666666", gen: 5, sira: 1, min: 15 },
+  yasam: { ad: "Yaşam sokağı", renk: "#cccccc", kenar: "#ffffff", gen: 6, sira: 2, min: 15 },
+  konut: { ad: "Mahalle sokağı", renk: "#ffffff", kenar: "#444444", gen: 7, sira: 3, min: 14 },
+  yerel: { ad: "Yerel yol", renk: "#dcd9b9", kenar: "#444444", gen: 7, sira: 4, min: 14 },
+  ucuncul: { ad: "Bağlantı yolu (3.)", renk: "#fff9b3", kenar: "#70372f", gen: 8, sira: 5, min: 13 },
+  ikincil: { ad: "İkincil cadde", renk: "#f3f312", kenar: "#70372f", gen: 9, sira: 6, min: 12 },
+  ana: { ad: "Ana cadde", renk: "#f99806", kenar: "#70372f", gen: 10, sira: 7, min: 10 },
+  ekspres: { ad: "Ekspres / bulvar", renk: "#dd2f22", kenar: "#70372f", gen: 10, sira: 8, min: 10 },
+  otoyol: { ad: "Otoyol / çevre yolu", renk: "#cf2081", kenar: "#70372f", gen: 11, sira: 9, min: 9 }
+};
+// Yol etiketlerinin sabit sırası (dosya her seferinde aynı biçimde yazılsın)
+const TAG_ORDER = ["tur", "bag", "ad", "no", "serit", "hiz", "gen", "tek", "donel", "kopru", "tunel"];
+
+const CELL = 1 / 16384; // yaklaşık 2 km'lik ızgara gözü (arama için)
+const ck = (cx, cy) => cx * 65536 + cy;
+
+export class Veri {
+  constructor() {
+    this.e = new Map();         // id -> varlık
+    this.par = new Map();       // nokta id -> [yol id, ...]
+    this.wgrid = new Map();     // göz -> Set(yol id)
+    this.pgrid = new Map();     // göz -> Set(uyarı/tabela id)
+    this.wcell = new Map();     // yol id -> [göz anahtarları]
+    this.undoS = []; this.redoS = [];
+    this.tx = null;
+    this.orig = new Map();      // yüklemeden beri değişen varlıkların ilk hali (yeni ise null)
+    this.meta = null;
+    this.onChange = () => { };
+    this.seq = 0;
+  }
+
+  /* ---------- kimlik ---------- */
+  newId() { // cihazlar arasında çakışmasın: zaman tabanlı
+    let id = Date.now() * 100 + (this.seq++ % 100);
+    while (this.e.has(id)) id++;
+    return id;
+  }
+
+  /* ---------- yükleme ---------- */
+  loadTile(o) {
+    for (const [id, lat, lon] of o.n || []) this._set({ id, k: "n", lat, lon });
+    for (const y of o.y || []) { const { id, n, ...tg } = y; this._set({ id, k: "y", n, tg }, true); }
+    for (const u of o.u || []) this._set(Object.assign({ k: "u" }, u));
+    for (const l of o.l || []) this._set(Object.assign({ k: "l" }, l));
+  }
+  finishLoad() { for (const e of this.e.values()) if (e.k === "y") this._idxWay(e); }
+
+  /* ---------- düşük seviye: dizinleri güncel tutarak koy / kaldır ---------- */
+  _set(e, deferWay) {
+    const old = this.e.get(e.id);
+    if (old) this._unidx(old);
+    if (e.k === "n" || e.k === "u" || e.k === "l") { e.x = mx(e.lon); e.y = my(e.lat); }
+    this.e.set(e.id, e);
+    if (e.k === "y") {
+      for (const n of e.n) { const a = this.par.get(n); if (a) { if (!a.includes(e.id)) a.push(e.id); } else this.par.set(n, [e.id]); }
+      if (!deferWay) this._idxWay(e);
+    } else if (e.k === "u" || e.k === "l") this._gridAdd(this.pgrid, e.x, e.y, e.id);
+    else if (e.k === "n" && old && (old.x !== e.x || old.y !== e.y)) for (const w of this.par.get(e.id) || []) this._idxWay(this.e.get(w));
+  }
+  _del(id) { const old = this.e.get(id); if (!old) return; this._unidx(old); this.e.delete(id); }
+  _unidx(e) {
+    if (e.k === "y") {
+      for (const n of e.n) { const a = this.par.get(n); if (!a) continue; const i = a.indexOf(e.id); if (i >= 0) a.splice(i, 1); if (!a.length) this.par.delete(n); }
+      for (const c of this.wcell.get(e.id) || []) { const s = this.wgrid.get(c); if (s) { s.delete(e.id); if (!s.size) this.wgrid.delete(c); } }
+      this.wcell.delete(e.id);
+    } else if (e.k === "u" || e.k === "l") this._gridDel(this.pgrid, e.x, e.y, e.id);
+  }
+  _gridAdd(g, x, y, id) { const k = ck(Math.floor(x / CELL), Math.floor(y / CELL)); let s = g.get(k); if (!s) g.set(k, s = new Set()); s.add(id); }
+  _gridDel(g, x, y, id) { const k = ck(Math.floor(x / CELL), Math.floor(y / CELL)); const s = g.get(k); if (s) { s.delete(id); if (!s.size) g.delete(k); } }
+  _idxWay(w) {
+    if (!w || w.k !== "y") return;
+    for (const c of this.wcell.get(w.id) || []) { const s = this.wgrid.get(c); if (s) { s.delete(w.id); if (!s.size) this.wgrid.delete(c); } }
+    let x0 = 2, y0 = 2, x1 = -1, y1 = -1;
+    for (const id of w.n) { const n = this.e.get(id); if (!n) continue; if (n.x < x0) x0 = n.x; if (n.x > x1) x1 = n.x; if (n.y < y0) y0 = n.y; if (n.y > y1) y1 = n.y; }
+    w.bb = [x0, y0, x1, y1];
+    const cells = [];
+    if (x1 >= x0) for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+      const k = ck(cx, cy); let s = this.wgrid.get(k); if (!s) this.wgrid.set(k, s = new Set()); s.add(w.id); cells.push(k);
+    }
+    this.wcell.set(w.id, cells);
+  }
+
+  /* ---------- sorgular ---------- */
+  waysIn(x0, y0, x1, y1) {
+    const out = new Set();
+    for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+      const s = this.wgrid.get(ck(cx, cy)); if (!s) continue;
+      for (const id of s) { const w = this.e.get(id); const b = w.bb; if (b[2] >= x0 && b[0] <= x1 && b[3] >= y0 && b[1] <= y1) out.add(w); }
+    }
+    return out;
+  }
+  pointsIn(x0, y0, x1, y1) {
+    const out = [];
+    for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+      const s = this.pgrid.get(ck(cx, cy)); if (!s) continue;
+      for (const id of s) { const p = this.e.get(id); if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) out.push(p); }
+    }
+    return out;
+  }
+  parents(nid) { return (this.par.get(nid) || []).map(id => this.e.get(id)); }
+  // noktanın kaç yol ucunda/içinde geçtiği (kavşak mı?)
+  useCount(nid) { let c = 0; for (const w of this.parents(nid)) for (const n of w.n) if (n === nid) c++; return c; }
+  isJunction(nid) { const p = this.par.get(nid); return !!p && p.length > 1; }
+
+  /* ---------- işlemler (geri alınabilir) ---------- */
+  begin(label) { if (this.tx) this.commit(); this.tx = { label, before: new Map() }; }
+  touch(id) {
+    const cur = this.e.get(id); const snap = cur ? clone(cur) : null;
+    if (this.tx && !this.tx.before.has(id)) this.tx.before.set(id, snap);
+    if (!this.orig.has(id)) this.orig.set(id, snap);
+  }
+  put(e) { this.touch(e.id); this._set(e); return e; }
+  remove(id) { if (!this.e.has(id)) return; this.touch(id); this._del(id); }
+  moveNode(id, lat, lon) { const n = this.e.get(id); this.touch(id); this._set(Object.assign({}, n, { lat: r6(lat), lon: r6(lon) })); }
+  movePoint(id, lat, lon) { const p = this.e.get(id); this.touch(id); this._set(Object.assign({}, p, { lat: r6(lat), lon: r6(lon) })); }
+  commit() {
+    const tx = this.tx; this.tx = null; if (!tx) return false;
+    const after = new Map(); let changed = false;
+    for (const [id, b] of tx.before) { const a = this.e.get(id); const s = a ? clone(a) : null; after.set(id, s); if (!same(b, s)) changed = true; }
+    if (!changed) return false;
+    this.undoS.push({ label: tx.label, before: tx.before, after }); this.redoS.length = 0;
+    if (this.undoS.length > 300) this.undoS.shift();
+    this.onChange(); return true;
+  }
+  // son n işlemi tek işlem yap (çizim adımları -> "Yol çizildi")
+  mergeLast(n, label) {
+    if (n <= 0) return;
+    const L = this.undoS.splice(-n, n), before = new Map(), after = new Map();
+    for (const h of L) { for (const [id, s] of h.before) if (!before.has(id)) before.set(id, s); for (const [id, s] of h.after) after.set(id, s); }
+    this.undoS.push({ label, before, after }); this.onChange();
+  }
+  cancel() { const tx = this.tx; this.tx = null; if (!tx) return; this._apply(tx.before); this.onChange(); }
+  _apply(m) {
+    // önce yollar kaldırılsın, sonra noktalar konsun, sonra yollar (dizin tutarlı kalsın)
+    const ent = [...m.entries()];
+    for (const [id, s] of ent) if (!s) this._del(id);
+    for (const [id, s] of ent) if (s && s.k !== "y") this._set(clone(s));
+    for (const [id, s] of ent) if (s && s.k === "y") this._set(clone(s));
+  }
+  undo() { if (this.tx) this.commit(); const h = this.undoS.pop(); if (!h) return null; this._apply(h.before); this.redoS.push(h); this.onChange(); return h; }
+  redo() { const h = this.redoS.pop(); if (!h) return null; this._apply(h.after); this.undoS.push(h); this.onChange(); return h; }
+
+  /* ---------- değişiklik özeti ---------- */
+  changes() {
+    const out = { eklenen: 0, degisen: 0, silinen: 0, ids: [] };
+    for (const [id, o] of this.orig) {
+      const c = this.e.get(id) || null; if (same(o, c ? clone(c) : null)) continue;
+      out.ids.push(id); if (!o) out.eklenen++; else if (!c) out.silinen++; else out.degisen++;
+    }
+    out.toplam = out.ids.length; return out;
+  }
+  resetBase() { this.orig.clear(); this.undoS.length = 0; this.redoS.length = 0; this.onChange(); }
+
+  /* ---------- karolara böl ve yaz ---------- */
+  tileKey(lat, lon) { const m = this.meta; return Math.floor((lat - m.kutu[0]) / m.karo) + "_" + Math.floor((lon - m.kutu[1]) / m.karo); }
+  serializeAll() {
+    const T = new Map(); const g = k => { let t = T.get(k); if (!t) T.set(k, t = { n: [], y: [], u: [], l: [] }); return t; };
+    for (const e of this.e.values()) {
+      if (e.k === "n") g(this.tileKey(e.lat, e.lon)).n.push(e);
+      else if (e.k === "y") { const f = this.e.get(e.n[0]); if (f) g(this.tileKey(f.lat, f.lon)).y.push(e); }
+      else if (e.k === "u") g(this.tileKey(e.lat, e.lon)).u.push(e);
+      else if (e.k === "l") g(this.tileKey(e.lat, e.lon)).l.push(e);
+    }
+    const out = new Map(); const byId = (a, b) => a.id - b.id;
+    for (const [k, t] of T) {
+      t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId);
+      const n = t.n.map(e => JSON.stringify([e.id, e.lat, e.lon]));
+      const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
+      const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "yon", "hiz", "not"])));
+      const l = t.l.map(e => JSON.stringify(pick(e, ["id", "lat", "lon", "yon", "c", "r", "not"])));
+      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]}\n`);
+    }
+    return out;
+  }
+}
+
+function pick(e, keys) { const o = {}; for (const k of keys) if (e[k] != null && e[k] !== "") o[k] = e[k]; return o; }
+export function clone(e) {
+  if (!e) return null;
+  const o = Object.assign({}, e);
+  delete o.bb;
+  if (o.n) o.n = o.n.slice();
+  if (o.tg) o.tg = Object.assign({}, o.tg);
+  if (o.r) o.r = o.r.map(r => Object.assign({}, r));
+  return o;
+}
+export function same(a, b) {
+  if (a === b) return true; if (!a || !b) return false;
+  return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
+}
+function strip(e) {
+  const o = {};
+  for (const k of Object.keys(e).sort()) if (k !== "x" && k !== "y" && k !== "bb") o[k] = k === "tg" ? strip(e[k]) : e[k];
+  return o;
+}
+
+// metin karması (karo değişti mi?)
+export function hash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}

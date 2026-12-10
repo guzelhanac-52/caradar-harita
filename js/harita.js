@@ -1,0 +1,331 @@
+/* Harita görünümü: arka plan (uydu) + yollar + uyarılar/tabelalar, tuval (canvas) üzerinde. */
+import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
+import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
+
+const EARTH = 40075016.686;
+const quad = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) { const m = 1 << (i - 1); q += ((x & m) ? 1 : 0) + ((y & m) ? 2 : 0); } return q; };
+export const KAYNAK = {
+  esri: { ad: "Esri Dünya Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, telif: "Görüntü © Esri, Maxar, Earthstar Geographics" },
+  bing: { ad: "Bing Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://ecn.t${(x + y) % 4}.tiles.virtualearth.net/tiles/a${quad(z, x, y)}.jpeg?g=14000`, telif: "Görüntü © Microsoft (Bing)" },
+  esriYol: { ad: "Esri Sokak Haritası (uydu değil)", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`, telif: "Harita © Esri" },
+  yok: { ad: "Arka plan yok", max: 0, url: null, telif: "" }
+};
+
+// Uyarı türleri (Caradar ile aynı anahtarlar)
+export const UYARI = {
+  radar: { ad: "EDS sabit radar", lim: 1 }, seyyar: { ad: "Seyyar radar noktası", lim: 1 }, edsRed: { ad: "Kırmızı ışık kamerası" },
+  avgA: { ad: "Ortalama hız başlangıcı", lim: 1 }, avgB: { ad: "Ortalama hız sonu" }, polis: { ad: "Polis kontrol noktası" },
+  kasis: { ad: "Kasis" }, cukur: { ad: "Çukur" }, viraj: { ad: "Tehlikeli viraj" }, okul: { ad: "Okul geçidi", lim: 1 },
+  yaya: { ad: "Yaya geçidi" }, kaza: { ad: "Tehlike / dikkat" }, kazab: { ad: "Sık kaza bölgesi" },
+  isik: { ad: "Trafik ışığı" }, isikU: { ad: "Kırmızı ışık uyarısı" }, hizsin: { ad: "Hız sınırı levhası", lim: 1 }
+};
+export function uyariSvg(u) {
+  if (u.t === "radar" || u.t === "seyyar") return u.hiz && u.t === "radar" ? radarIcon(u.hiz) : IC[u.t];
+  if (u.t === "avgA" || u.t === "avgB") return avgIcon(u.hiz || null, u.t === "avgB");
+  if (u.t === "hizsin") return limIcon(u.hiz || "?");
+  if (u.t === "kazab") return IC.kaza;
+  return IC[u.t] || IC.kaza;
+}
+
+const imgCache = new Map();
+export function svgImg(svg, onload) {
+  let im = imgCache.get(svg);
+  if (!im) {
+    im = new Image();
+    const s = svg.includes("xmlns=") ? svg : svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+    im.onload = () => { im.ok = true; onload && onload(); };
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+    imgCache.set(svg, im);
+  }
+  return im.ok ? im : null;
+}
+
+export class Harita {
+  constructor(el, v) {
+    this.el = el; this.v = v;
+    this.bg = document.createElement("canvas"); this.bg.className = "bg";
+    this.fg = document.createElement("canvas"); this.fg.className = "fg";
+    el.append(this.bg, this.fg);
+    this.cx = mx(32.8541); this.cy = my(39.9208); this.z = 15;
+    this.src = "esri"; this.off = { e: 0, n: 0 }; this.opak = 1; this.parlak = 1;
+    this.tiles = new Map();
+    this.st = {}; // uygulamanın çizim durumu (seçim, üzerinde, çizim, yakalama…)
+    this.goster = { yol: true, servis: true, uyari: true, tabela: true, isik: true, ad: true, tel: false };
+    this.onView = () => { };
+    this.resize(); new ResizeObserver(() => this.resize()).observe(el);
+  }
+  get scale() { return 256 * Math.pow(2, this.z); }
+  resize() {
+    const r = this.el.getBoundingClientRect(); this.w = r.width; this.h = r.height; this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    for (const c of [this.bg, this.fg]) { c.width = Math.round(this.w * this.dpr); c.height = Math.round(this.h * this.dpr); c.style.width = this.w + "px"; c.style.height = this.h + "px"; }
+    this.redraw();
+  }
+  sx(x) { return (x - this.cx) * this.scale + this.w / 2; }
+  sy(y) { return (y - this.cy) * this.scale + this.h / 2; }
+  wx(px) { return (px - this.w / 2) / this.scale + this.cx; }
+  wy(py) { return (py - this.h / 2) / this.scale + this.cy; }
+  ll(px, py) { return { lat: latOf(this.wy(py)), lon: lonOf(this.wx(px)) }; }
+  center() { return { lat: latOf(this.cy), lon: lonOf(this.cx) }; }
+  setCenter(lat, lon, z) { this.cx = mx(lon); this.cy = my(lat); if (z != null) this.z = z; this.redraw(); this.onView(); }
+  zoomAt(z, px, py) {
+    z = Math.max(9, Math.min(22, z));
+    const x = this.wx(px), y = this.wy(py); this.z = z;
+    this.cx = x - (px - this.w / 2) / this.scale; this.cy = y - (py - this.h / 2) / this.scale;
+    this.redraw(); this.onView();
+  }
+  panBy(dx, dy) { this.cx -= dx / this.scale; this.cy -= dy / this.scale; this.redraw(); this.onView(); }
+  mPerPx() { return EARTH * Math.cos(latOf(this.cy) * D2R) / this.scale; }
+  redraw() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.drawBg(); this.drawFg(); }); }
+
+  /* ---------- arka plan ---------- */
+  tile(url) {
+    let t = this.tiles.get(url);
+    if (!t) {
+      t = new Image(); t.decoding = "async";
+      t.onload = () => { t.ok = true; this.redraw(); }; t.onerror = () => { t.bad = true; };
+      t.src = url; this.tiles.set(url, t);
+      if (this.tiles.size > 700) { const k = this.tiles.keys().next().value; this.tiles.delete(k); }
+    } else { this.tiles.delete(url); this.tiles.set(url, t); }
+    return t;
+  }
+  drawBg() {
+    const c = this.bg.getContext("2d"), d = this.dpr; c.setTransform(d, 0, 0, d, 0, 0);
+    c.fillStyle = "#3a3f44"; c.fillRect(0, 0, this.w, this.h);
+    this.bg.style.opacity = this.opak; this.bg.style.filter = this.parlak === 1 ? "" : `brightness(${this.parlak})`;
+    const S = KAYNAK[this.src]; if (!S || !S.url) return;
+    const tz = Math.max(1, Math.min(S.max, Math.round(this.z))), n = 1 << tz, s = this.scale, ts = s / n;
+    const k = EARTH * Math.cos(latOf(this.cy) * D2R);
+    const ox = this.off.e / k, oy = -this.off.n / k; // kaydırma (metre -> dünya birimi)
+    const x0 = Math.floor((this.wx(0) - ox) * n), x1 = Math.floor((this.wx(this.w) - ox) * n);
+    const y0 = Math.max(0, Math.floor((this.wy(0) - oy) * n)), y1 = Math.min(n - 1, Math.floor((this.wy(this.h) - oy) * n));
+    c.imageSmoothingQuality = "high";
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const px = this.sx(tx / n + ox), py = this.sy(ty / n + oy);
+      const im = this.tile(S.url(tz, ((tx % n) + n) % n, ty));
+      if (im.ok) { c.drawImage(im, px, py, ts + 0.5, ts + 0.5); continue; }
+      // yüklenene kadar üst seviyedeki karoyu büyüterek göster
+      for (let up = 1; up <= 5 && tz - up >= 1; up++) {
+        const pz = tz - up, f = 1 << up, ptx = Math.floor(tx / f), pty = Math.floor(ty / f);
+        const pu = S.url(pz, ((ptx % (n / f)) + n / f) % (n / f), pty); const p = this.tiles.get(pu);
+        if (p && p.ok) { const sw = 256 / f; c.drawImage(p, (tx - ptx * f) * sw, (ty - pty * f) * sw, sw, sw, px, py, ts + 0.5, ts + 0.5); break; }
+      }
+    }
+  }
+
+  /* ---------- veri ---------- */
+  widthF() { const z = this.z; return z >= 19 ? 1.6 : z >= 18 ? 1.3 : z >= 17 ? 1 : z >= 16 ? 0.75 : z >= 15 ? 0.55 : z >= 14 ? 0.42 : 0.32; }
+  visibleWays() {
+    const m = 40 / this.scale;
+    const ws = this.v.waysIn(this.wx(0) - m, this.wy(0) - m, this.wx(this.w) + m, this.wy(this.h) + m);
+    const out = []; const z = this.z;
+    for (const w of ws) {
+      const T = TUR[w.tg.tur] || TUR.konut;
+      if (z < T.min && !this.st.selWays?.has(w.id)) continue;
+      if (w.tg.tur === "servis" && !this.goster.servis) continue;
+      out.push(w);
+    }
+    return out;
+  }
+  wayPath(w, p) {
+    const s = this.scale, hx = this.w / 2 - this.cx * s, hy = this.h / 2 - this.cy * s;
+    let lx = 1e9, ly = 1e9, first = true;
+    for (let i = 0; i < w.n.length; i++) {
+      const n = this.v.e.get(w.n[i]); if (!n) continue;
+      const x = n.x * s + hx, y = n.y * s + hy;
+      if (first) { p.moveTo(x, y); first = false; lx = x; ly = y; continue; }
+      if (i < w.n.length - 1 && Math.abs(x - lx) + Math.abs(y - ly) < 1.2) continue;
+      p.lineTo(x, y); lx = x; ly = y;
+    }
+  }
+  drawFg() {
+    const c = this.fg.getContext("2d"), d = this.dpr; c.setTransform(d, 0, 0, d, 0, 0);
+    c.clearRect(0, 0, this.w, this.h);
+    const st = this.st, z = this.z, f = this.widthF();
+    c.lineCap = "round"; c.lineJoin = "round";
+    const ways = this.goster.yol ? this.visibleWays() : [];
+    this._vis = ways;
+    // türe göre gruplanmış yollar
+    const groups = new Map();
+    for (const w of ways) { const key = (w.tg.tur || "konut") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
+    const order = [...groups.values()].sort((a, b) => ((TUR[a.tur] || TUR.konut).sira + (a.kopru ? 20 : 0)) - ((TUR[b.tur] || TUR.konut).sira + (b.kopru ? 20 : 0)));
+    // seçili / üzerindeki yolun parıltısı
+    const halo = (id, col, extra) => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; const p = new Path2D(); this.wayPath(w, p); const T = TUR[w.tg.tur] || TUR.konut; c.strokeStyle = col; c.lineWidth = (this.goster.tel ? 2 : T.gen * f * (w.tg.bag ? 0.7 : 1) + 3) + extra; c.stroke(p); };
+    if (st.hoverWay && !st.selWays?.has(st.hoverWay)) halo(st.hoverWay, "rgba(255,200,120,.55)", 8);
+    for (const id of st.selWays || []) halo(id, "rgba(246,99,79,.9)", 10);
+    if (this.goster.tel) {
+      c.lineWidth = 1; c.strokeStyle = "#fff"; for (const g of order) c.stroke(g.p);
+    } else {
+      for (const g of order) { const T = TUR[g.tur] || TUR.konut; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1) + (z >= 16 ? 3 : 2) + (g.kopru ? 2 : 0); c.strokeStyle = g.kopru ? "#000" : T.kenar; c.setLineDash(g.tunel ? [6, 4] : []); c.stroke(g.p); }
+      c.setLineDash([]);
+      for (const g of order) { const T = TUR[g.tur] || TUR.konut; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1); c.strokeStyle = T.renk; c.globalAlpha = g.tunel ? 0.6 : 1; c.stroke(g.p); }
+      c.globalAlpha = 1;
+    }
+    if (z >= 16.5) this.drawOneway(c, ways);
+    if (this.goster.ad && z >= 16) this.drawLabels(c, ways);
+    // köşe noktaları
+    if (z >= 16) this.drawVertices(c, ways);
+    this.drawPoints(c);
+    this.drawOverlay(c);
+  }
+  drawOneway(c, ways) {
+    c.fillStyle = "rgba(40,40,40,.75)";
+    for (const w of ways) {
+      if (!w.tg.tek) continue; const rev = w.tg.tek === -1;
+      let acc = 30;
+      for (let i = 0; i < w.n.length - 1; i++) {
+        const a = this.v.e.get(w.n[i]), b = this.v.e.get(w.n[i + 1]); if (!a || !b) continue;
+        const ax = this.sx(a.x), ay = this.sy(a.y), bx = this.sx(b.x), by = this.sy(b.y), L = Math.hypot(bx - ax, by - ay);
+        let t = acc; const ang = Math.atan2(by - ay, bx - ax) + (rev ? Math.PI : 0);
+        while (t < L) { const x = ax + (bx - ax) * t / L, y = ay + (by - ay) * t / L;
+          if (x > -20 && y > -20 && x < this.w + 20 && y < this.h + 20) { c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(4, 0); c.lineTo(-3, -3); c.lineTo(-1.5, 0); c.lineTo(-3, 3); c.closePath(); c.fill(); c.restore(); }
+          t += 70; }
+        acc = t - L;
+      }
+    }
+  }
+  drawLabels(c, ways) {
+    const boxes = []; let count = 0;
+    c.font = "600 12px -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    const sorted = ways.filter(w => w.tg.ad).sort((a, b) => (TUR[b.tg.tur]?.sira || 0) - (TUR[a.tg.tur]?.sira || 0));
+    for (const w of sorted) {
+      if (count > 250) break;
+      // en uzun ekrandaki parça
+      let best = null, bl = 0;
+      for (let i = 0; i < w.n.length - 1; i++) {
+        const a = this.v.e.get(w.n[i]), b = this.v.e.get(w.n[i + 1]); if (!a || !b) continue;
+        const ax = this.sx(a.x), ay = this.sy(a.y), bx = this.sx(b.x), by = this.sy(b.y), L = Math.hypot(bx - ax, by - ay);
+        if (L > bl) { bl = L; best = [ax, ay, bx, by]; }
+      }
+      const tw = c.measureText(w.tg.ad).width;
+      if (!best || bl < tw + 16) continue;
+      const x = (best[0] + best[2]) / 2, y = (best[1] + best[3]) / 2;
+      if (x < 0 || y < 0 || x > this.w || y > this.h) continue;
+      let ang = Math.atan2(best[3] - best[1], best[2] - best[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+      const hw = Math.abs(Math.cos(ang)) * tw / 2 + 8, hh = Math.abs(Math.sin(ang)) * tw / 2 + 8;
+      const box = [x - hw, y - hh, x + hw, y + hh];
+      if (boxes.some(b => b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1])) continue;
+      boxes.push(box); count++;
+      c.save(); c.translate(x, y); c.rotate(ang);
+      c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.9)"; c.strokeText(w.tg.ad, 0, 0); c.fillStyle = "#222"; c.fillText(w.tg.ad, 0, 0);
+      c.restore();
+    }
+  }
+  // hangi köşe noktaları görünür ve sürüklenebilir
+  vertexSet() {
+    const st = this.st, z = this.z, out = new Map();
+    const add = (id, kind) => { const n = this.v.e.get(id); if (n && !out.has(id)) out.set(id, kind); };
+    const wayV = id => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; w.n.forEach((n, i) => add(n, i === 0 || i === w.n.length - 1 ? "uc" : "ic")); };
+    for (const id of st.selWays || []) wayV(id);
+    if (st.hoverWay) wayV(st.hoverWay);
+    if (st.selNode) { add(st.selNode, "sec"); for (const w of this.v.parents(st.selNode)) wayV(w.id); }
+    if (st.drawWay) wayV(st.drawWay);
+    if (z >= 17 && this._vis) for (const w of this._vis) for (const n of w.n) if (!out.has(n) && this.v.isJunction(n)) add(n, "kav");
+    return out;
+  }
+  drawVertices(c, ways) {
+    const vs = this.vertexSet(); this._vs = vs; const st = this.st;
+    for (const [id, kind] of vs) {
+      const n = this.v.e.get(id); const x = this.sx(n.x), y = this.sy(n.y);
+      if (x < -10 || y < -10 || x > this.w + 10 || y > this.h + 10) continue;
+      const junc = this.v.isJunction(id);
+      if (id === st.selNode || id === st.hoverNode) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = id === st.selNode ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.7)"; c.fill(); }
+      const r = junc ? 5 : kind === "uc" ? 4.5 : 3.6;
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = "#333"; c.fill();
+      c.beginPath(); c.arc(x, y, r - 1.5, 0, 7); c.fillStyle = junc ? "#bbb" : "#fff"; c.fill();
+      if (junc) { c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fillStyle = "#333"; c.fill(); }
+    }
+    // orta noktalar (seçili yol): tıkla ya da sürükle -> yeni nokta
+    this._mids = [];
+    for (const wid of st.selWays || []) {
+      const w = this.v.e.get(wid); if (!w || w.k !== "y") continue;
+      for (let i = 0; i < w.n.length - 1; i++) {
+        const a = this.v.e.get(w.n[i]), b = this.v.e.get(w.n[i + 1]); if (!a || !b) continue;
+        const ax = this.sx(a.x), ay = this.sy(a.y), bx = this.sx(b.x), by = this.sy(b.y);
+        if (Math.hypot(bx - ax, by - ay) < 44) continue;
+        const x = (ax + bx) / 2, y = (ay + by) / 2; if (x < 0 || y < 0 || x > this.w || y > this.h) continue;
+        this._mids.push({ wid, i, x, y });
+        c.save(); c.translate(x, y); c.rotate(Math.atan2(by - ay, bx - ax));
+        c.beginPath(); c.moveTo(5, 0); c.lineTo(-3, -4.5); c.lineTo(-3, 4.5); c.closePath();
+        c.fillStyle = st.hoverMid && st.hoverMid.wid === wid && st.hoverMid.i === i ? "#f6634f" : "#fff"; c.strokeStyle = "#333"; c.lineWidth = 1; c.fill(); c.stroke(); c.restore();
+      }
+    }
+  }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : signMini(p); }
+  visiblePoints() {
+    const z = this.z; if (z < 13) return [];
+    const m = 30 / this.scale;
+    return this.v.pointsIn(this.wx(0) - m, this.wy(0) - m, this.wx(this.w) + m, this.wy(this.h) + m).filter(p =>
+      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : this.goster.tabela);
+  }
+  drawPoints(c) {
+    const st = this.st, z = this.z; const pts = this.visiblePoints(); this._pts = pts;
+    const sz = z >= 17 ? 30 : z >= 15 ? 24 : 18;
+    for (const p of pts) {
+      const x = this.sx(p.x), y = this.sy(p.y);
+      if (p.yon != null && z >= 15) { // yön konisi
+        const a = (p.yon - 90) * D2R; c.beginPath(); c.moveTo(x, y); c.arc(x, y, sz * 1.6, a - 0.45, a + 0.45); c.closePath();
+        c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.55)" : "rgba(30,120,255,.45)"; c.fill();
+      }
+    }
+    for (const p of pts) {
+      const x = this.sx(p.x), y = this.sy(p.y);
+      if (p.id === st.selPoint || p.id === st.hoverPoint) { c.beginPath(); c.arc(x, y, sz * 0.72, 0, 7); c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.75)"; c.fill(); }
+      const im = svgImg(this.pointSvg(p), () => this.redraw());
+      if (im) c.drawImage(im, x - sz / 2, y - sz / 2, sz, sz);
+      else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#e33"; c.fill(); }
+    }
+  }
+  drawOverlay(c) {
+    const st = this.st;
+    // çizim modunda imleçe giden kesikli çizgi
+    if (st.preview) {
+      const { from, x, y } = st.preview; const n = this.v.e.get(from);
+      if (n) { c.setLineDash([6, 5]); c.lineWidth = 2.5; c.strokeStyle = "#f6634f"; c.beginPath(); c.moveTo(this.sx(n.x), this.sy(n.y)); c.lineTo(x, y); c.stroke(); c.setLineDash([]); }
+    }
+    if (st.snap) {
+      const s = st.snap; c.lineWidth = 2; c.strokeStyle = "#f6634f";
+      if (s.k === "vertex") { const n = this.v.e.get(s.id); c.beginPath(); c.arc(this.sx(n.x), this.sy(n.y), 10, 0, 7); c.stroke(); }
+      else if (s.k === "way") { c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke(); }
+    }
+    if (st.konum) { const x = this.sx(mx(st.konum.lon)), y = this.sy(my(st.konum.lat)); c.beginPath(); c.arc(x, y, 8, 0, 7); c.fillStyle = "#fff"; c.fill(); c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fillStyle = "#1a73e8"; c.fill(); }
+    if (st.cursorDot) { c.beginPath(); c.arc(st.cursorDot.x, st.cursorDot.y, 4, 0, 7); c.fillStyle = "#f6634f"; c.fill(); }
+  }
+
+  /* ---------- isabet testi ---------- */
+  hit(px, py, o = {}) {
+    const tol = o.tol || 8, z = this.z, st = this.st;
+    // en yakın simge (uyarı / tabela)
+    let pt = null, pd = (z >= 17 ? 17 : 13) + (tol > 10 ? 6 : 0);
+    if (o.points !== false) for (const p of this._pts || []) { if (o.exclPoint === p.id) continue; const d = Math.hypot(this.sx(p.x) - px, this.sy(p.y) - py); if (d < pd) { pd = d; pt = p; } }
+    if (pt && pt.id === st.selPoint) return { k: "point", id: pt.id };
+    // en yakın köşe noktası
+    let vx = null, vd = tol + 3, vact = false;
+    if (z >= 16 && o.vertices !== false) {
+      for (const [id, kind] of (this._vs || new Map())) { if (o.exclNode === id || o.exclNodes?.has(id)) continue; const n = this.v.e.get(id); if (!n) continue; const d = Math.hypot(this.sx(n.x) - px, this.sy(n.y) - py); if (d < vd) { vd = d; vx = id; vact = kind !== "kav"; } }
+      if (!vx && o.anyVertex) for (const w of this._vis || []) for (const id of w.n) {
+        if (o.exclNode === id || o.exclNodes?.has(id)) continue; const n = this.v.e.get(id); if (!n) continue;
+        const d = Math.hypot(this.sx(n.x) - px, this.sy(n.y) - py); if (d < vd) { vd = d; vx = id; }
+      }
+    }
+    // seçili yolun noktası simgeden önce gelir
+    if (vx && (vact || !pt)) return { k: "vertex", id: vx };
+    if (pt) return { k: "point", id: pt.id };
+    if (vx) return { k: "vertex", id: vx };
+    if (z >= 16 && o.mids !== false) { const mt = tol > 10 ? 12 : tol + 2; for (const m of this._mids || []) if (Math.hypot(m.x - px, m.y - py) < mt) return { k: "mid", wid: m.wid, i: m.i }; }
+    if (o.ways === false) return null;
+    let best = null, bd = tol;
+    for (const w of this._vis || []) {
+      if (o.exclWays && o.exclWays.has(w.id)) continue;
+      for (let i = 0; i < w.n.length - 1; i++) {
+        const a = this.v.e.get(w.n[i]), b = this.v.e.get(w.n[i + 1]); if (!a || !b) continue;
+        if (o.exclNode && (a.id === o.exclNode || b.id === o.exclNode)) continue;
+        const ax = this.sx(a.x), ay = this.sy(a.y), bx = this.sx(b.x), by = this.sy(b.y);
+        const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy; let t = L ? ((px - ax) * dx + (py - ay) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+        const x = ax + t * dx, y = ay + t * dy, d = Math.hypot(px - x, py - y);
+        if (d < bd) { bd = d; best = { k: "way", id: w.id, i, t, x, y }; }
+      }
+    }
+    if (best) { const l = this.ll(best.x, best.y); best.lat = l.lat; best.lon = l.lon; }
+    return best;
+  }
+}

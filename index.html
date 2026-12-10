@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Caradar Harita</title>
+<meta name="theme-color" content="#222222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Harita">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon/ikon-180.png">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-cizgi" viewBox="0 0 20 20"><path d="M3 16 8 6l5 7 4-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="3" cy="16" r="2"/><circle cx="8" cy="6" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="17" cy="4" r="2"/></symbol>
+  <symbol id="i-uyari" viewBox="0 0 20 20"><path d="M10 2 19 18H1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15" r="1.2"/></symbol>
+  <symbol id="i-tabela" viewBox="0 0 20 20"><rect x="1.5" y="3" width="17" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 13v5" stroke="currentColor" stroke-width="2"/><path d="M5 8h6m-2-2 2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-geri" viewBox="0 0 20 20"><path d="M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 8h9a5 5 0 0 1 0 10H8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-ileri" viewBox="0 0 20 20"><path d="m13 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 8H8a5 5 0 0 0 0 10h4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-eksi" viewBox="0 0 20 20"><path d="M3 10h14" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-konum" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-katman" viewBox="0 0 20 20"><path d="m10 2 8 4.5-8 4.5-8-4.5z" fill="currentColor"/><path d="m2 10 8 4.5 8-4.5M2 13.5 10 18l8-4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-veri" viewBox="0 0 20 20"><path d="M2 15 7 5l5 6 6-8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="7" cy="5" r="2"/><circle cx="12" cy="11" r="2"/></symbol>
+  <symbol id="i-ayar" viewBox="0 0 20 20"><path d="M10 0C4.5 0 0 4.5 0 10c0 4.4 2.9 8.2 6.8 9.5.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 20 10C20 4.5 15.5 0 10 0" fill="currentColor"/></symbol>
+  <symbol id="i-yardim" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="14.6" r="1.2"/></symbol>
+  <symbol id="i-kapat" viewBox="0 0 20 20"><path d="m4 4 12 12M16 4 4 16" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-ara" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12 12 6 6" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-bol" viewBox="0 0 20 20"><path d="M5 4a2.5 2.5 0 1 0 0 .1zM5 16a2.5 2.5 0 1 0 0 .1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 5.5 18 14M7 14.5 18 6" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-ayir" viewBox="0 0 20 20"><path d="M2 10h5M13 10h5M10 2v5M10 13v5" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="10" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-sil" viewBox="0 0 20 20"><path d="M4 6h12M8 6V3.5h4V6M5.5 6l1 11h7l1-11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ters" viewBox="0 0 20 20"><path d="M3 7h13m-3-3 3 3-3 3M17 13H4m3-3-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-birlestir" viewBox="0 0 20 20"><path d="M2 6h6l4 4-4 4H2M12 10h6" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-aktar" viewBox="0 0 20 20"><path d="M3 10h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 3h5v14h-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-kaydet" viewBox="0 0 20 20"><path d="M3 3h11l3 3v11H3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 3v5h7V3M6 17v-5h8v5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+</svg>
+
+<div id="app">
+  <aside id="yan">
+    <div id="yanTut" class="tut"><i></i></div>
+    <div id="yanIc"></div>
+  </aside>
+
+  <div id="merkez">
+    <header id="ust">
+      <div class="grp">
+        <button class="mod" id="mCizgi" title="Yol çiz (2)"><svg><use href="#i-cizgi"/></svg><span>Yol çiz</span></button>
+        <button class="mod" id="mUyari" title="Uyarı ekle (3)"><svg><use href="#i-uyari"/></svg><span>Uyarı</span></button>
+        <button class="mod" id="mTabela" title="Yön tabelası ekle (4)"><svg><use href="#i-tabela"/></svg><span>Tabela</span></button>
+      </div>
+      <div class="grp">
+        <button id="bGeri" title="Geri al (Ctrl+Z)" disabled><svg><use href="#i-geri"/></svg></button>
+        <button id="bIleri" title="Yinele (Ctrl+Shift+Z)" disabled><svg><use href="#i-ileri"/></svg></button>
+      </div>
+      <div class="grp sag">
+        <button id="bAktar" class="aktar" title="Kayıtlı haritayı Caradar'a gönder"><svg><use href="#i-aktar"/></svg><span>Caradar'a aktar</span></button>
+      </div>
+      <div class="grp">
+        <button id="bKaydet" class="kaydet" title="GitHub'a kaydet (Ctrl+S)"><svg><use href="#i-kaydet"/></svg><span>Kaydet</span><b id="sayac">0</b></button>
+      </div>
+    </header>
+
+    <div id="harita" aria-label="Harita"></div>
+    <div id="cizBar" hidden><span id="cizTxt">Yolun ilk noktasını koy</span><button id="cizBitir" class="btn">Bitir</button><button id="cizIptal" class="btn">Vazgeç</button></div>
+    <div id="yakin" hidden>Düzenlemek için yakınlaştır</div>
+
+    <nav id="kontrol">
+      <div class="kgrp">
+        <button id="cZin" title="Yakınlaştır (+)"><svg><use href="#i-arti"/></svg></button>
+        <button id="cZout" title="Uzaklaştır (-)"><svg><use href="#i-eksi"/></svg></button>
+        <button id="cKonum" title="Konumum"><svg><use href="#i-konum"/></svg></button>
+      </div>
+      <div class="kgrp">
+        <button data-pane="pArka" title="Arka plan (B)"><svg><use href="#i-katman"/></svg></button>
+        <button data-pane="pVeri" title="Harita verisi (F)"><svg><use href="#i-veri"/></svg></button>
+        <button data-pane="pAyar" title="GitHub ayarları"><svg><use href="#i-ayar"/></svg></button>
+        <button data-pane="pYardim" title="Yardım (H)"><svg><use href="#i-yardim"/></svg></button>
+      </div>
+    </nav>
+
+    <section class="pane" id="pArka" hidden>
+      <div class="pane-bas"><h2>Arka plan</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
+      <div class="pane-ic">
+        <h3>Görüntü kaynağı</h3>
+        <ul class="liste" id="kaynaklar"></ul>
+        <h3>Görüntü ayarları</h3>
+        <label class="kaydirici">Saydamlık <input type="range" id="opak" min="0" max="100" value="100"><output id="opakV">100%</output></label>
+        <label class="kaydirici">Parlaklık <input type="range" id="parlak" min="40" max="180" value="100"><output id="parlakV">100%</output></label>
+        <h3>Arka plan kaydırma</h3>
+        <p class="not">Yolları değil, yalnızca uydu görüntüsünü kaydırır. Görüntü yollara göre kaymışsa ok tuşlarıyla hizala. Her kaynak için ayrı saklanır.</p>
+        <div class="ofset">
+          <div class="okpad">
+            <button data-of="0,1" title="Kuzeye">▲</button>
+            <button data-of="-1,0" title="Batıya">◀</button><button data-of="1,0" title="Doğuya">▶</button>
+            <button data-of="0,-1" title="Güneye">▼</button>
+          </div>
+          <div class="ofset-g">
+            <label>Doğu / kuzey (metre)<input id="ofsetTxt" type="text" inputmode="decimal" placeholder="0, 0"></label>
+            <label class="cb"><input type="checkbox" id="ofsetBuyuk"> Büyük adım (5 m)</label>
+            <button class="btn" id="ofsetSifir">Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pVeri" hidden>
+      <div class="pane-bas"><h2>Harita verisi</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
+      <div class="pane-ic">
+        <h3>Göster</h3>
+        <ul class="liste" id="gosterListe"></ul>
+        <h3>Bilgi</h3>
+        <p class="not" id="veriBilgi"></p>
+        <button class="btn" id="bYenile">Haritayı GitHub'dan yeniden yükle</button>
+      </div>
+    </section>
+
+    <section class="pane" id="pAyar" hidden>
+      <div class="pane-bas"><h2>GitHub ayarları</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
+      <div class="pane-ic">
+        <p class="not"><b>Kaydet</b> haritayı bu uygulamanın kendi deposuna yazar; Caradar etkilenmez. Caradar ancak <b>Caradar'a aktar</b> düğmesine bastığında güncellenir.</p>
+        <label class="alan">GitHub kullanıcı adı<input id="gOwner" autocomplete="off" spellcheck="false"></label>
+        <label class="alan">Harita deposu (kaydetme yeri)<input id="gRepo" autocomplete="off" spellcheck="false"></label>
+        <label class="alan">Caradar deposu (aktarma yeri)<input id="gHedef" autocomplete="off" spellcheck="false"></label>
+        <label class="alan">GitHub anahtarı (token)<input id="gToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <p class="not">Anahtar yalnız bu cihazda saklanır. Almak için: GitHub → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token oluştur</a> → <i>Only select repositories</i> → <b>caradar-harita</b> ve <b>caradar</b> → <i>Contents: Read and write</i> → Generate. Her cihazda bir kez gir.</p>
+        <div class="satir"><button class="btn pri" id="gKaydet">Kaydet ve yeniden yükle</button><button class="btn" id="gTest">Bağlantıyı dene</button></div>
+        <p class="not" id="gDurum"></p>
+        <h3>Yedek</h3>
+        <div class="satir"><button class="btn" id="bTaslakIndir">Kaydedilmemiş değişiklikleri indir</button></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pYardim" hidden>
+      <div class="pane-bas"><h2>Yardım</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
+      <div class="pane-ic yardim">
+        <h3>Temel</h3>
+        <p>Yola tıkla: seçilir, soldaki panelde ad, şerit, hız sınırı ve genişlik düzenlenir. Seçili yolun noktalarını sürükle; kavşaktaki ortak nokta taşınınca bağlı bütün yollar gelir.</p>
+        <p>Seçili yolun iki noktası arasındaki küçük üçgene tıkla ya da sürükle: yeni nokta eklenir. Yola çift tıklamak da nokta ekler.</p>
+        <p>Bir noktayı başka bir yolun üzerine bırakınca yollar o noktada birleşir (kavşak). <kbd>Alt</kbd> basılıyken bırakırsan birleşmez.</p>
+        <p>Sağ tık (dokunmatikte uzun bas): işlem menüsü.</p>
+        <h3>Kısayollar</h3>
+        <table>
+          <tr><td><kbd>2</kbd></td><td>Yol çiz</td></tr>
+          <tr><td><kbd>3</kbd> / <kbd>4</kbd></td><td>Uyarı / tabela ekle</td></tr>
+          <tr><td><kbd>X</kbd></td><td>Böl (yolu seçili noktada ikiye ayır)</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Ayır (kavşaktaki ortak noktayı kopar)</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Birleştir (uç uca iki yol)</td></tr>
+          <tr><td><kbd>V</kbd></td><td>Yolu ters çevir</td></tr>
+          <tr><td><kbd>Del</kbd></td><td>Sil</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Geri al / yinele</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Kaydet</td></tr>
+          <tr><td><kbd>B</kbd> <kbd>F</kbd> <kbd>H</kbd></td><td>Arka plan / veri / yardım paneli</td></tr>
+          <tr><td><kbd>W</kbd></td><td>Tel kafes görünümü</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Bitir / seçimi kaldır</td></tr>
+        </table>
+        <h3>Çizim</h3>
+        <p>Yol çizerken her tıklama bir nokta koyar; var olan noktaya ya da yola tıklarsan oraya bağlanır. Son noktaya yeniden tıkla, <kbd>Enter</kbd> ya da Bitir ile bitir. <kbd>Backspace</kbd> son noktayı geri alır.</p>
+      </div>
+    </section>
+
+    <div id="menu" hidden></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <footer id="alt">
+      <div id="olcek"><i id="olcekCubuk"></i><span id="olcekTxt"></span></div>
+      <span id="koord"></span>
+      <span id="telif"></span>
+    </footer>
+  </div>
+</div>
+
+<div id="modal" hidden></div>
+<div id="yukleme"><div class="kutu"><b>Caradar Harita</b><p id="yukTxt">Harita yükleniyor…</p><div class="bar"><i id="yukBar"></i></div><div id="yukBtn"></div></div></div>
+
+<script type="module" src="js/uygulama.js"></script>
+</body>
+</html>
