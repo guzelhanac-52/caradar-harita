@@ -3,10 +3,10 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.22";
+const SURUM = "v0.23";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
-import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg } from "./ikonlar.js";
+import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -38,6 +38,7 @@ const swatch = tur => { const T = TUR[tur] || TUR.sokak; return `<span class="re
 const svgData = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.includes("xmlns=") ? s : s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
 
 /* ---------- seçim ---------- */
+let ayriOk = false; // tabelada her satıra ayrı ok (panel durumu)
 function syncState() {
   const st = H.st;
   st.selWays = new Set(sel && sel.k === "y" ? [sel.id] : []);
@@ -51,7 +52,7 @@ function syncState() {
 function select(s, opt = {}) {
   if (s && !v.e.has(s.id)) s = null;
   const changed = JSON.stringify(s) !== JSON.stringify(sel);
-  sel = s; if (changed) turAcik = !!opt.turAc;
+  sel = s; if (changed) { turAcik = !!opt.turAc; ayriOk = false; }
   closeMenu(); syncState(); renderSide(); if (changed && narrow()) sheet(s ? "acik" : "kapali");
 }
 function validateSel() { if (sel && !v.e.has(sel.id)) sel = null; }
@@ -717,11 +718,14 @@ function kolHtml(l) {
 }
 function sideSign(l) {
   const rows = l.r && l.r.length ? l.r : [{ t: "", a: "u" }];
+  const ayri = ayriOk || !tekOk(rows), ok0 = rows[0].a || "u";
   return head("Yön tabelası") + `<div class="yan-ic">
     <div class="tabela-on">${signSvg(l, 200)}</div>
     <div class="alan">Tabela zemini<div class="renkler">${["b", "g", "w", "k"].map(c => `<button data-renk="${c}" class="${l.c === c ? "sec" : ""}" style="background:${SGCOL[c].bg};color:${SGCOL[c].fg}" title="${esc(SGCOL[c].ad)}">${{ b: "Mavi", g: "Yeşil", w: "Beyaz", k: "Kahve" }[c]}</button>`).join("")}</div></div>
-    <div class="alan">Satırlar (yer adı + ok)</div>
-    ${rows.map((r, i) => `<div class="tblok"><div class="tsatir"><input type="text" data-satir="${i}" value="${esc(r.t || "")}" placeholder="ör. Kızılay"><div class="oklar">${ARR.map(a => `<button data-ok="${i},${a}" class="${(r.a || "u") === a ? "sec" : ""}" title="${esc(SGARR[a].ad)}">${arrSvg(a)}</button>`).join("")}</div><button class="tsil" data-satirsil="${i}" title="Satırı sil"><svg><use href="#i-kapat"/></svg></button></div>
+    <div class="alan">Ok${ayri ? "" : `<div class="oklar tek">${ARR.map(a => `<button data-tumok="${a}" class="${ok0 === a ? "sec" : ""}" title="${esc(SGARR[a].ad)}">${arrSvg(a)}</button>`).join("")}</div>`}
+      <label class="kutu-sec"><input type="checkbox" data-ayriok ${ayri ? "checked" : ""}> Her satıra ayrı ok</label></div>
+    <div class="alan">Satırlar</div>
+    ${rows.map((r, i) => `<div class="tblok"><div class="tsatir"><input type="text" data-satir="${i}" value="${esc(r.t || "")}" placeholder="ör. Kızılay">${ayri ? `<div class="oklar">${ARR.map(a => `<button data-ok="${i},${a}" class="${(r.a || "u") === a ? "sec" : ""}" title="${esc(SGARR[a].ad)}">${arrSvg(a)}</button>`).join("")}</div>` : ""}<button class="tsil" data-satirsil="${i}" title="Satırı sil"><svg><use href="#i-kapat"/></svg></button></div>
       <div class="tsatir2"><span>Yazı zemini</span><div class="zeminler"><button data-zemin="${i}," class="yok ${!r.z ? "sec" : ""}" title="Zeminsiz (tabela rengi)">–</button>${["b", "g", "k", "w"].map(c => `<button data-zemin="${i},${c}" class="${r.z === c ? "sec" : ""}" style="background:${SGCOL[c].bg}" title="${esc(SGCOL[c].ad.split(" ")[0])}"></button>`).join("")}</div>
       <select data-logo="${i}" title="Yazının sonuna logo"><option value="">Logo yok</option>${Object.entries(SGLOGO).map(([k, L]) => `<option value="${k}" ${r.lg === k ? "selected" : ""}>${esc(L.ad)}</option>`).join("")}</select></div></div>`).join("")}
     <div class="satir"><button class="btn" data-act="satirekle" ${rows.length >= 6 ? "disabled" : ""}>+ Satır ekle</button></div>
@@ -774,13 +778,19 @@ function bindSide(el) {
       const k = kollar(e0).find(k => k.h === +d.kol); if (!k) return;
       setPoint(e0.id, { h: k.h, r: signRows(e0).map(r => Object.assign(r, { a: k.ok })) }, "Tabela kolu seçildi"); return;
     }
+    if (d.tumok) { setPoint(e0.id, { r: signRows(e0).map(r => Object.assign(r, { a: d.tumok })) }, "Tabela oku değişti"); return; }
     if (d.zemin != null) { const [i, c] = d.zemin.split(","); const r = signRows(e0); if (c) r[+i].z = c; else delete r[+i].z; setPoint(e0.id, { r }, "Yazı zemini değişti"); return; }
     if (d.ok) { const [i, a] = d.ok.split(","); const r = signRows(e0); r[+i].a = a; setPoint(e0.id, { r }, "Tabela oku değişti"); return; }
     if (d.satirsil != null) { const r = signRows(e0); r.splice(+d.satirsil, 1); if (!r.length) r.push({ t: "", a: "u" }); setPoint(e0.id, { r }, "Tabela satırı silindi"); return; }
-    if (d.act === "satirekle") { const r = signRows(e0); r.push({ t: "", a: "u" }); setPoint(e0.id, { r }, "Tabela satırı eklendi"); setTimeout(() => { const ins = document.querySelectorAll(".tsatir input"); ins[ins.length - 1]?.focus(); }, 30); return; }
+    if (d.act === "satirekle") { const r = signRows(e0); r.push({ t: "", a: r[r.length - 1]?.a || "u" }); setPoint(e0.id, { r }, "Tabela satırı eklendi"); setTimeout(() => { const ins = document.querySelectorAll(".tsatir input"); ins[ins.length - 1]?.focus(); }, 30); return; }
   };
   el.onchange = e => {
     const t = e.target; const e0 = sel && v.e.get(sel.id); if (!e0) return;
+    if ("ayriok" in t.dataset) {
+      ayriOk = t.checked;
+      if (!t.checked && !tekOk(signRows(e0))) { const a = signRows(e0)[0].a || "u"; setPoint(e0.id, { r: signRows(e0).map(r => Object.assign(r, { a })) }, "Tabela tek ok"); return; }
+      return renderSide();
+    }
     if (t.dataset.logo != null) { const r = signRows(e0); if (t.value) r[+t.dataset.logo].lg = t.value; else delete r[+t.dataset.logo].lg; setPoint(e0.id, { r }, "Tabela logosu değişti"); return; }
     if (t.dataset.satir != null) { const r = signRows(e0); r[+t.dataset.satir].t = t.value.trim(); setPoint(e0.id, { r }, "Tabela yazısı değişti"); return; }
     if (t.dataset.act === "etiket") return applyTagText(e0, t.value);
