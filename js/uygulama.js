@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.5";
+const SURUM = "v0.6";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -579,7 +579,7 @@ for (const b of document.querySelectorAll("[data-kapat]")) b.onclick = () => tog
 $("cZin").onclick = () => H.zoomAt(Math.round(H.z) + 1, H.w / 2, H.h / 2);
 $("cZout").onclick = () => H.zoomAt(Math.round(H.z) - 1, H.w / 2, H.h / 2);
 function onizle(on) { H.onizleme = on; $("cOnizle").classList.toggle("on", on); store.set("onizleme", on); H.redraw(); }
-$("cOnizle").onclick = () => { onizle(!H.onizleme); toast(H.onizleme ? "Önizleme açık: yollar gerçek genişlikte" : "Önizleme kapalı"); };
+$("cOnizle").onclick = () => { onizle(!H.onizleme); toast(H.onizleme ? "Modern stil" : "Klasik stil"); };
 onizle(!!store.get("onizleme"));
 $("cKonum").onclick = () => {
   if (!navigator.geolocation) return toast("Konum desteklenmiyor");

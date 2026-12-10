@@ -19,3 +19,13 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 - 3 ve 8 birbirine bağlı: yaya geçidi, şerit bilgisi kararından sonra yapılır.
 - 5, 7 ve 9 birlikte ele alınabilir (hepsi yola bağlı nokta işaretleri).
 - Caradar'a dokunulmaz. Caradar'ın yeni bilgileri okuması Caradar sayfasında yapılır.
+
+## İleride (asıl iş bitince)
+- Modern stilde yol kenarını uyduya göre sürükleyip genişlik ayarlama, gidiş-geliş ayrım çizgisini kaydırma
+- Taralı alan çizme
+- Yaya geçidi zebrası (8. madde ile birlikte)
+
+## Stiller
+- Klasik stil: uydu üstünde renkli yol çizgileri
+- Modern stil: koyu zemin, yollar şerit sayısına göre gerçek genişlikte, şerit çizgileri
+- İkisi aynı veriyi gösterir; biri düzenlenince öteki de değişir.
