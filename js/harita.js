@@ -63,7 +63,7 @@ export class Harita {
     this.src = "esri"; this.off = { e: 0, n: 0 }; this.opak = 1; this.parlak = 1;
     this.tiles = new Map();
     this.st = {}; // uygulamanın çizim durumu (seçim, üzerinde, çizim, yakalama…)
-    this.goster = { yol: true, servis: true, uyari: true, tabela: true, isik: true, ad: true, tel: false };
+    this.goster = { yol: true, icyol: true, uyari: true, tabela: true, isik: true, ad: true, tel: false };
     this.onView = () => { };
     this.resize(); new ResizeObserver(() => this.resize()).observe(el);
   }
@@ -132,9 +132,9 @@ export class Harita {
     const ws = this.v.waysIn(this.wx(0) - m, this.wy(0) - m, this.wx(this.w) + m, this.wy(this.h) + m);
     const out = []; const z = this.z;
     for (const w of ws) {
-      const T = TUR[w.tg.tur] || TUR.konut;
+      const T = TUR[w.tg.tur] || TUR.sokak;
       if (z < T.min && !this.st.selWays?.has(w.id)) continue;
-      if (w.tg.tur === "servis" && !this.goster.servis) continue;
+      if ((w.tg.tur === "icyol" || w.tg.tur === "ozelicyol") && this.goster.icyol === false) continue;
       out.push(w);
     }
     return out;
@@ -159,19 +159,19 @@ export class Harita {
     this._vis = ways;
     // türe göre gruplanmış yollar
     const groups = new Map();
-    for (const w of ways) { const key = (w.tg.tur || "konut") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
-    const order = [...groups.values()].sort((a, b) => ((TUR[a.tur] || TUR.konut).sira + (a.kopru ? 20 : 0)) - ((TUR[b.tur] || TUR.konut).sira + (b.kopru ? 20 : 0)));
+    for (const w of ways) { const key = (w.tg.tur || "sokak") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
+    const order = [...groups.values()].sort((a, b) => ((TUR[a.tur] || TUR.sokak).sira + (a.kopru ? 20 : 0)) - ((TUR[b.tur] || TUR.sokak).sira + (b.kopru ? 20 : 0)));
     // seçili / üzerindeki yolun parıltısı
-    const halo = (id, col, extra) => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; const p = new Path2D(); this.wayPath(w, p); const T = TUR[w.tg.tur] || TUR.konut; c.strokeStyle = col; c.lineWidth = (this.goster.tel ? 2 : T.gen * f * (w.tg.bag ? 0.7 : 1) + 3) + extra; c.stroke(p); };
+    const halo = (id, col, extra) => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; const p = new Path2D(); this.wayPath(w, p); const T = TUR[w.tg.tur] || TUR.sokak; c.strokeStyle = col; c.lineWidth = (this.goster.tel ? 2 : T.gen * f * (w.tg.bag ? 0.7 : 1) + 3) + extra; c.stroke(p); };
     if (st.hoverWay && !st.selWays?.has(st.hoverWay)) halo(st.hoverWay, "rgba(255,200,120,.55)", 8);
     for (const id of st.selWays || []) halo(id, "rgba(246,99,79,.9)", 10);
     if (this.goster.tel) {
       c.lineWidth = 1; c.strokeStyle = "#fff"; for (const g of order) c.stroke(g.p);
     } else {
-      for (const g of order) { const T = TUR[g.tur] || TUR.konut; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1) + (z >= 16 ? 3 : 2) + (g.kopru ? 2 : 0); c.strokeStyle = g.kopru ? "#000" : T.kenar; c.setLineDash(g.tunel ? [6, 4] : []); c.stroke(g.p); }
+      for (const g of order) { const T = TUR[g.tur] || TUR.sokak; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1) + (T.kesik ? 1.5 : z >= 16 ? 3 : 2) + (g.kopru ? 2 : 0); c.strokeStyle = g.kopru ? "#000" : T.kenar; c.setLineDash(g.tunel ? [6, 4] : []); c.stroke(g.p); }
       c.setLineDash([]);
-      for (const g of order) { const T = TUR[g.tur] || TUR.konut; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1); c.strokeStyle = T.renk; c.globalAlpha = g.tunel ? 0.6 : 1; c.stroke(g.p); }
-      c.globalAlpha = 1;
+      for (const g of order) { const T = TUR[g.tur] || TUR.sokak; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1); c.strokeStyle = T.renk; c.globalAlpha = g.tunel ? 0.6 : 1; c.setLineDash(T.kesik ? T.kesik.map(x => x * Math.max(0.6, f)) : []); c.stroke(g.p); }
+      c.globalAlpha = 1; c.setLineDash([]);
     }
     if (z >= 16.5) this.drawOneway(c, ways);
     if (this.goster.ad && z >= 16) this.drawLabels(c, ways);

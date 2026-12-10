@@ -11,9 +11,10 @@ import osmium
 
 S, W, N, E = 39.75, 32.50, 40.08, 33.05          # Ankara kent alanı
 KARO = 0.05                                       # karo boyu (derece)
-HW = {"motorway": "otoyol", "trunk": "ekspres", "primary": "ana", "secondary": "ikincil",
-      "tertiary": "ucuncul", "unclassified": "yerel", "residential": "konut",
-      "living_street": "yasam", "service": "servis"}
+# v0.2 türleri (özel iç yol ve toprak yol için araclar/v02_turler.py'ye bakın)
+HW = {"motorway": "otoyol", "trunk": "sehirlerarasi", "primary": "anacadde", "secondary": "cadde",
+      "tertiary": "cadde", "unclassified": "sokak", "residential": "sokak",
+      "living_street": "sokak", "service": "icyol"}
 LINK = {k + "_link": v for k, v in HW.items() if k in ("motorway", "trunk", "primary", "secondary", "tertiary")}
 BADSVC = {"parking_aisle", "driveway", "drive-through", "emergency_access"}
 

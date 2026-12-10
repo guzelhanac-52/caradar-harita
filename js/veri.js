@@ -12,17 +12,17 @@ export const r6 = v => Math.round(v * 1e6) / 1e6;
 export function dist(a, b, c, d) { const k = Math.cos(((a + c) / 2) * D2R); return Math.hypot((d - b) * k * 111320, (c - a) * 110540); }
 export function brg(a, b, c, d) { const k = Math.cos(((a + c) / 2) * D2R); return (Math.atan2((d - b) * k, c - a) * R2D + 360) % 360; }
 
-// Yol türleri (sıra: çizim önceliği, düşükten yükseğe)
+// Yol türleri (sıra: çizim önceliği, düşükten yükseğe). kesik: kesikli çizgi. Rampa ayrı tür değil, "bag": 1 işaretidir.
 export const TUR = {
-  servis: { ad: "Servis yolu", renk: "#ffffff", kenar: "#666666", gen: 5, sira: 1, min: 15 },
-  yasam: { ad: "Yaşam sokağı", renk: "#cccccc", kenar: "#ffffff", gen: 6, sira: 2, min: 15 },
-  konut: { ad: "Mahalle sokağı", renk: "#ffffff", kenar: "#444444", gen: 7, sira: 3, min: 14 },
-  yerel: { ad: "Yerel yol", renk: "#dcd9b9", kenar: "#444444", gen: 7, sira: 4, min: 14 },
-  ucuncul: { ad: "Bağlantı yolu (3.)", renk: "#fff9b3", kenar: "#70372f", gen: 8, sira: 5, min: 13 },
-  ikincil: { ad: "İkincil cadde", renk: "#f3f312", kenar: "#70372f", gen: 9, sira: 6, min: 12 },
-  ana: { ad: "Ana cadde", renk: "#f99806", kenar: "#70372f", gen: 10, sira: 7, min: 10 },
-  ekspres: { ad: "Ekspres / bulvar", renk: "#dd2f22", kenar: "#70372f", gen: 10, sira: 8, min: 10 },
-  otoyol: { ad: "Otoyol / çevre yolu", renk: "#cf2081", kenar: "#70372f", gen: 11, sira: 9, min: 9 }
+  yaya: { ad: "Yaya yolu", renk: "#fa8072", kenar: "#ffffff", gen: 3, sira: 1, min: 16, kesik: [5, 4] },
+  ozelicyol: { ad: "Özel iç yol (girilmez)", renk: "#b8b8b8", kenar: "#555555", gen: 5, sira: 2, min: 15, kesik: [8, 5] },
+  toprak: { ad: "Toprak yol", renk: "#b07a3c", kenar: "#ffffff", gen: 4, sira: 3, min: 14, kesik: [9, 5] },
+  icyol: { ad: "İç yol", renk: "#ffffff", kenar: "#666666", gen: 5, sira: 4, min: 15 },
+  sokak: { ad: "Sokak", renk: "#ffffff", kenar: "#444444", gen: 7, sira: 5, min: 14 },
+  cadde: { ad: "Cadde", renk: "#f3f312", kenar: "#70372f", gen: 9, sira: 6, min: 12 },
+  anacadde: { ad: "Anacadde", renk: "#f99806", kenar: "#70372f", gen: 10, sira: 7, min: 10 },
+  sehirlerarasi: { ad: "Şehirlerarası karayolu", renk: "#dd2f22", kenar: "#70372f", gen: 10, sira: 8, min: 10 },
+  otoyol: { ad: "Otoyol", renk: "#cf2081", kenar: "#70372f", gen: 11, sira: 9, min: 9 }
 };
 // Yol etiketlerinin sabit sırası (dosya her seferinde aynı biçimde yazılsın)
 const TAG_ORDER = ["tur", "bag", "ad", "no", "serit", "hiz", "gen", "tek", "donel", "kopru", "tunel"];

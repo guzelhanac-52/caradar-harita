@@ -31,8 +31,8 @@ Kavşakta yollar aynı nokta kimliğini paylaşır.
 | alan | anlamı |
 |---|---|
 | `n` | sıralı nokta kimlikleri (yolun yönü bu sıradır) |
-| `tur` | `otoyol`, `ekspres`, `ana`, `ikincil`, `ucuncul`, `yerel`, `konut`, `yasam`, `servis` |
-| `bag` | 1 = bağlantı kolu / rampa |
+| `tur` | `otoyol` (Otoyol), `sehirlerarasi` (Şehirlerarası karayolu), `anacadde`, `cadde`, `sokak`, `icyol` (site/otopark/servis içi), `ozelicyol` (yolu var ama girilmez), `toprak`, `yaya` |
+| `bag` | 1 = rampa / giriş-çıkış yolu (tür, bağlandığı yolun türüdür) |
 | `ad`, `no` | yol adı, yol numarası (ör. O-20) |
 | `serit` | toplam şerit sayısı |
 | `hiz` | hız sınırı (km/s) |

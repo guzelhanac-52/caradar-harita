@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.1";
+const SURUM = "v0.2";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -32,9 +32,9 @@ function toast(t, hata) { const el = $("toast"); el.textContent = t; el.classNam
 const trLow = s => String(s || "").toLocaleLowerCase("tr");
 const fmtM = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(2).replace(".", ",") + " km";
 function wayLen(w) { let L = 0; for (let i = 0; i < w.n.length - 1; i++) { const a = v.e.get(w.n[i]), b = v.e.get(w.n[i + 1]); if (a && b) L += dist(a.lat, a.lon, b.lat, b.lon); } return L; }
-function turAd(w) { const T = TUR[w.tg.tur] || TUR.konut; return T.ad + (w.tg.bag ? " (bağlantı)" : ""); }
+function turAd(w) { const T = TUR[w.tg.tur] || TUR.sokak; return T.ad + (w.tg.bag ? " – rampa" : ""); }
 function wayTitle(w) { return w.tg.ad || w.tg.no || turAd(w); }
-const swatch = tur => { const T = TUR[tur] || TUR.konut; return `<span class="renk" style="background:${T.renk};border-color:${T.kenar}"></span>`; };
+const swatch = tur => { const T = TUR[tur] || TUR.sokak; return `<span class="renk" style="background:${T.renk};border-color:${T.kenar}"></span>`; };
 const svgData = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.includes("xmlns=") ? s : s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
 
 /* ---------- seçim ---------- */
@@ -152,7 +152,7 @@ function step(fn) {
   v.begin("Çizim adımı");
   const nid = fn();
   draw.nodes.push(nid);
-  if (draw.nodes.length === 2 && !draw.wayId) { const id = v.newId(); v.put({ id, k: "y", n: draw.nodes.slice(), tg: { tur: "konut" } }); draw.wayId = id; }
+  if (draw.nodes.length === 2 && !draw.wayId) { const id = v.newId(); v.put({ id, k: "y", n: draw.nodes.slice(), tg: { tur: "sokak" } }); draw.wayId = id; }
   else if (draw.wayId) { const w = clone(v.e.get(draw.wayId)); w.n.push(nid); v.put(w); }
   const ok = v.commit(); draw.made.push(ok); if (ok) draw.steps++; syncState(); updateTop();
 }
@@ -419,9 +419,9 @@ let kindCount = null;
 function countKind(k) { if (!kindCount) { kindCount = { n: 0, y: 0, u: 0, l: 0 }; for (const e of v.e.values()) kindCount[e.k]++; } return kindCount[k]; }
 
 function sideWay(w) {
-  const T = TUR[w.tg.tur] || TUR.konut, tg = w.tg;
+  const T = TUR[w.tg.tur] || TUR.sokak, tg = w.tg;
   const turList = turAcik ? `<div class="turler">${Object.entries(TUR).reverse().map(([k, t]) => `<button data-tur="${k}" class="${k === tg.tur ? "sec" : ""}">${swatch(k)}${esc(t.ad)}</button>`).join("")}</div>
-    <label class="cb"><input type="checkbox" data-k="bag" ${tg.bag ? "checked" : ""}> Bağlantı (kavşak kolu / rampa)</label>` : "";
+    <label class="cb"><input type="checkbox" data-k="bag" ${tg.bag ? "checked" : ""}> Rampa / giriş-çıkış yolu</label>` : "";
   const hizlar = [20, 30, 50, 70, 82, 90, 110, 120, 140];
   const tags = Object.entries(tg).map(([k, val]) => `${k}=${val}`).join("\n");
   return head(wayTitle(w)) + `<div class="yan-ic">
@@ -544,7 +544,7 @@ function applyTagText(w, txt) {
     const k = line.slice(0, i).trim(), raw = line.slice(i + 1).trim(); if (!k || raw === "") continue;
     tg[k] = /^-?\d+(\.\d+)?$/.test(raw) && k !== "ad" && k !== "no" ? +raw : raw;
   }
-  if (!tg.tur) tg.tur = w.tg.tur || "konut";
+  if (!tg.tur) tg.tur = w.tg.tur || "sokak";
   const nw = clone(w); nw.tg = tg; edit("Yol bilgileri değişti", () => v.put(nw));
 }
 
@@ -600,7 +600,7 @@ $("opak").oninput = applyGor; $("parlak").oninput = applyGor; applyGor();
 
 // veri gösterimi
 Object.assign(H.goster, store.get("goster", {}));
-const GOSTER = { yol: "Yollar", servis: "Servis yolları", uyari: "Uyarılar", isik: "Trafik ışıkları", tabela: "Yön tabelaları", nesne: "Nesneler", ad: "Yol adları", tel: "Tel kafes (W)" };
+const GOSTER = { yol: "Yollar", icyol: "İç yollar", uyari: "Uyarılar", isik: "Trafik ışıkları", tabela: "Yön tabelaları", nesne: "Nesneler", ad: "Yol adları", tel: "Tel kafes (W)" };
 function renderGoster() { $("gosterListe").innerHTML = Object.entries(GOSTER).map(([k, a]) => `<li><label><input type="checkbox" data-g="${k}" ${H.goster[k] ? "checked" : ""}>${a}</label></li>`).join(""); }
 renderGoster();
 $("gosterListe").onchange = e => { H.goster[e.target.dataset.g] = e.target.checked; store.set("goster", H.goster); H.redraw(); };
