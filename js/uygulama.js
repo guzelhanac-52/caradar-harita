@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi } from "./nesneler.js";
 
-const SURUM = "v0.7";
+const SURUM = "v0.8";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, SGCOL, SGARR, sgArrow } from "./ikonlar.js";
@@ -86,13 +86,17 @@ function ops() {
   if (sel.k === "n") {
     const pars = v.parents(sel.id);
     const ends = pars.filter(w => w.n[0] === sel.id || w.n[w.n.length - 1] === sel.id);
-    L.push({ id: "bol", ad: "Böl", ic: "i-bol", key: "X", ok: op.canSplit(v, sel.id), ipucu: "Yolu bu noktada ikiye ayırır",
+    const acikUc = ends.find(w => w.n[0] !== w.n[w.n.length - 1]);
+    const ortada = pars.some(w => w.n.indexOf(sel.id) > 0 && w.n.lastIndexOf(sel.id) < w.n.length - 1) || op.canSplit(v, sel.id);
+    if (acikUc) L.push({ id: "devam", ad: "Devam ettir", ic: "i-cizgi", key: "A", ok: true, ipucu: "Yolu bu uçtan uzatmaya devam et",
+      run: () => devamEttir(acikUc.id, sel.id) });
+    if (ortada) L.push({ id: "bol", ad: "Böl", ic: "i-bol", key: "X", ok: op.canSplit(v, sel.id), ipucu: "Yolu bu noktada ikiye ayırır",
       run: () => { const m = edit("Yol bölündü", () => op.split(v, sel.id)); toast(`Yol bölündü (${(m || []).length} yeni parça)`); } });
-    L.push({ id: "ayir", ad: "Ayır", ic: "i-ayir", key: "D", ok: op.canDisconnect(v, sel.id), ipucu: "Kavşaktaki ortak noktayı koparır",
+    if (op.canDisconnect(v, sel.id)) L.push({ id: "ayir", ad: "Ayır", ic: "i-ayir", key: "D", ok: true, ipucu: "Kavşaktaki ortak noktayı koparır",
       run: () => { edit("Kavşak ayrıldı", () => op.disconnect(v, sel.id)); toast("Kavşak ayrıldı. Noktaları sürükleyerek uzaklaştırabilirsin."); } });
-    L.push({ id: "birles", ad: "Birleştir", ic: "i-birlestir", key: "C", ok: pars.length === 2 && ends.length === 2 && op.canJoin(v, pars[0].id, pars[1].id), ipucu: "Bu noktada uç uca gelen iki yolu tek yol yapar",
+    if (pars.length === 2 && ends.length === 2 && op.canJoin(v, pars[0].id, pars[1].id)) L.push({ id: "birles", ad: "Birleştir", ic: "i-birlestir", key: "C", ok: true, ipucu: "Bu noktada uç uca gelen iki yolu tek yol yapar",
       run: () => { const a = pars[0].id; edit("Yollar birleştirildi", () => op.join(v, a, pars[1].id)); select({ k: "y", id: a }); } });
-    L.push({ id: "sil", ad: "Sil", ic: "i-sil", key: "Del", ok: true, run: () => { edit("Nokta silindi", () => op.deleteNode(v, sel.id)); select(null); } });
+    L.push({ id: "sil", ad: "Noktayı sil", ic: "i-sil", key: "Del", ok: true, run: () => { edit("Nokta silindi", () => op.deleteNode(v, sel.id)); select(null); } });
   } else if (sel.k === "y") {
     const w = v.e.get(sel.id);
     const shared = w ? w.n.some(n => (v.par.get(n) || []).length > 1) : false;
@@ -105,7 +109,7 @@ function ops() {
   }
   return L;
 }
-function runOp(id) { const o = ops().find(o => o.id === id); if (!o) return; if (!o.ok) { toast(o.ad + " burada yapılamaz"); return; } if (H.z < 16 && sel && (sel.k === "n" || sel.k === "y") && o.id !== "sil") { toast("Önce yakınlaştır"); return; } o.run(); }
+function runOp(id) { const o = ops().find(o => o.id === id); if (!o) { if (sel && sel.k === "n") toast("Bu noktada yapılamaz"); return; } if (!o.ok) { toast(o.ad + " burada yapılamaz"); return; } if (H.z < 16 && sel && (sel.k === "n" || sel.k === "y") && o.id !== "sil") { toast("Önce yakınlaştır"); return; } o.run(); }
 
 /* ---------- bağlam menüsü ---------- */
 function openMenu(x, y) {
@@ -132,6 +136,14 @@ function setMode(m) {
   if (m !== "gez") { select(null); if (H.z < 16) toast("Eklemek için önce yakınlaştır"); }
   H.st.preview = null; H.st.snap = null; H.st.cursorDot = null; H.redraw();
 }
+function devamEttir(wid, nid) {
+  if (H.z < 16) { toast("Önce yakınlaştır"); return; }
+  setMode("cizgi");
+  const w = v.e.get(wid);
+  draw = { wayId: wid, nodes: [nid], made: [], steps: 0, bas: w.n[0] === nid && w.n[w.n.length - 1] !== nid };
+  $("cizTxt").textContent = "Yeni noktaları koy, bitince son noktaya tıkla";
+  syncState();
+}
 function drawClick(t, x, y) {
   if (H.z < 16) { toast("Yol çizmek için yakınlaştır"); return; }
   if (!draw) draw = { wayId: null, nodes: [], made: [], steps: 0 };
@@ -153,7 +165,7 @@ function step(fn) {
   const nid = fn();
   draw.nodes.push(nid);
   if (draw.nodes.length === 2 && !draw.wayId) { const id = v.newId(); v.put({ id, k: "y", n: draw.nodes.slice(), tg: { tur: "sokak" } }); draw.wayId = id; }
-  else if (draw.wayId) { const w = clone(v.e.get(draw.wayId)); w.n.push(nid); v.put(w); }
+  else if (draw.wayId) { const w = clone(v.e.get(draw.wayId)); if (draw.bas) w.n.unshift(nid); else w.n.push(nid); v.put(w); }
   const ok = v.commit(); draw.made.push(ok); if (ok) draw.steps++; syncState(); updateTop();
 }
 function undoStep() {
@@ -165,6 +177,7 @@ function undoStep() {
 }
 function finishDraw() {
   const d = draw; draw = null; if (!d) return;
+  if (d.wayId && v.e.has(d.wayId) && d.bas != null) { v.mergeLast(d.steps, "Yol uzatıldı"); setMode("gez"); select({ k: "y", id: d.wayId }); if (d.steps) toast("Yol uzatıldı"); return; }
   if (d.wayId && v.e.has(d.wayId)) { v.mergeLast(d.steps, "Yol çizildi"); setMode("gez"); select({ k: "y", id: d.wayId }, { turAc: true }); toast("Yol eklendi. Soldan türünü ve bilgilerini seç."); }
   else { for (let i = 0; i < d.steps; i++) v.undo(); v.redoS.length = 0; syncState(); }
 }
@@ -357,6 +370,8 @@ addEventListener("keydown", e => {
   else if (k === "4") setMode(mode === "tabela" ? "gez" : "tabela");
   else if (k === "5" && Object.keys(NESNE).length) setMode(mode === "nesne" ? "gez" : "nesne");
   else if (lk === "x") runOp("bol");
+  else if (lk === "a") runOp("devam");
+  else if (e.key === "/") { e.preventDefault(); togglePane("pAra"); }
   else if (lk === "d") runOp("ayir");
   else if (lk === "c") runOp("birles");
   else if (lk === "v") runOp("ters");
@@ -377,6 +392,7 @@ function renderSide() {
   const el = $("yanIc"); const a = document.activeElement; const keep = a && el.contains(a) && a.dataset.k ? a.dataset.k : null;
   const gel = el.querySelector("details.gelismis")?.open;
   validateSel();
+  $("yan").hidden = !sel;
   if (!sel) el.innerHTML = sideSearch();
   else if (sel.k === "y") el.innerHTML = sideWay(v.e.get(sel.id));
   else if (sel.k === "n") el.innerHTML = sideNode(v.e.get(sel.id));
@@ -391,7 +407,8 @@ function renderSide() {
 const head = (title, icon) => `<div class="yan-bas">${icon || ""}<h2>${esc(title)}</h2><button class="kapat" data-act="kapat" title="Kapat (Esc)"><svg><use href="#i-kapat"/></svg></button></div>`;
 const opsHtml = () => `<h3>İşlemler</h3><div class="islem">${ops().map(o => `<button class="btn ${o.id === "sil" ? "kirmizi" : ""}" data-op="${o.id}" ${o.ok ? "" : "disabled"} title="${esc(o.ipucu || "")} (${o.key})"><svg><use href="#${o.ic}"/></svg>${o.ad}</button>`).join("")}</div>`;
 
-function sideSearch() {
+function sideSearch() { return ""; }
+function aramaSonuc() {
   let res = "";
   const q = trLow(aramaTxt.trim());
   if (q.length >= 2) {
@@ -409,15 +426,16 @@ function sideSearch() {
       res = list.length ? `<ul class="sonuc">${list.map(e => `<li data-sec="${e.id}">${swatch(e.tg.tur)}<span>${esc(e.tg.ad)}</span><small>${esc(turAd(e))}</small></li>`).join("")}</ul>` : `<div class="bos">Sonuç yok.</div>`;
     }
   }
-  return `<div class="ara"><svg><use href="#i-ara"/></svg><input type="text" id="araInp" placeholder="Yol adı ya da koordinat ara" value="${esc(aramaTxt)}" autocomplete="off"></div>${res || `<div class="bos">
-    <h3>Ankara yol haritası</h3>
-    <ul>
-      <li>Düzenlemek için bir yola, noktaya, uyarıya ya da tabelaya tıkla.</li>
-      <li>Üstteki <b>Yol çiz</b>, <b>Uyarı</b>, <b>Tabela</b> ile yeni ekle.</li>
-      <li>Değişiklikler önce bu cihazda saklanır; <b>Kaydet</b> GitHub'daki depoya yazar.</li>
-    </ul>
-    <p>${v.e.size ? `${countKind("y").toLocaleString("tr")} yol · ${countKind("u").toLocaleString("tr")} uyarı · ${countKind("l").toLocaleString("tr")} tabela` : ""}</p></div>`}`;
+  $("araSonuc").innerHTML = res || `<p class="ipucu">Yol adının en az 2 harfini ya da "39.92, 32.85" gibi bir koordinat yaz.</p>
+    <p class="ipucu">${v.e.size ? `${countKind("y").toLocaleString("tr")} yol · ${countKind("u").toLocaleString("tr")} uyarı · ${countKind("l").toLocaleString("tr")} tabela` : ""}</p>`;
 }
+$("araInp").oninput = () => { aramaTxt = $("araInp").value; aramaSonuc(); };
+$("araSonuc").onclick = e => {
+  const b = e.target.closest("li[data-sec], li[data-git]"); if (!b) return;
+  if (b.dataset.git) { const [a, c] = b.dataset.git.split(",").map(Number); H.setCenter(a, c, 18); }
+  else { const w = v.e.get(+b.dataset.sec); if (!w) return; select({ k: "y", id: w.id }); zoomTo(w); }
+  if (narrow()) togglePane(null);
+};
 let kindCount = null;
 function countKind(k) { if (!kindCount) { kindCount = { n: 0, y: 0, u: 0, l: 0 }; for (const e of v.e.values()) kindCount[e.k]++; } return kindCount[k]; }
 
@@ -573,6 +591,7 @@ function togglePane(id) {
   for (const b of document.querySelectorAll("#kontrol [data-pane]")) b.classList.toggle("on", !$(b.dataset.pane).hidden);
   if (id === "pAyar" && !$("pAyar").hidden) fillCfg();
   if (id === "pVeri" && !$("pVeri").hidden) veriBilgi();
+  if (id === "pAra" && !$("pAra").hidden) { aramaSonuc(); setTimeout(() => $("araInp").focus(), 30); }
 }
 for (const b of document.querySelectorAll("#kontrol [data-pane]")) b.onclick = () => togglePane(b.dataset.pane);
 for (const b of document.querySelectorAll("[data-kapat]")) b.onclick = () => togglePane(null);

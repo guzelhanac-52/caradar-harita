@@ -74,6 +74,9 @@
 
     <nav id="kontrol">
       <div class="kgrp">
+        <button data-pane="pAra" title="Yol adı ya da koordinat ara (/)"><svg><use href="#i-ara"/></svg></button>
+      </div>
+      <div class="kgrp">
         <button id="cZin" title="Yakınlaştır (+)"><svg><use href="#i-arti"/></svg></button>
         <button id="cZout" title="Uzaklaştır (-)"><svg><use href="#i-eksi"/></svg></button>
         <button id="cKonum" title="Konumum"><svg><use href="#i-konum"/></svg></button>
@@ -89,6 +92,13 @@
       </div>
     </nav>
 
+    <section class="pane" id="pAra" hidden>
+      <div class="pane-bas"><h2>Ara</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
+      <div class="pane-ic">
+        <div class="ara"><svg><use href="#i-ara"/></svg><input type="text" id="araInp" placeholder="Yol adı ya da koordinat" autocomplete="off"></div>
+        <div id="araSonuc"></div>
+      </div>
+    </section>
     <section class="pane" id="pArka" hidden>
       <div class="pane-bas"><h2>Arka plan</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
       <div class="pane-ic">
