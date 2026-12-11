@@ -6187,4 +6187,37 @@
 {"id":434630,"t":"isik","lat":39.89185,"lon":32.934317,"d":373583}
 ],"l":[
 
+],"o":[
+{"id":482749,"t":"akaryakit","lat":39.884334,"lon":32.918846,"ad":"BP"},
+{"id":482762,"t":"akaryakit","lat":39.885045,"lon":32.920767,"ad":"BP"},
+{"id":482822,"t":"avm","lat":39.887189,"lon":32.93268,"ad":"Anatolium Ankara Alışveriş Merkezi"},
+{"id":482827,"t":"avm","lat":39.887482,"lon":32.934494,"ad":"Nata Vega Outlet AVM"},
+{"id":482835,"t":"eczane","lat":39.887896,"lon":32.935033,"ad":"Mega Eczanesi"},
+{"id":482838,"t":"avm","lat":39.88807,"lon":32.934149,"ad":"NATA Vega Alışveriş Merkezi"},
+{"id":482851,"t":"eczane","lat":39.888945,"lon":32.931883,"ad":"Mega Eczanesi"},
+{"id":482856,"t":"cami","lat":39.889181,"lon":32.910103},
+{"id":482904,"t":"akaryakit","lat":39.891043,"lon":32.926837},
+{"id":482913,"t":"akaryakit","lat":39.891622,"lon":32.927237,"ad":"Opet Mamak"},
+{"id":482919,"t":"akaryakit","lat":39.891778,"lon":32.92743,"ad":"opet"},
+{"id":482925,"t":"eczane","lat":39.891889,"lon":32.930378,"ad":"Mamak Elit Eczanesi"},
+{"id":482930,"t":"okul","lat":39.892082,"lon":32.935429,"ad":"Yükselen Koleji"},
+{"id":482951,"t":"akaryakit","lat":39.893038,"lon":32.935185,"ad":"Opet Mamak"},
+{"id":482979,"t":"park","lat":39.894293,"lon":32.93488,"ad":"Dağlıca Şehitleri Parkı"},
+{"id":482980,"t":"eczane","lat":39.894294,"lon":32.927232,"ad":"Portakal Eczanesi"},
+{"id":482993,"t":"akaryakit","lat":39.894852,"lon":32.926446,"ad":"Total"},
+{"id":483030,"t":"eczane","lat":39.896437,"lon":32.927812,"ad":"Ufuk Eczanesi"},
+{"id":483039,"t":"eczane","lat":39.896848,"lon":32.935629,"ad":"Cansın Eczanesi"},
+{"id":483070,"t":"okul","lat":39.898072,"lon":32.927748,"ad":"Ali Şir Nevai Ortaokulu"},
+{"id":483071,"t":"cami","lat":39.898126,"lon":32.926881,"ad":"Belde Cami"},
+{"id":483073,"t":"cami","lat":39.898155,"lon":32.932197,"ad":"Mehmet Akif Ersoy Cami"},
+{"id":483076,"t":"park","lat":39.898202,"lon":32.928455,"ad":"Umut Var Parkı"},
+{"id":483087,"t":"eczane","lat":39.89871,"lon":32.928944,"ad":"Yapraközü Ege Eczanesi"},
+{"id":483088,"t":"eczane","lat":39.89876,"lon":32.927104,"ad":"Ayda Eczanesi"},
+{"id":483091,"t":"cami","lat":39.898908,"lon":32.918856},
+{"id":483097,"t":"park","lat":39.899006,"lon":32.925229,"ad":"Şehit Caner Çelik Parkı"},
+{"id":483101,"t":"okul","lat":39.899147,"lon":32.923679,"ad":"Kınık Şehit Murat Yatarkalkmaz İlkokulu"},
+{"id":483110,"t":"okul","lat":39.899356,"lon":32.930668,"ad":"Ergenekon İlkokulu"},
+{"id":483115,"t":"cami","lat":39.899645,"lon":32.9238},
+{"id":483118,"t":"cami","lat":39.899684,"lon":32.910563},
+{"id":483124,"t":"eczane","lat":39.899871,"lon":32.920174,"ad":"Cengizhan Eczanesi"}
 ]}

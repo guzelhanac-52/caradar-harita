@@ -212,7 +212,7 @@ export class Veri {
       const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
       const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "a", "m", "tm", "not"])));
       const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
-      const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "not"])));
+      const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "ad", "lg", "not"])));
       out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}}\n`);
     }
     return out;

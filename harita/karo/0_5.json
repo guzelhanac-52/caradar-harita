@@ -3736,4 +3736,27 @@
 {"id":435717,"t":"isik","lat":39.781265,"lon":32.784047,"d":204115}
 ],"l":[
 
+],"o":[
+{"id":481856,"t":"park","lat":39.760124,"lon":32.783281,"ad":"Sevgi Çiçeği Millet Bahçesi"},
+{"id":481859,"t":"otopark","lat":39.766641,"lon":32.78443,"ad":"Otopark No.7"},
+{"id":481861,"t":"akaryakit","lat":39.767607,"lon":32.768368,"ad":"Opet Gölbaşı"},
+{"id":481862,"t":"otopark","lat":39.769133,"lon":32.776031,"ad":"Otopark 10"},
+{"id":481868,"t":"cami","lat":39.77251,"lon":32.755109},
+{"id":481870,"t":"park","lat":39.774618,"lon":32.782495,"ad":"Mogan Parkı"},
+{"id":481872,"t":"okul","lat":39.777799,"lon":32.783627,"ad":"Mogan Mesleki ve Teknik Anadolu Lisesi Uygulama Oteli"},
+{"id":481873,"t":"park","lat":39.778845,"lon":32.770499,"ad":"Karçiçeği Parkı"},
+{"id":481874,"t":"okul","lat":39.779209,"lon":32.764422,"ad":"Nesibe Aydın Eğitim Kurumları Gölbaşı Kampüsü"},
+{"id":481877,"t":"park","lat":39.779792,"lon":32.770085,"ad":"Karçiçeği Parkı"},
+{"id":481879,"t":"cami","lat":39.780855,"lon":32.767124},
+{"id":481880,"t":"akaryakit","lat":39.781853,"lon":32.78467,"ad":"İPRAGAZ GO"},
+{"id":481881,"t":"park","lat":39.781914,"lon":32.78231,"ad":"Seyfi Güneş Parkı"},
+{"id":481882,"t":"park","lat":39.78281,"lon":32.769334,"ad":"Kuğu Gölü Villaları Parkı"},
+{"id":481885,"t":"park","lat":39.783654,"lon":32.768147,"ad":"Kuğu Gölü Villaları Parkı"},
+{"id":481894,"t":"okul","lat":39.78695,"lon":32.787456,"ad":"Dr. Şerafettin Tombuloğlu Anadolu Lisesi"},
+{"id":481909,"t":"park","lat":39.789691,"lon":32.78979,"ad":"1179 Ada Önü Parkı"},
+{"id":481965,"t":"cami","lat":39.794968,"lon":32.791342},
+{"id":481968,"t":"eczane","lat":39.795594,"lon":32.799898,"ad":"Utku Eczanesi"},
+{"id":481969,"t":"eczane","lat":39.795749,"lon":32.799942,"ad":"Mogan Gölü Eczanesi"},
+{"id":481978,"t":"park","lat":39.797172,"lon":32.797698,"ad":"Cemre Parkı"},
+{"id":481983,"t":"park","lat":39.797693,"lon":32.797174,"ad":"Şehit Ruhi Türkmen Parkı"}
 ]}

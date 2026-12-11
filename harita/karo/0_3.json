@@ -3731,4 +3731,7 @@
 {"id":436354,"t":"isik","lat":39.785736,"lon":32.684615,"d":184580}
 ],"l":[
 
+],"o":[
+{"id":481871,"t":"akaryakit","lat":39.774987,"lon":32.671459,"ad":"Petrol Ofisi"},
+{"id":481903,"t":"cami","lat":39.789322,"lon":32.686292,"ad":"Kayserili Şükrü Kara Camii"}
 ]}

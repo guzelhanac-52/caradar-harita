@@ -1927,4 +1927,10 @@
 
 ],"l":[
 
+],"o":[
+{"id":487383,"t":"okul","lat":40.050062,"lon":32.88946,"ad":"Pursaklar Mesleki ve Teknik Anodolu Lisesi"},
+{"id":487384,"t":"cami","lat":40.050315,"lon":32.895974,"ad":"Tebessüm Cami"},
+{"id":487385,"t":"eczane","lat":40.050711,"lon":32.893887,"ad":"Beş Yıldız Eczanesi"},
+{"id":487419,"t":"cami","lat":40.067409,"lon":32.893984,"ad":"Alacaören Yeni Camii"},
+{"id":487426,"t":"cami","lat":40.069545,"lon":32.854718}
 ]}

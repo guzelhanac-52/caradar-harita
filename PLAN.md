@@ -18,8 +18,8 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | # | Konu | Durum |
 |---|---|---|
 | K1 | Modern stildeki düzenlemeler klasiğe, klasiktekiler moderne nasıl yansıyacak (tartış) | ✅ Karar verildi (aşağıda) |
-| K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ⏳ Konuşuluyor |
-| K3 | Başka harita editörlerini tara, alınacak fikirler | ⬜ |
+| K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ✅ Eklendi (v0.25) |
+| K3 | Başka harita editörlerini tara, alınacak fikirler | ⏳ Sırada |
 | K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ⬜ |
 | K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ⬜ |
 

@@ -5027,4 +5027,26 @@
 
 ],"l":[
 
+],"o":[
+{"id":482011,"t":"park","lat":39.806848,"lon":32.5703,"ad":"Karayolları Parkı"},
+{"id":482019,"t":"okul","lat":39.811537,"lon":32.573387,"ad":"Pir Sultan Abdal İlköğretim Okulu"},
+{"id":482020,"t":"cami","lat":39.812973,"lon":32.576273,"ad":"Kuba Cami"},
+{"id":482023,"t":"eczane","lat":39.814324,"lon":32.5696,"ad":"Turkuaz Sağlık Eczanesi"},
+{"id":482024,"t":"eczane","lat":39.814327,"lon":32.569988,"ad":"Canaydın Eczanesi"},
+{"id":482028,"t":"okul","lat":39.816406,"lon":32.569823,"ad":"Faruk Nafiz Çamlıbel Anaolu Lisesi"},
+{"id":482029,"t":"cami","lat":39.816411,"lon":32.572977,"ad":"Turkuaz Merkez Camii"},
+{"id":482038,"t":"akaryakit","lat":39.820947,"lon":32.570622,"ad":"Petrol Ofisi"},
+{"id":482039,"t":"akaryakit","lat":39.821449,"lon":32.569583,"ad":"Opet Etimesgut"},
+{"id":482050,"t":"cami","lat":39.8251,"lon":32.575945,"ad":"Hazreti Enes Cami"},
+{"id":482054,"t":"akaryakit","lat":39.826612,"lon":32.575568,"ad":"Termo"},
+{"id":482068,"t":"akaryakit","lat":39.829285,"lon":32.577936,"ad":"Shell"},
+{"id":482069,"t":"cami","lat":39.829528,"lon":32.578113},
+{"id":482072,"t":"cami","lat":39.829827,"lon":32.553756,"ad":"Hz. Ebubekir Camii"},
+{"id":482092,"t":"akaryakit","lat":39.833701,"lon":32.583769},
+{"id":482112,"t":"akaryakit","lat":39.838914,"lon":32.587553,"ad":"Petrol Ofisi"},
+{"id":482123,"t":"okul","lat":39.842489,"lon":32.555239,"ad":"Şehit Kara Pilot üsteğmen Tahsin Barutçu MTAL"},
+{"id":482129,"t":"okul","lat":39.843219,"lon":32.5517,"ad":"Etisem"},
+{"id":482156,"t":"cami","lat":39.848579,"lon":32.560119,"ad":"Hz. Hamza Camii"},
+{"id":482169,"t":"okul","lat":39.849457,"lon":32.562512,"ad":"Bilge Kağan İlkokulu"},
+{"id":482178,"t":"okul","lat":39.849989,"lon":32.563571,"ad":"Hasan Polatkan Ortaokulu"}
 ]}

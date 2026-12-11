@@ -7526,4 +7526,27 @@
 {"id":436284,"t":"radar","lat":40.013239,"lon":32.761371,"d":17683,"yon":95,"hiz":130}
 ],"l":[
 
+],"o":[
+{"id":486913,"t":"cami","lat":40.001336,"lon":32.759215,"ad":"Yavuz Sultan Selim Camii"},
+{"id":486938,"t":"akaryakit","lat":40.002336,"lon":32.779583},
+{"id":486943,"t":"okul","lat":40.002582,"lon":32.799339,"ad":"Sancaktepe İlkokulu"},
+{"id":487019,"t":"cami","lat":40.005539,"lon":32.772783,"ad":"İsa Tunç Cami"},
+{"id":487046,"t":"cami","lat":40.006932,"lon":32.777704},
+{"id":487049,"t":"okul","lat":40.007087,"lon":32.772916,"ad":"Ankara Mesleki Ve Teknik Anadolu Lisesi"},
+{"id":487071,"t":"cami","lat":40.007975,"lon":32.792583,"ad":"Karşıyaka - Ahmet Efendi Camii"},
+{"id":487110,"t":"akaryakit","lat":40.010554,"lon":32.774823,"ad":"BP"},
+{"id":487122,"t":"akaryakit","lat":40.011818,"lon":32.794748,"ad":"Opet Yükseltepe"},
+{"id":487133,"t":"cami","lat":40.012269,"lon":32.79737},
+{"id":487168,"t":"cami","lat":40.014929,"lon":32.760457,"ad":"Mescidi Aksa Camii"},
+{"id":487192,"t":"cami","lat":40.018744,"lon":32.76495,"ad":"Merkez Ulu Camii"},
+{"id":487222,"t":"cami","lat":40.02541,"lon":32.774457,"ad":"Camii"},
+{"id":487224,"t":"cami","lat":40.025592,"lon":32.752755},
+{"id":487242,"t":"cami","lat":40.02898,"lon":32.785453},
+{"id":487254,"t":"cami","lat":40.030876,"lon":32.766433},
+{"id":487265,"t":"cami","lat":40.032879,"lon":32.79406,"ad":"Camii"},
+{"id":487274,"t":"cami","lat":40.033592,"lon":32.754126},
+{"id":487302,"t":"eczane","lat":40.036679,"lon":32.766969,"ad":"Subaşı Eczanesi"},
+{"id":487304,"t":"eczane","lat":40.036701,"lon":32.767025,"ad":"Yeni Yakacık Eczanesi"},
+{"id":487325,"t":"cami","lat":40.039003,"lon":32.767342,"ad":"H. Çetinkaya Camii"},
+{"id":487349,"t":"cami","lat":40.04428,"lon":32.766117}
 ]}

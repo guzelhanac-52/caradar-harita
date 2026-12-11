@@ -4808,4 +4808,14 @@
 
 ],"l":[
 
+],"o":[
+{"id":481994,"t":"cami","lat":39.800617,"lon":32.863544,"ad":"Yaylabağ Hicret Camii"},
+{"id":482003,"t":"polis","lat":39.802947,"lon":32.858035,"ad":"Takviye Hazır Kuvvet Şube Müdürlüğü"},
+{"id":482006,"t":"polis","lat":39.803413,"lon":32.857391,"ad":"Güvenlik Daire Başkanlığı"},
+{"id":482026,"t":"cami","lat":39.814895,"lon":32.891991},
+{"id":482102,"t":"park","lat":39.836448,"lon":32.853849,"ad":"İmrahor Millet Bahçesi 1. Etap"},
+{"id":482143,"t":"avm","lat":39.84756,"lon":32.856616,"ad":"Altınoran Çarşı"},
+{"id":482145,"t":"eczane","lat":39.847944,"lon":32.855084,"ad":"Altın Oran Eczanesi"},
+{"id":482146,"t":"okul","lat":39.847952,"lon":32.854485,"ad":"MBA Okulları Ankara Oran Kampüsü"},
+{"id":482155,"t":"eczane","lat":39.848555,"lon":32.855336,"ad":"Nova Altınoran Eczanesi"}
 ]}

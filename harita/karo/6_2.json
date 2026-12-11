@@ -4145,4 +4145,14 @@
 
 ],"l":[
 
+],"o":[
+{"id":487391,"t":"okul","lat":40.052957,"lon":32.631183,"ad":"Hamdi Eriş Ortaokul ve İlkokulu"},
+{"id":487396,"t":"eczane","lat":40.053841,"lon":32.630569,"ad":"Behice Eczanesi"},
+{"id":487398,"t":"akaryakit","lat":40.054915,"lon":32.627862},
+{"id":487400,"t":"cami","lat":40.055485,"lon":32.630988},
+{"id":487403,"t":"akaryakit","lat":40.056924,"lon":32.622966},
+{"id":487404,"t":"akaryakit","lat":40.057159,"lon":32.624825},
+{"id":487411,"t":"akaryakit","lat":40.065108,"lon":32.613162},
+{"id":487454,"t":"cami","lat":40.076295,"lon":32.621943},
+{"id":487461,"t":"akaryakit","lat":40.078574,"lon":32.613044,"ad":"Petrol Ofisi"}
 ]}

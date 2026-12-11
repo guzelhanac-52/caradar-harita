@@ -2613,4 +2613,20 @@
 {"id":436133,"t":"isik","lat":39.843096,"lon":32.546516,"d":169574}
 ],"l":[
 
+],"o":[
+{"id":482018,"t":"cami","lat":39.811353,"lon":32.544002},
+{"id":482027,"t":"cami","lat":39.814941,"lon":32.535072},
+{"id":482109,"t":"okul","lat":39.837491,"lon":32.531864,"ad":"Sezai Karakoç Anadolu Lisesi"},
+{"id":482111,"t":"cami","lat":39.8388,"lon":32.533485,"ad":"Yunus Emre Camii"},
+{"id":482113,"t":"cami","lat":39.839875,"lon":32.543023,"ad":"Şeyh Şamil Camii"},
+{"id":482114,"t":"okul","lat":39.840128,"lon":32.538535,"ad":"Neşe Erberk Anaokulu alanı"},
+{"id":482116,"t":"okul","lat":39.840597,"lon":32.541943,"ad":"Fatin Rüştü Zorlu İlkokulu"},
+{"id":482117,"t":"avm","lat":39.841072,"lon":32.540295,"ad":"Emporia Avm"},
+{"id":482118,"t":"eczane","lat":39.841144,"lon":32.540703,"ad":"Yapracık Doğa Eczanesi"},
+{"id":482120,"t":"eczane","lat":39.841391,"lon":32.540161,"ad":"Şirin Eczanesi"},
+{"id":482121,"t":"park","lat":39.842034,"lon":32.541146,"ad":"Atayurt Parkı"},
+{"id":482124,"t":"eczane","lat":39.842603,"lon":32.544603,"ad":"Esra Eczanesi"},
+{"id":482125,"t":"eczane","lat":39.842875,"lon":32.544455,"ad":"Atayurt Eczanesi"},
+{"id":482126,"t":"akaryakit","lat":39.842922,"lon":32.545834,"ad":"Aytemiz Petrol"},
+{"id":482132,"t":"cami","lat":39.844216,"lon":32.548795,"ad":"Yapracık Camii"}
 ]}

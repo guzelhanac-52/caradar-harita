@@ -2543,4 +2543,17 @@
 
 ],"l":[
 
+],"o":[
+{"id":487386,"t":"cami","lat":40.051096,"lon":32.843079,"ad":"Camii"},
+{"id":487387,"t":"cami","lat":40.051128,"lon":32.843074,"ad":"Bağlum Merkez Camii"},
+{"id":487389,"t":"eczane","lat":40.052661,"lon":32.841689,"ad":"Ayşegül Eczanesi"},
+{"id":487390,"t":"park","lat":40.052747,"lon":32.842968,"ad":"Fethi Eren Parkı"},
+{"id":487392,"t":"eczane","lat":40.05296,"lon":32.841616,"ad":"Hürmet Eczanesi"},
+{"id":487397,"t":"park","lat":40.054277,"lon":32.837737,"ad":"Palandöken Parkı"},
+{"id":487401,"t":"okul","lat":40.055504,"lon":32.838172,"ad":"Bağlum İlkokulu"},
+{"id":487402,"t":"okul","lat":40.056635,"lon":32.844787,"ad":"Abdulhakim Arvasi Orta Okulu"},
+{"id":487405,"t":"cami","lat":40.058081,"lon":32.839946},
+{"id":487406,"t":"park","lat":40.058542,"lon":32.842728,"ad":"Bağkent Parkı"},
+{"id":487408,"t":"park","lat":40.061517,"lon":32.839736,"ad":"Bağlum Piknik Alanı"},
+{"id":487413,"t":"cami","lat":40.065872,"lon":32.837106}
 ]}

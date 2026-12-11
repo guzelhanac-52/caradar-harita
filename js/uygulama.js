@@ -1,9 +1,9 @@
 /* Caradar ME Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
-import { NESNE, nesneListesi } from "./nesneler.js";
+import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 
-const SURUM = "v0.24";
+const SURUM = "v0.25";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
@@ -112,7 +112,7 @@ function ops() {
   } else {
     L.push({ id: "sil", ad: "Sil", ic: "i-sil", key: "Del", ok: true, run: () => {
       const e = v.e.get(sel.id);
-      edit(sel.k === "u" ? "Uyarı silindi" : sel.k === "o" ? "Nesne silindi" : "Tabela silindi", () => {
+      edit(sel.k === "u" ? "Uyarı silindi" : sel.k === "o" ? "POI silindi" : "Tabela silindi", () => {
         v.remove(sel.id);
         // son trafik ışığı silinince o noktadaki ihlal kamerası da gider
         if (e.t === "isik" && e.d != null && !v.attached(e.d).some(p => p.t === "isik")) for (const p of v.attached(e.d)) if (p.t === "edsRed") v.remove(p.id);
@@ -143,11 +143,11 @@ function closeMenu() { $("menu").hidden = true; }
 function setMode(m) {
   if (draw && m !== "cizgi") finishDraw();
   mode = m;
-  $("mCizgi").classList.toggle("on", m === "cizgi"); $("mNesne").classList.toggle("on", m === "nesne");
+  $("mCizgi").classList.toggle("on", m === "cizgi"); $("cPoi").classList.toggle("on", m === "nesne");
   H.el.classList.toggle("ciz", m !== "gez");
   $("cizBar").hidden = m === "gez";
   $("cizBitir").hidden = m !== "cizgi";
-  $("cizTxt").textContent = m === "cizgi" ? "Yolun ilk noktasını koy (var olan yola tıklarsan bağlanır)" : m === "uyari" ? "Uyarının yerine tıkla" : m === "tabela" ? "Tabelanın yerine tıkla" : m === "nesne" ? "Nesnenin yerine tıkla" : m === "esle" ? "Ortalama hız bitişinin yerine tıkla (yolun üstüne)" : "";
+  $("cizTxt").textContent = m === "cizgi" ? "Yolun ilk noktasını koy (var olan yola tıklarsan bağlanır)" : m === "uyari" ? "Uyarının yerine tıkla" : m === "tabela" ? "Tabelanın yerine tıkla" : m === "nesne" ? "POI'nin yerine tıkla" : m === "esle" ? "Ortalama hız bitişinin yerine tıkla (yolun üstüne)" : "";
   if (m !== "esle") esle = null;
   if (m !== "gez") { select(null); if (H.z < 16) toast("Eklemek için önce yakınlaştır"); }
   H.st.preview = null; H.st.snap = null; H.st.cursorDot = null; H.redraw();
@@ -234,14 +234,18 @@ function placeObject(x, y) {
   const keys = Object.keys(NESNE); if (!keys.length) { setMode("gez"); return; }
   if (H.z < 15) { toast("Eklemek için yakınlaştır"); return; }
   const l = H.ll(x, y), id = v.newId(), last = store.get("sonTur", null);
-  edit("Nesne eklendi", () => v.put({ id, k: "o", t: NESNE[last] ? last : keys[0], lat: r6(l.lat), lon: r6(l.lon) }));
+  edit("POI eklendi", () => v.put({ id, k: "o", t: NESNE[last] ? last : keys[0], lat: r6(l.lat), lon: r6(l.lon) }));
   setMode("gez"); select({ k: "o", id });
+  setTimeout(() => { const i = document.querySelector('[data-k="ad"]'); i && i.focus(); }, 50);
 }
 function sideObject(o) {
-  const t = NESNE[o.t];
-  return head(t ? t.ad : "Nesne", `<img class="ikon" alt="" src="${svgData(nesneSvg(t))}">`) + `<div class="yan-ic">
-    <h3>Tür</h3>
-    <div class="turler">${nesneListesi().map(tt => `<button data-nt="${esc(tt.id)}" class="${tt.id === o.t ? "sec" : ""}"><img alt="" src="${svgData(nesneSvg(tt))}">${esc(tt.ad)}</button>`).join("")}</div>
+  const t = NESNE[o.t], lg = o.lg || (t && t.lg);
+  return head(o.ad || (t ? t.ad : "POI"), `<img class="ikon" alt="" src="${svgData(poiSvg(t, o.lg))}">`) + `<div class="yan-ic">
+    <div class="alan">Tür</div>
+    <div class="turler">${nesneListesi().map(tt => `<button data-nt="${esc(tt.id)}" class="${tt.id === o.t ? "sec" : ""}"><img alt="" src="${svgData(poiSvg(tt))}">${esc(tt.ad)}</button>`).join("")}</div>
+    <div class="alan">Logo</div>
+    <div class="logolar">${Object.entries(LOGO).map(([k, L]) => `<button data-lg="${k}" class="${k === lg ? "sec" : ""}" title="${esc(L.ad)}"><img alt="" src="${svgData(poiSvg(t, k))}"></button>`).join("")}</div>
+    <label class="alan">Ad<input type="text" data-k="ad" value="${esc(o.ad || "")}" placeholder="ör. Şehir Hastanesi"></label>
     ${opsHtml()}
     <div class="kunye">Sürükleyerek taşı. ${o.lat.toFixed(6)}, ${o.lon.toFixed(6)} · #${o.id}</div>
   </div>`;
@@ -759,7 +763,8 @@ function bindSide(el) {
     if ("bitissec" in d) { if (H.z < 15) { toast("Önce yakınlaştır"); return; } const id = e0.id; setMode("esle"); esle = { id }; toast("Bitişin yerine tıkla (Esc: vazgeç)"); return; }
     if ("gidis" in d) { const g = gidisAci(e0.d, anaYol(e0.d)); if (g != null) setPoint(e0.id, { yon: g }, "Yön değişti"); return; }
     if (d.pyon) { const w = anaYol(e0.d), a = w ? yolAci(e0.d, w) : null; const y = d.pyon === "iki" ? null : a == null ? e0.yon : d.pyon === "ab" ? a : (a + 180) % 360; setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
-    if (d.nt) { setPoint(e0.id, { t: d.nt }, "Nesne türü değişti"); store.set("sonTur", d.nt); return; }
+    if (d.nt) { setPoint(e0.id, { t: d.nt, lg: null }, "POI türü değişti"); store.set("sonTur", d.nt); return; }
+    if (d.lg) { setPoint(e0.id, { lg: d.lg === NESNE[e0.t]?.lg ? null : d.lg }, "POI logosu değişti"); return; }
     if (d.tur) { const nw = clone(e0); nw.tg.tur = d.tur; edit("Yol türü değişti", () => v.put(nw)); turAcik = false; return renderSide(); }
     if (d.adim) { const [k, s] = d.adim.split(","); const cur = e0.tg[k] || (k === "hiz" ? 50 : k === "serit" ? 1 : 6); let nv = Math.round((cur + +s) * 10) / 10; if (nv <= 0) nv = null; setTag(e0.id, k, nv); return; }
     if (d.hiz != null) { setTag(e0.id, "hiz", d.hiz ? +d.hiz : null); return; }
@@ -877,7 +882,7 @@ $("opak").oninput = applyGor; $("parlak").oninput = applyGor; applyGor();
 
 // veri gösterimi
 Object.assign(H.goster, store.get("goster", {}));
-const GOSTER = { yol: "Yollar", icyol: "İç yollar", uyari: "Uyarılar", isik: "Trafik ışıkları", tabela: "Yön tabelaları", nesne: "Nesneler", ad: "Yol adları", tel: "Tel kafes (W)" };
+const GOSTER = { yol: "Yollar", icyol: "İç yollar", uyari: "Uyarılar", isik: "Trafik ışıkları", tabela: "Yön tabelaları", nesne: "POI\'ler", ad: "Yol adları", tel: "Tel kafes (W)" };
 function renderGoster() { $("gosterListe").innerHTML = Object.entries(GOSTER).map(([k, a]) => `<li><label><input type="checkbox" data-g="${k}" ${H.goster[k] ? "checked" : ""}>${a}</label></li>`).join(""); }
 renderGoster();
 $("gosterListe").onchange = e => { H.goster[e.target.dataset.g] = e.target.checked; store.set("goster", H.goster); H.redraw(); };
@@ -909,8 +914,7 @@ const clean = e => { const o = clone(e); delete o.x; delete o.y; return o; };
 
 /* ---------- üst çubuk ---------- */
 $("mCizgi").onclick = () => setMode(mode === "cizgi" ? "gez" : "cizgi");
-$("mNesne").onclick = () => setMode(mode === "nesne" ? "gez" : "nesne");
-$("mNesne").hidden = !Object.keys(NESNE).length; // tür tanımlanınca görünür
+$("cPoi").onclick = () => setMode(mode === "nesne" ? "gez" : "nesne");
 $("surum").textContent = SURUM; $("yukSurum").textContent = SURUM;
 $("cizBitir").onclick = () => finishDraw();
 $("cizIptal").onclick = () => { if (draw) { const s = draw.steps; draw = null; for (let i = 0; i < s; i++) v.undo(); v.redoS.length = 0; } setMode("gez"); };

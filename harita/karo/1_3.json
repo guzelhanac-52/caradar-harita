@@ -6209,4 +6209,36 @@
 {"id":436123,"t":"isik","lat":39.849822,"lon":32.651475,"d":201400}
 ],"l":[
 
+],"o":[
+{"id":482004,"t":"cami","lat":39.803052,"lon":32.697232},
+{"id":482009,"t":"eczane","lat":39.805782,"lon":32.699097,"ad":"İncek Özgül Eczanesi"},
+{"id":482013,"t":"cami","lat":39.807627,"lon":32.696935,"ad":"İncek Camii"},
+{"id":482014,"t":"eczane","lat":39.808548,"lon":32.699069,"ad":"İncek Yağmur Eczanesi"},
+{"id":482031,"t":"cami","lat":39.816972,"lon":32.654088},
+{"id":482048,"t":"park","lat":39.824554,"lon":32.663775,"ad":"Malazgirt Parkı"},
+{"id":482051,"t":"park","lat":39.825503,"lon":32.661893,"ad":"Şafak Parkı"},
+{"id":482053,"t":"park","lat":39.82571,"lon":32.663623,"ad":"78 liler parkı"},
+{"id":482055,"t":"cami","lat":39.826968,"lon":32.659173,"ad":"Türkkonut Cami"},
+{"id":482056,"t":"otopark","lat":39.826995,"lon":32.658336,"ad":"Türkkonut Cami Otoparkı"},
+{"id":482059,"t":"otopark","lat":39.827363,"lon":32.659688,"ad":"Türkkonut Cami Otoparkı"},
+{"id":482060,"t":"park","lat":39.827943,"lon":32.661009,"ad":"Ateş Böceği Parkı"},
+{"id":482065,"t":"eczane","lat":39.828941,"lon":32.660943,"ad":"Güzeltepe Eczanesi"},
+{"id":482067,"t":"eczane","lat":39.829262,"lon":32.661821,"ad":"Aslı Eczanesi"},
+{"id":482074,"t":"cami","lat":39.830119,"lon":32.651865,"ad":"Fuat Yıldırım Camii"},
+{"id":482079,"t":"eczane","lat":39.830612,"lon":32.661317,"ad":"Yeni Şifa Eczanesi"},
+{"id":482080,"t":"park","lat":39.831047,"lon":32.691472,"ad":"İncek Icon Sitesi Peyzaj"},
+{"id":482081,"t":"park","lat":39.831209,"lon":32.658535,"ad":"Tarık Akan Parkı"},
+{"id":482082,"t":"park","lat":39.831234,"lon":32.661654,"ad":"Ergenekon Parkı"},
+{"id":482086,"t":"okul","lat":39.832147,"lon":32.698457,"ad":"Dursun Güven Kurs Merkezi"},
+{"id":482094,"t":"okul","lat":39.833859,"lon":32.661404,"ad":"Türkkonut İlköğretim Okulu"},
+{"id":482096,"t":"otopark","lat":39.835578,"lon":32.656757,"ad":"Yılkar Otoparkı"},
+{"id":482099,"t":"akaryakit","lat":39.835885,"lon":32.657315,"ad":"Türkkonut Petrol Ofisi"},
+{"id":482101,"t":"park","lat":39.836136,"lon":32.658344,"ad":"Erol Günaydın Parkı"},
+{"id":482104,"t":"park","lat":39.836766,"lon":32.657676,"ad":"Türkgücü Spor Devlet Bahçeli Spor Tesisleri"},
+{"id":482105,"t":"park","lat":39.83686,"lon":32.666878,"ad":"Türkkonut Mesire Alanı"},
+{"id":482106,"t":"okul","lat":39.836874,"lon":32.699425,"ad":"Nurten Uşan Anadolu İmam Hatip Lisesi"},
+{"id":482122,"t":"akaryakit","lat":39.842322,"lon":32.675183},
+{"id":482133,"t":"eczane","lat":39.845606,"lon":32.674011,"ad":"Uydukent Eczanesi"},
+{"id":482136,"t":"eczane","lat":39.845889,"lon":32.673993,"ad":"Alacaatlı Eczanesi"},
+{"id":482159,"t":"cami","lat":39.848689,"lon":32.674452,"ad":"Alacaatlı Cami"}
 ]}

@@ -5073,4 +5073,21 @@
 {"id":436684,"t":"isik","lat":39.836444,"lon":32.764871,"d":375797}
 ],"l":[
 
+],"o":[
+{"id":481990,"t":"park","lat":39.800012,"lon":32.799796,"ad":"yunus emre parkı"},
+{"id":481996,"t":"eczane","lat":39.801163,"lon":32.798415,"ad":"Nural Eczanesi"},
+{"id":481997,"t":"cami","lat":39.801164,"lon":32.799095,"ad":"İbrahim Bayramlıoğlu Camii"},
+{"id":481998,"t":"okul","lat":39.801313,"lon":32.799371,"ad":"Şehit Mustafa Tecimen İmam Hatip Ortaokulu"},
+{"id":481999,"t":"hastane","lat":39.801659,"lon":32.7985,"ad":"Gölbaşı Hasvak Dev. Hast. Semt Polikinliği"},
+{"id":482000,"t":"eczane","lat":39.801893,"lon":32.798714,"ad":"Eymir Eczanesi"},
+{"id":482057,"t":"okul","lat":39.827243,"lon":32.777234,"ad":"TED Ankara Koleji"},
+{"id":482061,"t":"cami","lat":39.828064,"lon":32.758363},
+{"id":482083,"t":"eczane","lat":39.831524,"lon":32.761326,"ad":"Başak Eczanesi"},
+{"id":482093,"t":"cami","lat":39.833774,"lon":32.758671},
+{"id":482095,"t":"okul","lat":39.834742,"lon":32.752346,"ad":"Prof. Dr. Aziz Sancar Bilim ve Sanat Merkezi"},
+{"id":482098,"t":"otopark","lat":39.835705,"lon":32.759705},
+{"id":482100,"t":"park","lat":39.836035,"lon":32.751114,"ad":"Şule Çet Parkı"},
+{"id":482127,"t":"okul","lat":39.842942,"lon":32.7784,"ad":"Ankara Üniversitesi Geliştirme Vakfı Özel Okulları"},
+{"id":482128,"t":"park","lat":39.84314,"lon":32.792428,"ad":"Çankaya Belediyesi Ahlatlıbel Atatürk Parkı Sosyal Tesisleri"},
+{"id":482130,"t":"cami","lat":39.843267,"lon":32.784323,"ad":"Hacı İbrahim Demir Camii"}
 ]}

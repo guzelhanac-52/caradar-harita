@@ -2432,4 +2432,10 @@
 {"id":436670,"t":"kasis","lat":39.792099,"lon":32.850048,"d":317613}
 ],"l":[
 
+],"o":[
+{"id":481853,"t":"cami","lat":39.752203,"lon":32.875664},
+{"id":481857,"t":"cami","lat":39.761932,"lon":32.859596},
+{"id":481919,"t":"park","lat":39.790469,"lon":32.851084,"ad":"Şehit Emniyet Amiri Yalçın Dizdaroğlu Parkı Tesisi"},
+{"id":481922,"t":"park","lat":39.790842,"lon":32.85036,"ad":"Şehit Emniyet Amiri Yalçın Dizdaroğlu Parkı"},
+{"id":481962,"t":"okul","lat":39.79464,"lon":32.855478,"ad":"Adem Bilhan Uysal İlkokulu"}
 ]}

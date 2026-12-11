@@ -252,3 +252,8 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .kollar button.sec small { color: #eef; }
 .oklar.tek { margin-top: 4px; }
 .kutu-sec { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: #555; font-weight: 400; }
+.logolar { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; margin: 4px 0 8px; }
+.logolar button { height: 40px; border: 2px solid #ddd; border-radius: 6px; background: #fff; padding: 3px; display: grid; place-items: center; }
+.logolar button img { width: 28px; height: 28px; }
+.logolar button.sec { border-color: #7092ff; box-shadow: 0 0 0 2px #7092ff; }
+#kontrol button.on { background: #7092ff; color: #fff; }

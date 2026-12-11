@@ -8,7 +8,7 @@ Bu klasör Caradar ME uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı bi
 { "bicim": "caradar-harita", "surum": 1, "ad": "Ankara",
   "kutu": [güney, batı, kuzey, doğu], "karo": 0.05,
   "karolar": ["0_0", "0_1", ...], "guncelleme": "2026-12-10T03:31:00Z",
-  "nesneTurleri": [{ "id": "cop", "ad": "Çöp kovası", "sekil": "kare", "renk": "#0f7a46", "yazi": "🗑" }] }
+  "nesneTurleri": [{ "id": "akaryakit", "ad": "Akaryakıt", "renk": "#e8590c", "lg": "akaryakit", "z": 15 }] }
 ```
 
 ## karo/{i}_{j}.json
@@ -21,7 +21,7 @@ Kimlikler (id) bütün haritada tektir; yeni eklenenler zamana dayalı büyük s
   "y": [{ "id": 1, "n": [nokta id, ...], "tur": "ana", "ad": "…", ... }],
   "u": [{ "id": 2, "t": "radar", "lat": 39.9, "lon": 32.8, "yon": 90, "hiz": 70, "not": "…" }],
   "l": [{ "id": 3, "lat": 39.9, "lon": 32.8, "yon": 90, "c": "b", "r": [{ "t": "Kızılay", "a": "ul" }] }],
-  "o": [{ "id": 4, "t": "cop", "lat": 39.9, "lon": 32.8, "not": "…" }] }
+  "o": [{ "id": 4, "t": "akaryakit", "lat": 39.9, "lon": 32.8, "ad": "Örnek Petrol", "lg": "yildiz" }] }
 ```
 
 ### Noktalar (`n`)
@@ -52,13 +52,9 @@ Ortalama hız: bitiş (`avgB`) başlangıca (`avgA`) bağlıdır: `a` = başlang
 ### Yön tabelaları (`l`)
 `c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa); isteğe bağlı `z` (yazının zemin kutusu rengi, `c` ile aynı harfler; yoksa yazı tabela renginde, zeminsiz) ve `lg` (yazının sonundaki logo: `havalimani`, `otogar`, `hastane`, `tren`, `metro`, `liman`, `sanayi`, `universite`, `otopark`). `yon`: tabelanın baktığı gidiş yönü. `h` (isteğe bağlı): tabela bir ayrımdaysa hangi kola sapanlar için olduğu — kolun ilk yol noktasının kimliği; `hl`: o noktanın `[lat, lon]`'u (kaydederken yazılır). `h` yoksa tabela o yönden gelen herkes içindir; varsa sadece o kola sapanlar içindir (navigasyonda rota `lat/lon`'dan geçip `hl`'ye gidiyorsa göster). `d`: bağlı yol noktası (uyarılardaki gibi).
 
-### Nesneler (`o`) ve nesne türleri (`meta.json` → `nesneTurleri`)
-Basit nesneler (ör. çöp kovası). Sesli uyarı yoktur; yalnız haritada görünür.
-Türler düzenleyicinin kodunda tanımlıdır (`js/nesneler.js`), kullanıcı arayüzden tür eklemez. `o[].t` türün `id`'sidir (metin).
-Tür: `ad`, simge için `sekil` (`daire`, `kare`, `elmas`, `ucgen`) + `renk` + `yazi` (en çok 3 harf / emoji).
-Yeni türler sonradan eklenebilir; okuyan uygulama tanımadığı türleri bu listeden öğrenir. `o` listesi boşsa karoda yazılmaz.
-
-## Okuma (Caradar için)
-En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;
-sonra `https://raw.githubusercontent.com/guzelhanac-52/caradar/{sha}/harita/meta.json` ve `.../harita/karo/{k}.json`.
-(GitHub Pages üzerinden `harita/...` de okunabilir ama birkaç dakika gecikmeli olabilir.)
+### POI'ler — önemli yerler (`o`) ve türleri (`meta.json` → `nesneTurleri`)
+Akaryakıt, hastane, eczane, otopark, otogar, havalimanı, tren garı, metro, AVM, cami, okul, park, polis. Sesli uyarı yoktur; yalnız haritada görünür (sürüşte ve serbest gezmede).
+Türler düzenleyicinin kodunda tanımlıdır (`js/nesneler.js`), kullanıcı arayüzden tür eklemez. `o[].t` türün `id`'sidir.
+Alanlar: `ad` (yerin adı, isteğe bağlı), `lg` (türün varsayılan logosundan farklı logo seçildiyse logo anahtarı; yoksa türün `lg`'si). Tür alanları: `ad`, `renk` (simge zemini), `lg` (varsayılan logo), `z` (en az bu yakınlıkta göster; uzaktan yalnız büyük yerler görünür).
+Simge: tür renginde daire, içinde beyaz logo (çizimler `js/nesneler.js` → `LOGO`, `poiSvg`).
+İlk veri OSM'den bir kerelik alındı (`araclar/v25_poi.py`); sonrası elle düzenlenir.

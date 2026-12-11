@@ -3178,4 +3178,9 @@
 
 ],"l":[
 
+],"o":[
+{"id":482157,"t":"eczane","lat":39.84859,"lon":32.636004,"ad":"Eczane Özgür Şahin"},
+{"id":482161,"t":"cami","lat":39.849059,"lon":32.60388},
+{"id":482172,"t":"cami","lat":39.849718,"lon":32.646456,"ad":"İmam Buhari Camii"},
+{"id":482174,"t":"polis","lat":39.849912,"lon":32.647158,"ad":"Yaşamkent Polis Merkezi Amirliği"}
 ]}

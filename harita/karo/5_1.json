@@ -3197,4 +3197,10 @@
 
 ],"l":[
 
+],"o":[
+{"id":486954,"t":"park","lat":40.002968,"lon":32.581901,"ad":"Belören Millet Bahçesi İnşaatı"},
+{"id":487009,"t":"okul","lat":40.004605,"lon":32.596953,"ad":"Şehit Haydar Çetin Anadolu Lisesi"},
+{"id":487202,"t":"park","lat":40.020431,"lon":32.559462,"ad":"Park"},
+{"id":487238,"t":"cami","lat":40.028289,"lon":32.559657,"ad":"Camii"},
+{"id":487352,"t":"cami","lat":40.044646,"lon":32.596727}
 ]}

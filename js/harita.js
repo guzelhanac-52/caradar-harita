@@ -1,7 +1,7 @@
 /* Harita görünümü: arka plan (uydu) + yollar + uyarılar/tabelalar, tuval (canvas) üzerinde. */
 import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
 import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
-import { NESNE } from "./nesneler.js";
+import { NESNE, poiSvg } from "./nesneler.js";
 
 const EARTH = 40075016.686;
 const quad = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) { const m = 1 << (i - 1); q += ((x & m) ? 1 : 0) + ((y & m) ? 2 : 0); } return q; };
@@ -318,12 +318,12 @@ export class Harita {
       }
     }
   }
-  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? nesneSvg(NESNE[p.t]) : signMini(p); }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? poiSvg(NESNE[p.t], p.lg) : signMini(p); }
   visiblePoints() {
     const z = this.z; if (z < 13) return [];
     const m = 30 / this.scale;
     return this.v.pointsIn(this.wx(0) - m, this.wy(0) - m, this.wx(this.w) + m, this.wy(this.h) + m).filter(p =>
-      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : p.k === "o" ? this.goster.nesne !== false && z >= 14 : this.goster.tabela);
+      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : p.k === "o" ? this.goster.nesne !== false && (z >= (NESNE[p.t]?.z ?? 16) || p.id === this.st.selPoint) : this.goster.tabela);
   }
   drawPoints(c) {
     const st = this.st, z = this.z; let pts = this.visiblePoints();
@@ -368,8 +368,14 @@ export class Harita {
       if (p.id === st.selPoint || p.id === st.hoverPoint) { c.beginPath(); c.arc(x, y, sz * 0.72, 0, 7); c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.75)"; c.fill(); }
       const kp = p.t === "isik" && p.d != null ? kamera.get(p.d) : null;
       const im = svgImg(this.pointSvg(kp || p), () => this.redraw());
-      if (im) c.drawImage(im, x - sz / 2, y - sz / 2, sz, sz);
+      const s2 = p.k === "o" ? Math.max(22, sz * 0.8) : sz;
+      if (im) c.drawImage(im, x - s2 / 2, y - s2 / 2, s2, s2);
       else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#e33"; c.fill(); }
+      if (p.k === "o" && p.ad && (z >= 17 || p.id === st.selPoint)) { // POI adı
+        c.font = "600 12px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "top";
+        c.lineWidth = 3.5; c.strokeStyle = "rgba(255,255,255,.95)"; c.strokeText(p.ad, x, y + s2 / 2 + 2);
+        c.fillStyle = "#222"; c.fillText(p.ad, x, y + s2 / 2 + 2);
+      }
     }
   }
   // ayrım noktası d'den kolun ilk noktası h yönünde, yol boyunca en çok px piksel (ekran koordinatı)

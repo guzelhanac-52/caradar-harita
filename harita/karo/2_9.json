@@ -6676,4 +6676,18 @@
 
 ],"l":[
 
+],"o":[
+{"id":482213,"t":"cami","lat":39.853321,"lon":32.968696},
+{"id":482594,"t":"cami","lat":39.878649,"lon":32.994576},
+{"id":482746,"t":"cami","lat":39.884156,"lon":32.985149},
+{"id":482858,"t":"eczane","lat":39.889302,"lon":32.987879,"ad":"Kıbrısköy Eczanesi"},
+{"id":482862,"t":"cami","lat":39.889375,"lon":32.987651,"ad":"Kıbrıs K. Yıldırım Yeni Cami"},
+{"id":482870,"t":"park","lat":39.890062,"lon":32.981773,"ad":"Yunus Emre Parkı"},
+{"id":482881,"t":"park","lat":39.890614,"lon":32.982367,"ad":"Çocuk Parkı"},
+{"id":482886,"t":"otogar","lat":39.890797,"lon":32.98314,"ad":"Kıbrısköy Hareket Noktası"},
+{"id":482912,"t":"cami","lat":39.891605,"lon":32.9855},
+{"id":482987,"t":"park","lat":39.894487,"lon":32.981034,"ad":"Yılmaz Albunar Parkı"},
+{"id":483069,"t":"cami","lat":39.898055,"lon":32.979734},
+{"id":483106,"t":"cami","lat":39.899254,"lon":32.971812},
+{"id":483123,"t":"okul","lat":39.899867,"lon":32.971817,"ad":"Şehit Ali Alıtkan Spor Lisesi"}
 ]}
