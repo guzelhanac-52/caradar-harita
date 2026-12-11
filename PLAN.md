@@ -8,11 +8,20 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | 2 | Yol düzenleme ekranı kontrol / düzeltme | ✅ Bitti | v0.3 |
 | 3 | Şerit bilgisinin tartışılması | ⏸ Ertelendi | |
 | 4 | Haritaya nesne / yol ekleme sisteminin kontrolü | ✅ Bitti | v0.9–v0.19 |
-| 5 | Trafik tabela türleri | ⬜ | |
+| 5 | Trafik tabela türleri | ✖ Vazgeçildi (elimizdekiler yeter) | |
 | 6 | Yön tabelası ekleyebilme, düzenleyebilme | ✅ Bitti | v0.21–v0.24 |
 | 7 | Kırmızı ışık | ✅ Bitti | v0.12, v0.20 |
 | 8 | Yaya geçidi (şerit bilgisine göre değerlendirilecek) | ⬜ | |
 | 9 | Radar benzeri uyarı türleri ekleyebilme, düzenleyebilme | ✅ Bitti | v0.9–v0.17 |
+
+## Kalan yapılacaklar (ikinci liste)
+| # | Konu | Durum |
+|---|---|---|
+| K1 | Modern stildeki düzenlemeler klasiğe, klasiktekiler moderne nasıl yansıyacak (tartış) | ⏳ Konuşuluyor |
+| K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ⬜ |
+| K3 | Başka harita editörlerini tara, alınacak fikirler | ⬜ |
+| K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ⬜ |
+| K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ⬜ |
 
 ## Notlar
 - Şerit (3): Çift yönlü yolda gidiş/geliş ayrımı (ör. 2+1) için öneri: yön seçimine göre "A → B şerit" ve "B → A şerit" kutuları. Böyle bir yola denk gelince karar verilecek.
