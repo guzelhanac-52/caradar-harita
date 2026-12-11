@@ -23,7 +23,7 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ✅ Gözden geçirildi |
 | K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ⏳ Sırada |
 | K6 | Dönüş yasakları (kavşakta "buradan sola dönülmez") | ✅ Editörde (v0.26); Caradar notu 4b |
-| K7 | Yollara kavis verme (köşeleri yumuşatma) | ✅ v0.26 |
+| K7 | Yollara kavis verme (köşeleri yumuşatma) | ✖ Kaldırıldı (v0.27, kullanımı zor) |
 
 ## Notlar
 - Şerit (3): Çift yönlü yolda gidiş/geliş ayrımı (ör. 2+1) için öneri: yön seçimine göre "A → B şerit" ve "B → A şerit" kutuları. Böyle bir yola denk gelince karar verilecek.

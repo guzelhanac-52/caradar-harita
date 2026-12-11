@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 
-const SURUM = "v0.26";
+const SURUM = "v0.27";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
@@ -429,7 +429,6 @@ addEventListener("keydown", e => {
   if (k === "2") setMode(mode === "cizgi" ? "gez" : "cizgi");
   else if (k === "5" && Object.keys(NESNE).length) setMode(mode === "nesne" ? "gez" : "nesne");
   else if (lk === "x") runOp("bol");
-  else if (lk === "k" && sel && sel.k === "y") kavis();
   else if (lk === "a") runOp("devam");
   else if (lk === "u") runOp("uekle");
   else if (lk === "t") runOp("lekle");
@@ -529,18 +528,11 @@ function sideWay(w) {
     <div class="alan">Yön<div class="seg"><button data-yontip="cift" class="${tg.tek ? "" : "sec"}">Çift yön</button><button data-yontip="tek" class="${tg.tek ? "sec" : ""}">Tek yön</button></div>
       ${tg.tek ? `<div class="seg ikinci"><button data-tek="1" class="${tg.tek === 1 ? "sec" : ""}">A → B</button><button data-tek="-1" class="${tg.tek === -1 ? "sec" : ""}">B → A</button></div><small class="ipucu">A ve B, haritada yolun uçlarında yazıyor.</small>` : ""}</div>
     <div class="alan">Köprü / Tünel<div class="seg">${[["", "Yok"], ["kopru", "Köprü"], ["tunel", "Tünel"]].map(([k, ad]) => `<button data-yapi="${k}" class="${yapi === k ? "sec" : ""}">${ad}</button>`).join("")}</div></div>
-    <div class="alan">Şekil<div class="satir"><button class="btn" data-act="kavis" title="Kısayol: K">Kavis ver</button></div>
-      <small class="ipucu">Köşeli yolu yumuşatır: noktalar yerinde kalır, aralarına eğri boyunca yeni noktalar eklenir. Beğenmezsen Geri al.</small></div>
     <p class="ipucu harita-ipucu">Böl, ayır, ters çevir, sil: haritada sağ tık (telefonda basılı tut).</p>
     <details class="gelismis"><summary>Gelişmiş (tüm bilgiler)</summary>
     <textarea rows="${Math.min(10, Object.keys(tg).length + 1)}" data-act="etiket" spellcheck="false">${esc(tags)}</textarea></details>
     <div class="kunye">${fmtM(wayLen(w))} · ${w.n.length} nokta · #${w.id}</div>
   </div>`;
-}
-function kavis() {
-  if (!sel || sel.k !== "y") return; let c = 0;
-  edit("Yola kavis verildi", () => { c = op.kavisVer(v, sel.id); });
-  toast(c ? `Kavis verildi (${c} ara nokta)` : "Bu yolda yumuşatılacak köşe yok");
 }
 /* ---------- dönüş yasakları ---------- */
 // kavşağın kolları: komşu nokta h, yol w, girer (h → kavşak gidilebilir), cikar (kavşak → h), aci (kavşaktan kola, ~30 m ileriye göre)
@@ -833,7 +825,6 @@ function bindSide(el) {
     if (d.yolyon != null) { const y = roadBearing(e0.lat, e0.lon, d.yolyon === "1"); if (y == null) toast("Yakında yol bulunamadı (haritayı yakınlaştır)"); else setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
     if ("yonsil" in d) { setPoint(e0.id, { yon: null }, "Yön kaldırıldı"); return; }
     if (d.renk) { setPoint(e0.id, { c: d.renk }, "Tabela rengi değişti"); return; }
-    if (d.act === "kavis") return kavis();
     if (d.dgel) { donusGel = +d.dgel; renderSide(); syncState(); return; }
     if (d.dyas) {
       const [a, b] = d.dyas.split(",").map(Number), nid = sel.id, n = v.e.get(nid);

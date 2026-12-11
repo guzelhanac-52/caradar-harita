@@ -136,39 +136,3 @@ export function lostWithWay(v, wid) {
   return c;
 }
 
-// Yola kavis ver: var olan noktalar yerinde kalır (kavşaklar, bağlı uyarılar bozulmaz),
-// kıvrılan parçaların arasına yumuşak eğri üzerinde ara noktalar eklenir. Eklenen nokta sayısını döndürür.
-export function kavisVer(v, wid) {
-  const w0 = v.e.get(wid); if (!w0 || w0.n.length < 3) return 0;
-  const kapali = w0.n[0] === w0.n[w0.n.length - 1], N = w0.n.map(id => v.e.get(id)); if (N.some(n => !n)) return 0;
-  const k = Math.cos(N[0].lat * Math.PI / 180), P = N.map(n => [n.lon * 111320 * k, n.lat * 110540]);
-  const L = P.length, at = i => kapali ? P[((i % (L - 1)) + (L - 1)) % (L - 1)] : P[Math.max(0, Math.min(L - 1, i))];
-  const ac = (a, b, c) => { const u = Math.atan2(b[1] - a[1], b[0] - a[0]), t = Math.atan2(c[1] - b[1], c[0] - b[0]); return Math.abs(((t - u) * 180 / Math.PI + 540) % 360 - 180); };
-  const yeni = [w0.n[0]]; let eklenen = 0;
-  for (let i = 0; i < L - 1; i++) {
-    const p1 = P[i], p2 = P[i + 1], len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
-    let p0 = (i > 0 || kapali) ? at(i - 1) : null, p3 = (i < L - 2 || kapali) ? at(i + 2) : null;
-    const d1 = p0 ? ac(p0, p1, p2) : 0, d2 = p3 ? ac(p1, p2, p3) : 0;
-    if (!p0) p0 = [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]]; if (!p3) p3 = [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
-    const say = len < 12 || (d1 < 8 && d2 < 8) || d1 > 120 || d2 > 120 ? 0 : Math.min(6, Math.floor(len / 10));
-    for (let s = 1; s <= say; s++) {
-      const q = catmull(p0, p1, p2, p3, s / (say + 1));
-      // düz çizgiden 0,6 m'den az sapan nokta gereksiz
-      if (Math.abs((p2[0] - p1[0]) * (q[1] - p1[1]) - (p2[1] - p1[1]) * (q[0] - p1[0])) / len < 0.6) continue;
-      const id = v.newId(); v.put({ id, k: "n", lat: Math.round(q[1] / 110540 * 1e6) / 1e6, lon: Math.round(q[0] / (111320 * k) * 1e6) / 1e6 });
-      yeni.push(id); eklenen++;
-    }
-    yeni.push(w0.n[i + 1]);
-  }
-  if (eklenen) { const w = clone(w0); w.n = yeni; v.put(w); }
-  return eklenen;
-}
-// merkezcil Catmull-Rom: p1 ile p2 arasında t (0..1) noktası
-function catmull(p0, p1, p2, p3, t) {
-  const d = (a, b) => Math.max(1e-6, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
-  const t0 = 0, t1 = t0 + d(p0, p1), t2 = t1 + d(p1, p2), t3 = t2 + d(p2, p3), u = t1 + (t2 - t1) * t;
-  const L = (a, b, ta, tb) => [0, 1].map(j => ((tb - u) * a[j] + (u - ta) * b[j]) / (tb - ta));
-  const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
-  const B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
-  return L(B1, B2, t1, t2);
-}

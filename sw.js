@@ -1,5 +1,5 @@
 // Caradar ME: uygulama dosyaları önbellekte (internet yokken de açılır). Harita verisi ve uydu her zaman ağdan.
-const APP = "ch-app-v28";
+const APP = "ch-app-v29";
 const SHELL = ["./", "index.html", "editor.css", "manifest.webmanifest", "js/uygulama.js", "js/veri.js", "js/harita.js", "js/github.js", "js/islemler.js", "js/ikonlar.js", "js/nesneler.js", "ikon/ikon.svg", "ikon/ikon-192.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
