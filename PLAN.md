@@ -19,9 +19,10 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 |---|---|---|
 | K1 | Modern stildeki düzenlemeler klasiğe, klasiktekiler moderne nasıl yansıyacak (tartış) | ✅ Karar verildi (aşağıda) |
 | K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ✅ Eklendi (v0.25) |
-| K3 | Başka harita editörlerini tara, alınacak fikirler | ⏳ Sırada |
-| K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ⬜ |
-| K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ⬜ |
+| K3 | Başka harita editörlerini tara, alınacak fikirler | ✅ Seçilen: dönüş yasakları (K6) |
+| K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ✅ Gözden geçirildi |
+| K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ⏳ Sırada |
+| K6 | Dönüş yasakları (kavşakta "buradan sola dönülmez") | ⬜ |
 
 ## Notlar
 - Şerit (3): Çift yönlü yolda gidiş/geliş ayrımı (ör. 2+1) için öneri: yön seçimine göre "A → B şerit" ve "B → A şerit" kutuları. Böyle bir yola denk gelince karar verilecek.

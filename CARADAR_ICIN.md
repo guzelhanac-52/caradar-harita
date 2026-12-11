@@ -2,16 +2,44 @@
 
 Bu dosya Caradar ME'de (harita editörü) yapılan değişikliklerden Caradar tarafında yapılması gerekenleri toplar.
 Caradar'daki işler Caradar sayfasında yapılır; bu depo Caradar'a dokunmaz. Yapılan maddeyi ✅ ile işaretle.
+Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz.
+
+> **Bugünkü durum (Caradar kodu okunarak, 11.12.2026):** Caradar editörün haritasını henüz hiç okumuyor.
+> Yolları, ışıkları, kasisleri ve radarları canlı olarak OSM'den (Overpass) çekiyor; zemin haritası da OSM karoları.
+> Navigasyon rotası OSRM'den (OSM verisi) geliyor. Editörde yapılan hiçbir değişiklik bu yüzden Caradar'da görünmüyor.
+
+## A. Temel bağlantı
 
 | # | Hatırlatma | Durum |
 |---|---|---|
-| 1 | **Ortalama hız tespiti:** Başlangıçta sesli uyarı: "Dikkat, ortalama hız tespit sistemi başlangıcı. 2,3 km boyunca, hız sınırı 70." Ölçüm sürerken ekranda bitişe kalan mesafe gösterilsin. Veri: bitiş uyarısında (`t: "avgB"`) `a` = başlangıcın kimliği, `m` = yol boyunca başlangıç→bitiş mesafesi (metre). Hız sınırı başlangıçtaki `hiz`. Duyurulacak mesafe: başlangıçta `tm` (tabelada yazan, elle girilmiş) varsa o, yoksa bitişin `m`'si. Eşleştirme artık `a` ile yapılabilir (en yakın başlangıcı aramaya gerek yok). | ⬜ |
-| 2 | **Yol türü adları değişti (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Eski adlar (`ekspres`, `ana`, `ikincil`, `ucuncul`, `yerel`, `konut`, `yasam`, `servis`) artık yok. Rampa ayrı tür değil: `bag: 1`. Caradar yolları türe göre çiziyorsa bu adları tanımalı. | ⬜ |
-| 3 | **Uyarı ve tabelalarda `d` alanı:** Bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ⬜ (bilgi) |
-| 4 | **Ad önerisi:** `seyyar` → "Sık kurulan seyyar radar noktası". `edsRed` → "Kırmızı ışık ihlal kamerası" (editörde trafik ışığına bağlı eklenir). | ⬜ |
-| 5 | **Kırmızı ışık ihlal kamerası olan ışıklarda sesli uyarı:** Bir trafik ışığının (`t: "isik"`) aynı noktasında ihlal kamerası (`t: "edsRed"`, aynı `d`) varsa "Dikkat, ışık var" denmesin; tek uyarı olarak "Dikkat, kırmızı ışık ihlal sistemi" densin. İki ayrı uyarı arka arkaya okunmasın. Haritada da tek simge (ışıklı EDS) gösterilebilir. Kameranın yönü yoksa ışığın yönü kullanılabilir. | ⬜ |
-| 6 | **Yön tabelası kime gösterilecek:** Tabela (`l`) `lat/lon` noktasında, `yon` yönünde gelen araçlar içindir. Tabelada `h`/`hl` varsa tabela sadece o kola sapanlar içindir: `hl` = sapılacak kolun ilk noktası `[lat, lon]`. **Navigasyon açıkken:** rota tabelanın noktasından geçip `hl`'ye gidiyorsa göster ("500 m sonra sağa çık: Şaşmaz – İstanbul – Batıkent" gibi), rota düz devam ediyorsa gösterme. **Navigasyon kapalıyken:** o yönden gelen herkese göster. Tabela görünümü: tabela zemini `c`; satırda `z` = yazının zemin kutusu rengi, `lg` = yazının sonundaki logo (havalimanı, otogar, hastane, tren, metro, liman, sanayi, üniversite, otopark). Ayrıntı: `harita/BICIM.md`. | ⬜ |
-| 7 | **Yön tabelası çizimi editördekiyle aynı olsun:** Caradar'daki `signSvg` eski (satır arası çizgiler, her satırda ok; `z` ve `lg` yok). Editördeki `js/ikonlar.js` içinden `signSvg`, `tekOk`, `SGLOGO`, `logoSvg`, `yaziGen` aynen alınsın: ara çizgi yok; bütün satırların oku aynıysa altta tek ok (sağa giden ortanın biraz sağında); yazı zemin kutusu (`z`) ve yazı sonunda logo (`lg`). Sesli okuma (`signSpeech`) tek okluysa "Şaşmaz, İstanbul, Batıkent: sağ çapraz" gibi tek seferde söylesin. | ⬜ |
-| 8 | **POI'ler (önemli yerler):** Haritada `o` olarak 5600+ yer var (akaryakıt, hastane, eczane, otopark, otogar, havalimanı, tren, metro, AVM, cami, okul, park, polis). Arama için değil, **görmek için**: sürüş anında ve serbest gezmede haritada simge olarak gösterilsin. Türün `z` değerinden uzakta gösterilmesin (kalabalık olmasın). Sürüşte küçük ve soluk; uyarılar her zaman POI'lerin üstünde. Yakınken (≈ z17) altında `ad` yazsın. Serbest gezmede simgeye basınca adı ve türü çıksın. Ayarlarda POI aç/kapa düğmesi olsun. Simge çizimi editördeki `js/nesneler.js` → `poiSvg`, `LOGO`, `NESNE` aynen alınsın. | ⬜ |
+| 1 | **Editörün haritasını oku:** "Caradar'a aktar" haritayı Caradar deposuna `harita/meta.json` + `harita/karo/{i}_{j}.json` olarak yazar. Caradar bunları okusun (nasıl okunacağı: `harita/BICIM.md` → "Okuma"). Karolar 0,05° (~5 km); yalnız aracın çevresindeki karolar indirilsin ve cihazda saklansın (çevrimdışı da çalışsın). Yeni sürüm `meta.json` değişince anlaşılır. Harita kutusu (Ankara) dışında eskisi gibi OSM kullanılabilir. | ⬜ |
+| 2 | **Yolları ve uyarıları buradan al:** Haritanın içindeyken yol eşleştirme (hız sınırı, yol adı, tek yön) editörün yollarından (`y`), radar/ışık/kasis/ortalama hız gibi uyarılar editörün uyarılarından (`u`) gelsin; bu alanda Overpass'tan uyarı çekmeye gerek kalmaz. Kullanıcının Caradar'da kendi eklediği noktalar kalsın mı, karar Caradar sayfasında. | ⬜ |
+| 3 | **Yol türü adları (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Rampa ayrı tür değil: `bag: 1`. Hız sınırı `hiz`, tek yön `tek` (1 = çizim yönünde, -1 = ters), şerit `serit`, köprü `kopru`, tünel `tunel`. Yollar klasik stilde çizilecekse renkler editördeki `js/veri.js` → `TUR`'dan alınsın. | ⬜ |
+| 4 | **`d` alanı (bilgi):** Uyarı ve tabelalarda bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ⬜ (bilgi) |
+
+## B. Uyarılar
+
+| # | Hatırlatma | Durum |
+|---|---|---|
+| 5 | **Ad önerisi:** `seyyar` → "Sık kurulan seyyar radar noktası". `edsRed` → "Kırmızı ışık ihlal kamerası" (editörde trafik ışığına bağlı eklenir). | ⬜ |
+| 6 | **Ortalama hız tespiti:** Başlangıçta sesli uyarı: "Dikkat, ortalama hız tespit sistemi başlangıcı. 2,3 km boyunca, hız sınırı 70." Ölçüm sürerken ekranda bitişe kalan mesafe gösterilsin. Veri: bitiş uyarısında (`t: "avgB"`) `a` = başlangıcın kimliği, `m` = yol boyunca başlangıç→bitiş mesafesi (metre). Hız sınırı başlangıçtaki `hiz`. Duyurulacak mesafe: başlangıçta `tm` (tabelada yazan, elle girilmiş) varsa o, yoksa bitişin `m`'si. Eşleştirme `a` ile yapılır (en yakın başlangıcı aramaya gerek yok). | ⬜ |
+| 7 | **İhlal kameralı ışıkta tek uyarı:** Trafik ışığının (`t: "isik"`) aynı noktasında ihlal kamerası (`t: "edsRed"`, aynı `d`) varsa "Dikkat, ışık var" denmesin; tek uyarı olarak "Dikkat, kırmızı ışık ihlal sistemi" densin. Haritada da tek simge (ışıklı EDS). Kameranın yönü yoksa ışığın yönü kullanılır. | ⬜ |
+
+## C. Yön tabelaları
+
+| # | Hatırlatma | Durum |
+|---|---|---|
+| 8 | **Kime gösterilecek:** Tabela (`l`) `lat/lon` noktasında, `yon` yönünde gelen araçlar içindir. `h`/`hl` varsa yalnız o kola sapanlar içindir: `hl` = sapılacak kolun ilk noktası `[lat, lon]`. **Navigasyon açıkken:** rota tabelanın noktasından geçip `hl`'ye gidiyorsa göster ("500 m sonra sağa çık: Şaşmaz – İstanbul – Batıkent"), düz devam ediyorsa gösterme. Rota OSRM'den (OSM) geldiği için çizgisi editörün yolundan birkaç metre sapabilir: eşleştirmede ~20 m pay bırakılsın. **Navigasyon kapalıyken:** o yönden gelen herkese göster. | ⬜ |
+| 9 | **Çizim editördekiyle aynı olsun:** Caradar'daki `signSvg` eski (satır arası çizgiler, her satırda ok; `z` ve `lg` yok). Editördeki `js/ikonlar.js` içinden `signSvg`, `tekOk`, `SGLOGO`, `logoSvg`, `yaziGen` aynen alınsın: ara çizgi yok; bütün satırların oku aynıysa altta tek ok; yazı zemin kutusu (`z`), yazı sonunda logo (`lg`). Sesli okuma tek okluysa tek seferde: "Şaşmaz, İstanbul, Batıkent: sağ çapraz". | ⬜ |
+
+## D. POI'ler
+
+| # | Hatırlatma | Durum |
+|---|---|---|
+| 10 | **POI'ler (önemli yerler):** Haritada `o` olarak 5600+ yer var (akaryakıt, hastane, eczane, otopark, otogar, havalimanı, tren, metro, AVM, cami, okul, park, polis). Arama için değil, **görmek için**: sürüşte ve serbest gezmede simge. Türün `z` değerinden uzakta gösterilmesin. Sürüşte küçük ve soluk; uyarılar her zaman üstte. Yakınken (≈ z17) altında `ad`. Serbest gezmede simgeye basınca adı ve türü çıksın. Ayarlarda POI aç/kapa. Simge çizimi editördeki `js/nesneler.js` → `poiSvg`, `LOGO`, `NESNE` aynen alınsın. | ⬜ |
+
+## İleride (şimdi değil)
+- **Dönüş yasakları:** Editöre eklenince, Caradar navigasyonu kendi haritamızla rota bulursa kullanılır. OSRM ile rota bulunduğu sürece işe yaramaz.
+- **Modern stil:** Caradar şimdilik yalnız klasik stilde. Modern katman editörde yapılınca ayrıca konuşulur.
 
 Veri biçiminin tamamı: `harita/BICIM.md`.
