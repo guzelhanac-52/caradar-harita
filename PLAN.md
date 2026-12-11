@@ -7,12 +7,12 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | 1 | Yol türleri güncellendi | ✅ Bitti | v0.2 |
 | 2 | Yol düzenleme ekranı kontrol / düzeltme | ✅ Bitti | v0.3 |
 | 3 | Şerit bilgisinin tartışılması | ⏸ Ertelendi | |
-| 4 | Haritaya nesne / yol ekleme sisteminin kontrolü | 🔶 Yapıldı, onayın bekleniyor | v0.9–v0.19 |
+| 4 | Haritaya nesne / yol ekleme sisteminin kontrolü | ✅ Bitti | v0.9–v0.19 |
 | 5 | Trafik tabela türleri | ⬜ | |
-| 6 | Yön tabelası ekleyebilme, düzenleyebilme | 🔶 Yapıldı, onayın bekleniyor | v0.21–v0.24 |
-| 7 | Kırmızı ışık | 🔶 Yapıldı, onayın bekleniyor | v0.12, v0.20 |
+| 6 | Yön tabelası ekleyebilme, düzenleyebilme | ✅ Bitti | v0.21–v0.24 |
+| 7 | Kırmızı ışık | ✅ Bitti | v0.12, v0.20 |
 | 8 | Yaya geçidi (şerit bilgisine göre değerlendirilecek) | ⬜ | |
-| 9 | Radar benzeri uyarı türleri ekleyebilme, düzenleyebilme | 🔶 Yapıldı, onayın bekleniyor | v0.9–v0.17 |
+| 9 | Radar benzeri uyarı türleri ekleyebilme, düzenleyebilme | ✅ Bitti | v0.9–v0.17 |
 
 ## Notlar
 - Şerit (3): Çift yönlü yolda gidiş/geliş ayrımı (ör. 2+1) için öneri: yön seçimine göre "A → B şerit" ve "B → A şerit" kutuları. Böyle bir yola denk gelince karar verilecek.
