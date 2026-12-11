@@ -188,7 +188,7 @@ export class Harita {
   /* ---------- zemin alanları (park, su, orman…): yolların altında ---------- */
   drawAlanlar(c) {
     if (this.z < 11) return [];
-    const x0 = this.wx(0), y0 = this.wy(0), x1 = this.wx(this.w), y1 = this.wy(this.h), min = 3 / this.scale, sec = this.st.selAlan;
+    const x0 = this.wx(0), y0 = this.wy(0), x1 = this.wx(this.w), y1 = this.wy(this.h), min = (this.z < 13 ? 6 : 3) / this.scale, sec = this.st.selAlan;
     const L = [];
     for (const id of this.v.alanlar) {
       const a = this.v.e.get(id), b = a.b;
@@ -197,13 +197,21 @@ export class Harita {
       L.push(a);
     }
     const buy = a => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]);
-    L.sort((p, q) => (ALAN[p.t]?.sira || 0) - (ALAN[q.t]?.sira || 0) || buy(q) - buy(p));
+    L.sort((p, q) => (ALAN[p.t]?.sira || 0) - (ALAN[q.t]?.sira || 0) || (p.t < q.t ? -1 : p.t > q.t ? 1 : 0) || buy(q) - buy(p));
+    // her alanın yolu bir kez kurulur (yerel birim: merkatör × 1e6, haritanın sol üstüne göre; float hassasiyeti için)
+    // aynı türdekiler tek yolda birleştirilip tek seferde boyanır
+    const s = this.scale, hx = this.w / 2 - this.cx * s, hy = this.h / 2 - this.cy * s;
+    const O = this.v.alanO || (this.v.alanO = [L[0]?.m[0][0] || 0, L[0]?.m[0][1] || 0]);
     c.save(); c.globalAlpha = this.onizleme ? 0.9 : (this.alanOpak ?? 0.5);
+    const d = this.dpr; c.setTransform(d * s / 1e6, 0, 0, d * s / 1e6, d * (O[0] * s + hx), d * (O[1] * s + hy));
+    let tur = null, P = null;
+    const boya = () => { if (P) { c.fillStyle = alanRenk(this.v, tur); c.fill(P); } };
     for (const a of L) {
-      c.beginPath(); let lx = 1e9, ly = 1e9;
-      a.m.forEach(([x, y], i) => { const X = this.sx(x), Y = this.sy(y); if (i && Math.abs(X - lx) + Math.abs(Y - ly) < 1) return; i ? c.lineTo(X, Y) : c.moveTo(X, Y); lx = X; ly = Y; });
-      c.closePath(); c.fillStyle = alanRenk(this.v, a.t); c.fill();
+      if (!a.yol || a.yolO !== O) { const q = new Path2D(); a.m.forEach(([x, y], i) => i ? q.lineTo((x - O[0]) * 1e6, (y - O[1]) * 1e6) : q.moveTo((x - O[0]) * 1e6, (y - O[1]) * 1e6)); q.closePath(); a.yol = q; a.yolO = O; }
+      if (a.t !== tur) { boya(); tur = a.t; P = new Path2D(); }
+      P.addPath(a.yol);
     }
+    boya();
     c.restore();
     return L;
   }

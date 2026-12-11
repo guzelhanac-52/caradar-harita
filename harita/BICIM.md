@@ -84,6 +84,7 @@ Türler (`js/alanlar.js` → `ALAN`) ve varsayılan renkleri:
 
 Renk: `meta.json` → `alanRenk[t]` varsa o (kullanıcı editörde seçti), yoksa yukarıdaki varsayılan. Alanların altındaki boş zemin rengi `#f2efe9`.
 Çizim: önce zemin rengi, sonra alanlar küçük sıradan büyüğe (aynı sırada büyük alan önce), en üstte yollar.
+İlk veri OSM'den bir kerelik alındı (`araclar/v29_alan.py`, yalnız dış sınırlar, ~2,5 m sadeleştirilmiş); sonrası elle düzenlenir.
 
 ## Okuma (Caradar için)
 En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;

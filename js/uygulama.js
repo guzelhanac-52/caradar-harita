@@ -4,7 +4,7 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.28";
+const SURUM = "v0.29";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
@@ -1037,7 +1037,7 @@ $("bTaslakIndir").onclick = () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
   a.download = `harita-taslak-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`; a.click();
 };
-const clean = e => { const o = clone(e); delete o.x; delete o.y; delete o.m; delete o.b; return o; };
+const clean = e => { const o = clone(e); delete o.x; delete o.y; delete o.m; delete o.b; delete o.yol; delete o.yolO; return o; };
 
 /* ---------- üst çubuk ---------- */
 $("mCizgi").onclick = () => setMode(mode === "cizgi" ? "gez" : "cizgi");

@@ -100,6 +100,7 @@ export class Veri {
     const old = this.e.get(e.id);
     if (old) this._unidx(old);
     if (e.k === "a") { // zemin alanı: merkatör köşeler ve sınır kutusu
+      delete e.yol; delete e.yolO;
       e.m = e.p.map(([la, lo]) => [mx(lo), my(la)]); const xs = e.m.map(q => q[0]), ys = e.m.map(q => q[1]);
       e.b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; this.e.set(e.id, e); this.alanlar.add(e.id); return;
     }
@@ -277,7 +278,7 @@ export function same(a, b) {
 }
 function strip(e) {
   const o = {};
-  for (const k of Object.keys(e).sort()) if (k !== "x" && k !== "y" && k !== "bb") o[k] = k === "tg" ? strip(e[k]) : e[k];
+  for (const k of Object.keys(e).sort()) if (k !== "x" && k !== "y" && k !== "bb" && k !== "m" && k !== "b" && k !== "yol" && k !== "yolO") o[k] = k === "tg" ? strip(e[k]) : e[k];
   return o;
 }
 

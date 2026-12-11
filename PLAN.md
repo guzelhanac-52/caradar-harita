@@ -21,7 +21,7 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ✅ Eklendi (v0.25) |
 | K3 | Başka harita editörlerini tara, alınacak fikirler | ✅ Seçilen: dönüş yasakları (K6) |
 | K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ✅ Gözden geçirildi |
-| K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ✅ Karar: kendi zemin alanlarımız, renkleri bizim seçtiğimiz (v0.28 editör); ilk veri OSM'den alınacak; Caradar notu 4c |
+| K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ✅ Karar: kendi zemin alanlarımız, renkleri bizim seçtiğimiz (v0.28 editör); ilk veri OSM'den alındı: 13.588 alan (v0.29); Caradar notu 4c |
 | K6 | Dönüş yasakları (kavşakta "buradan sola dönülmez") | ✅ Editörde (v0.26); Caradar notu 4b |
 | K7 | Yollara kavis verme (köşeleri yumuşatma) | ✖ Kaldırıldı (v0.27, kullanımı zor) |
 
