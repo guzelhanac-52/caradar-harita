@@ -38,6 +38,7 @@ export class Veri {
     this.pgrid = new Map();     // göz -> Set(uyarı/tabela id)
     this.ek = new Map();        // nokta id -> Set(bu noktaya bağlı uyarı/tabela id)
     this.es = new Map();        // ortalama hız başlangıcı id -> Set(bitiş id)
+    this.rn = new Map();        // nokta id -> Set(bu noktayı kullanan dönüş yasağı id)
     this.wcell = new Map();     // yol id -> [göz anahtarları]
     this.undoS = []; this.redoS = [];
     this.tx = null;
@@ -61,6 +62,7 @@ export class Veri {
     for (const u of o.u || []) this._set(Object.assign({ k: "u" }, u));
     for (const l of o.l || []) this._set(Object.assign({ k: "l" }, l));
     for (const b of o.o || []) this._set(Object.assign({ k: "o" }, b));
+    for (const r of o.r || []) this._set(Object.assign({ k: "r" }, r));
   }
   finishLoad() {
     for (const e of this.e.values()) if (e.k === "y") this._idxWay(e);
@@ -70,6 +72,19 @@ export class Veri {
       if (!n) { const c = Object.assign({}, e); delete c.d; this._set(c); }
       else if (n.lat !== e.lat || n.lon !== e.lon) this._set(Object.assign({}, e, { lat: n.lat, lon: n.lon }));
     }
+    // dönüş yasağı: kavşak noktası yoksa sil; konum noktanınki
+    for (const e of [...this.e.values()]) if (e.k === "r") {
+      const n = this.e.get(e.v);
+      if (!n) this._del(e.id);
+      else if (n.lat !== e.lat || n.lon !== e.lon) this._set(Object.assign({}, e, { lat: n.lat, lon: n.lon }));
+    }
+  }
+  // noktayı kullanan dönüş yasakları (gelinen kol a, kavşak v, gidilen kol b)
+  yasaklar(nid) { return [...(this.rn.get(nid) || [])].map(id => this.e.get(id)).filter(Boolean); }
+  // yasak hâlâ anlamlı mı: a ve b, v'nin bir yoldaki komşusu
+  yasakGecerli(r) {
+    const kom = x => this.parents(r.v).some(w => w.n.some((id, i) => id === r.v && (w.n[i - 1] === x || w.n[i + 1] === x)));
+    return this.e.has(r.v) && kom(r.a) && kom(r.b);
   }
   // ortalama hız başlangıcının bitiş(ler)i
   bitisler(aId) { return [...(this.es.get(aId) || [])].map(id => this.e.get(id)).filter(Boolean); }
@@ -80,16 +95,18 @@ export class Veri {
   _set(e, deferWay) {
     const old = this.e.get(e.id);
     if (old) this._unidx(old);
-    if (e.k === "n" || e.k === "u" || e.k === "l" || e.k === "o") { e.x = mx(e.lon); e.y = my(e.lat); }
+    if (e.k === "n" || e.k === "u" || e.k === "l" || e.k === "o" || e.k === "r") { e.x = mx(e.lon); e.y = my(e.lat); }
     this.e.set(e.id, e);
     if (e.k === "y") {
       for (const n of e.n) { const a = this.par.get(n); if (a) { if (!a.includes(e.id)) a.push(e.id); } else this.par.set(n, [e.id]); }
       if (!deferWay) this._idxWay(e);
     } else if (e.k === "u" || e.k === "l" || e.k === "o") { this._gridAdd(this.pgrid, e.x, e.y, e.id); if (e.d != null) { let s = this.ek.get(e.d); if (!s) this.ek.set(e.d, s = new Set()); s.add(e.id); } if (e.a != null) { let s = this.es.get(e.a); if (!s) this.es.set(e.a, s = new Set()); s.add(e.id); } }
+    else if (e.k === "r") { for (const x of new Set([e.a, e.v, e.b])) { let st = this.rn.get(x); if (!st) this.rn.set(x, st = new Set()); st.add(e.id); } }
     else if (e.k === "n" && old && (old.x !== e.x || old.y !== e.y)) for (const w of this.par.get(e.id) || []) this._idxWay(this.e.get(w));
   }
   _del(id) { const old = this.e.get(id); if (!old) return; this._unidx(old); this.e.delete(id); }
   _unidx(e) {
+    if (e.k === "r") { for (const x of new Set([e.a, e.v, e.b])) { const st = this.rn.get(x); if (st) { st.delete(e.id); if (!st.size) this.rn.delete(x); } } return; }
     if (e.k === "y") {
       for (const n of e.n) { const a = this.par.get(n); if (!a) continue; const i = a.indexOf(e.id); if (i >= 0) a.splice(i, 1); if (!a.length) this.par.delete(n); }
       for (const c of this.wcell.get(e.id) || []) { const s = this.wgrid.get(c); if (s) { s.delete(e.id); if (!s.size) this.wgrid.delete(c); } }
@@ -197,23 +214,25 @@ export class Veri {
   /* ---------- karolara böl ve yaz ---------- */
   tileKey(lat, lon) { const m = this.meta; return Math.floor((lat - m.kutu[0]) / m.karo) + "_" + Math.floor((lon - m.kutu[1]) / m.karo); }
   serializeAll() {
-    const T = new Map(); const g = k => { let t = T.get(k); if (!t) T.set(k, t = { n: [], y: [], u: [], l: [], o: [] }); return t; };
+    const T = new Map(); const g = k => { let t = T.get(k); if (!t) T.set(k, t = { n: [], y: [], u: [], l: [], o: [], r: [] }); return t; };
     for (const e of this.e.values()) {
       if (e.k === "n") g(this.tileKey(e.lat, e.lon)).n.push(e);
       else if (e.k === "y") { const f = this.e.get(e.n[0]); if (f) g(this.tileKey(f.lat, f.lon)).y.push(e); }
       else if (e.k === "u") g(this.tileKey(e.lat, e.lon)).u.push(e);
       else if (e.k === "l") g(this.tileKey(e.lat, e.lon)).l.push(e);
       else if (e.k === "o") g(this.tileKey(e.lat, e.lon)).o.push(e);
+      else if (e.k === "r" && this.yasakGecerli(e)) { const n = this.e.get(e.v); g(this.tileKey(n.lat, n.lon)).r.push(e); }
     }
     const out = new Map(); const byId = (a, b) => a.id - b.id;
     for (const [k, t] of T) {
-      t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId); t.o.sort(byId);
+      t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId); t.o.sort(byId); t.r.sort(byId);
       const n = t.n.map(e => JSON.stringify([e.id, e.lat, e.lon]));
       const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
       const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "a", "m", "tm", "not"])));
       const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
       const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "ad", "lg", "not"])));
-      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}}\n`);
+      const r = t.r.map(e => { const n = this.e.get(e.v); return JSON.stringify({ id: e.id, a: e.a, v: e.v, b: e.b, lat: n.lat, lon: n.lon }); });
+      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}}\n`);
     }
     return out;
   }

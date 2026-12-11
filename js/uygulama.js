@@ -3,7 +3,7 @@ import { Veri, TUR, clone, r6, hash, dist, brg } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 
-const SURUM = "v0.25";
+const SURUM = "v0.26";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
@@ -39,6 +39,7 @@ const svgData = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.
 
 /* ---------- seçim ---------- */
 let ayriOk = false; // tabelada her satıra ayrı ok (panel durumu)
+let donusGel = null; // kavşakta dönüşleri gösterilen gelinen kol (komşu nokta id)
 function syncState() {
   const st = H.st;
   st.selWays = new Set(sel && sel.k === "y" ? [sel.id] : []);
@@ -47,12 +48,14 @@ function syncState() {
   const sp = st.selPoint ? v.e.get(st.selPoint) : null;
   st.abWay = sp && sp.d != null ? (anaYol(sp.d)?.id ?? null) : null;
   st.drawWay = draw ? draw.wayId : null;
+  const dd = sel && sel.k === "n" ? donusDurum(sel.id) : null;
+  st.donus = dd && dd.g ? { v: sel.id, gel: dd.g.h, cik: dd.C.map(k => k.h), yasak: dd.yas } : null;
   H.redraw();
 }
 function select(s, opt = {}) {
   if (s && !v.e.has(s.id)) s = null;
   const changed = JSON.stringify(s) !== JSON.stringify(sel);
-  sel = s; if (changed) { turAcik = !!opt.turAc; ayriOk = false; }
+  sel = s; if (changed) { turAcik = !!opt.turAc; ayriOk = false; donusGel = null; }
   closeMenu(); syncState(); renderSide(); if (changed && narrow()) sheet(s ? "acik" : "kapali");
 }
 function validateSel() { if (sel && !v.e.has(sel.id)) sel = null; }
@@ -426,6 +429,7 @@ addEventListener("keydown", e => {
   if (k === "2") setMode(mode === "cizgi" ? "gez" : "cizgi");
   else if (k === "5" && Object.keys(NESNE).length) setMode(mode === "nesne" ? "gez" : "nesne");
   else if (lk === "x") runOp("bol");
+  else if (lk === "k" && sel && sel.k === "y") kavis();
   else if (lk === "a") runOp("devam");
   else if (lk === "u") runOp("uekle");
   else if (lk === "t") runOp("lekle");
@@ -525,11 +529,61 @@ function sideWay(w) {
     <div class="alan">Yön<div class="seg"><button data-yontip="cift" class="${tg.tek ? "" : "sec"}">Çift yön</button><button data-yontip="tek" class="${tg.tek ? "sec" : ""}">Tek yön</button></div>
       ${tg.tek ? `<div class="seg ikinci"><button data-tek="1" class="${tg.tek === 1 ? "sec" : ""}">A → B</button><button data-tek="-1" class="${tg.tek === -1 ? "sec" : ""}">B → A</button></div><small class="ipucu">A ve B, haritada yolun uçlarında yazıyor.</small>` : ""}</div>
     <div class="alan">Köprü / Tünel<div class="seg">${[["", "Yok"], ["kopru", "Köprü"], ["tunel", "Tünel"]].map(([k, ad]) => `<button data-yapi="${k}" class="${yapi === k ? "sec" : ""}">${ad}</button>`).join("")}</div></div>
+    <div class="alan">Şekil<div class="satir"><button class="btn" data-act="kavis" title="Kısayol: K">Kavis ver</button></div>
+      <small class="ipucu">Köşeli yolu yumuşatır: noktalar yerinde kalır, aralarına eğri boyunca yeni noktalar eklenir. Beğenmezsen Geri al.</small></div>
     <p class="ipucu harita-ipucu">Böl, ayır, ters çevir, sil: haritada sağ tık (telefonda basılı tut).</p>
     <details class="gelismis"><summary>Gelişmiş (tüm bilgiler)</summary>
     <textarea rows="${Math.min(10, Object.keys(tg).length + 1)}" data-act="etiket" spellcheck="false">${esc(tags)}</textarea></details>
     <div class="kunye">${fmtM(wayLen(w))} · ${w.n.length} nokta · #${w.id}</div>
   </div>`;
+}
+function kavis() {
+  if (!sel || sel.k !== "y") return; let c = 0;
+  edit("Yola kavis verildi", () => { c = op.kavisVer(v, sel.id); });
+  toast(c ? `Kavis verildi (${c} ara nokta)` : "Bu yolda yumuşatılacak köşe yok");
+}
+/* ---------- dönüş yasakları ---------- */
+// kavşağın kolları: komşu nokta h, yol w, girer (h → kavşak gidilebilir), cikar (kavşak → h), aci (kavşaktan kola, ~30 m ileriye göre)
+function kolSay(nid) {
+  const a = v.e.get(nid), out = [], seen = new Set(); if (!a) return out;
+  for (const w of v.parents(nid)) {
+    if (w.tg.tur === "yaya") continue;
+    w.n.forEach((id, i) => {
+      if (id !== nid) return;
+      for (const ad of [1, -1]) {
+        const h = w.n[i + ad]; if (h == null || h === nid || seen.has(h) || !v.e.get(h)) continue; seen.add(h);
+        const ileri = ad === 1, cikar = !w.tg.tek || (w.tg.tek === 1) === ileri, girer = !w.tg.tek || (w.tg.tek === 1) !== ileri;
+        const b = ileriNokta(w, i, ad, 30); out.push({ h, w, girer, cikar, aci: brg(a.lat, a.lon, b.lat, b.lon) });
+      }
+    });
+  }
+  return out;
+}
+const PUSULA = ["Kuzeyden", "Kuzeydoğudan", "Doğudan", "Güneydoğudan", "Güneyden", "Güneybatıdan", "Batıdan", "Kuzeybatıdan"];
+const pusulaDan = a => PUSULA[Math.round(a / 45) % 8];
+function donusAd(g, k) {
+  if (k.h === g.h) return { ad: "Geri dönüş", ok: null, df: 999 };
+  const df = ((k.aci - (g.aci + 180)) % 360 + 540) % 360 - 180, a = Math.abs(df);
+  if (a <= 25) return { ad: "Düz", ok: "u", df };
+  if (a > 150) return { ad: df > 0 ? "Keskin sağa" : "Keskin sola", ok: df > 0 ? "r" : "l", df };
+  return a <= 60 ? { ad: df > 0 ? "Hafif sağa" : "Hafif sola", ok: df > 0 ? "ur" : "ul", df } : { ad: df > 0 ? "Sağa" : "Sola", ok: df > 0 ? "r" : "l", df };
+}
+// seçili kavşağın durumu: gelinen kol g, gidilebilen kollar C, yasak olanlar (b id) yas
+function donusDurum(nid) {
+  const K = kolSay(nid); if (K.length < 3) return null;
+  const G = K.filter(k => k.girer); if (!G.length) return null;
+  const g = G.find(k => k.h === donusGel) || G[0];
+  const yas = new Set(v.yasaklar(nid).filter(r => r.v === nid && r.a === g.h).map(r => r.b));
+  const C = K.filter(k => k.cikar).map(k => Object.assign({}, k, donusAd(g, k))).sort((x, y) => x.df - y.df);
+  return { K, G, g, C, yas };
+}
+function donusHtml(n) {
+  const d = donusDurum(n.id); if (!d) return "";
+  donusGel = d.g.h;
+  return `<h3>Dönüşler</h3>
+    <div class="alan">Nereden gelince<div class="kollar">${d.G.map(k => `<button data-dgel="${k.h}" class="${k.h === d.g.h ? "sec" : ""}"><span>${esc(pusulaDan(k.aci))} gelen</span><small>${esc(wayTitle(k.w))}</small></button>`).join("")}</div></div>
+    <div class="alan">Nereye dönebilir<div class="donusler">${d.C.map(k => { const y = d.yas.has(k.h); return `<button data-dyas="${d.g.h},${k.h}" class="${y ? "yasak" : "serbest"}">${k.ok ? arrSvg(k.ok) : '<svg viewBox="-12 -12 24 24"><path d="M5 10V-2a5 5 0 0 0-10 0v4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M-10 0l5 6 5-6z" fill="currentColor"/></svg>'}<span>${esc(k.ad)}<small>${esc(wayTitle(k.w))}</small></span><b>${y ? "Yasak" : "Serbest"}</b></button>`; }).join("")}</div>
+    <small class="ipucu">Dokununca serbest ↔ yasak değişir. Haritada mavi: gelinen yol, yeşil: dönülebilir, kırmızı: yasak.</small></div>`;
 }
 function sideNode(n) {
   const pars = v.parents(n.id);
@@ -538,6 +592,7 @@ function sideNode(n) {
     <h3>Bu noktaya ekle</h3>
     <div class="satir"><button class="btn" data-ekle="u"><svg><use href="#i-uyari"/></svg>Uyarı</button><button class="btn" data-ekle="l"><svg><use href="#i-tabela"/></svg>Tabela</button></div>
     ${(() => { const a = v.attached(n.id); return a.length ? `<h3>Bu noktada olanlar</h3><ul class="sonuc">${a.map(p => `<li data-psec="${p.id}"><img class="mini" alt="" src="${svgData(p.k === "u" ? uyariSvg(p) : signMini(p))}"><span>${esc(p.k === "u" ? (UYARI[p.t]?.ad || p.t) : "Yön tabelası")}</span></li>`).join("")}</ul>` : ""; })()}
+    ${donusHtml(n)}
     <h3>Bağlı yollar</h3>
     <ul class="sonuc">${pars.map(w => `<li data-sec="${w.id}">${swatch(w.tg.tur)}<span>${esc(wayTitle(w))}</span><small>${w.n[0] === n.id || w.n[w.n.length - 1] === n.id ? "uç" : "ara"}</small></li>`).join("")}</ul>
     <p class="ipucu harita-ipucu">Böl, ayır, ters çevir, sil: haritada sağ tık (telefonda basılı tut).</p>
@@ -778,6 +833,15 @@ function bindSide(el) {
     if (d.yolyon != null) { const y = roadBearing(e0.lat, e0.lon, d.yolyon === "1"); if (y == null) toast("Yakında yol bulunamadı (haritayı yakınlaştır)"); else setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
     if ("yonsil" in d) { setPoint(e0.id, { yon: null }, "Yön kaldırıldı"); return; }
     if (d.renk) { setPoint(e0.id, { c: d.renk }, "Tabela rengi değişti"); return; }
+    if (d.act === "kavis") return kavis();
+    if (d.dgel) { donusGel = +d.dgel; renderSide(); syncState(); return; }
+    if (d.dyas) {
+      const [a, b] = d.dyas.split(",").map(Number), nid = sel.id, n = v.e.get(nid);
+      const r = v.yasaklar(nid).find(r => r.v === nid && r.a === a && r.b === b);
+      if (r) edit("Dönüş yasağı kaldırıldı", () => v.remove(r.id));
+      else edit("Dönüş yasağı eklendi", () => v.put({ id: v.newId(), k: "r", a, v: nid, b, lat: n.lat, lon: n.lon }));
+      return;
+    }
     if (d.kol != null) {
       if (d.kol === "") { setPoint(e0.id, { h: null }, "Tabela herkese görünür"); return; }
       const k = kollar(e0).find(k => k.h === +d.kol); if (!k) return;
@@ -947,7 +1011,7 @@ function onView() {
   const c = H.center(); store.set("view", { lat: c.lat, lon: c.lon, z: H.z });
 }
 H.onView = onView;
-v.onChange = () => { kindCount = null; ortYolCache.clear(); validateSel(); updateTop(); if (!draw) renderSide(); H.redraw(); saveDraftSoon(); };
+v.onChange = () => { kindCount = null; ortYolCache.clear(); validateSel(); updateTop(); if (!draw) renderSide(); if (sel && sel.k === "n") syncState(); H.redraw(); saveDraftSoon(); };
 
 /* ---------- taslak (kaydedilmemiş değişiklikler cihazda) ---------- */
 const idb = (() => {

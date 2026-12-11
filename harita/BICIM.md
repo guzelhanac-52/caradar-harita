@@ -49,6 +49,9 @@ Ortalama hız: bitiş (`avgB`) başlangıca (`avgA`) bağlıdır: `a` = başlang
 
 `d`: bağlı olduğu yol noktasının kimliği. Uyarı ve tabelalar yol noktalarına bağlıdır; `lat`/`lon` her zaman o noktanın konumudur (okuyan uygulama `d`'yi bilmek zorunda değil). Aynı noktada birden çok uyarı/tabela olabilir.
 
+### Dönüş yasakları (`r`)
+`{ "id", "a", "v", "b", "lat", "lon" }`: `v` kavşak noktası, `a` gelinen kolun kavşağa komşu noktası, `b` gidilen kolun kavşağa komşu noktası (hepsi yol noktası kimliği). Anlamı: **a'dan gelip v'de b'ye dönmek yasak.** `a` = `b` ise o koldan geri dönüş (U dönüşü) yasaktır. `lat`/`lon` kavşağın konumudur (karoya yerleştirmek için). Yol bölünse de noktalar aynı kaldığı için yasak bozulmaz. `r` listesi boşsa karoda yazılmaz.
+
 ### Yön tabelaları (`l`)
 `c`: renk — `b` mavi, `g` yeşil, `w` beyaz, `k` kahverengi. `r`: satırlar, her biri `t` (yazı) ve `a` (ok: `u` düz, `ul` sol çapraz, `ur` sağ çapraz, `l` sola, `r` sağa); isteğe bağlı `z` (yazının zemin kutusu rengi, `c` ile aynı harfler; yoksa yazı tabela renginde, zeminsiz) ve `lg` (yazının sonundaki logo: `havalimani`, `otogar`, `hastane`, `tren`, `metro`, `liman`, `sanayi`, `universite`, `otopark`). `yon`: tabelanın baktığı gidiş yönü. `h` (isteğe bağlı): tabela bir ayrımdaysa hangi kola sapanlar için olduğu — kolun ilk yol noktasının kimliği; `hl`: o noktanın `[lat, lon]`'u (kaydederken yazılır). `h` yoksa tabela o yönden gelen herkes içindir; varsa sadece o kola sapanlar içindir (navigasyonda rota `lat/lon`'dan geçip `hl`'ye gidiyorsa göster). `d`: bağlı yol noktası (uyarılardaki gibi).
 

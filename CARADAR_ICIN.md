@@ -17,6 +17,8 @@ Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz
 | 3 | **Yol türü adları (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Rampa ayrı tür değil: `bag: 1`. Hız sınırı `hiz`, tek yön `tek` (1 = çizim yönünde, -1 = ters), şerit `serit`, köprü `kopru`, tünel `tunel`. Yollar klasik stilde çizilecekse renkler editördeki `js/veri.js` → `TUR`'dan alınsın. | ⬜ |
 | 4 | **`d` alanı (bilgi):** Uyarı ve tabelalarda bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ⬜ (bilgi) |
 
+| 4b | **Navigasyon kendi haritamızla rota bulsun + dönüş yasakları:** Bugün rota OSRM'den (OSM) geliyor; editörde işaretlenen dönüş yasakları (`r`), kapatılan/eklenen yollar, tek yönler OSRM'ye hiç ulaşmaz, navigasyon yasak bir dönüşe yol tarif edebilir. Harita kutusu içinde rota editörün yollarıyla bulunsun (tek yön `tek`, girilmez `ozelicyol`, yaya `yaya` hariç) ve `r`'deki dönüşler atlanmasın: `a` noktasından gelip `v` kavşağında `b` noktasına geçiş yasak. Hız için `hiz` (yoksa türün varsayılanı) kullanılabilir. Büyük iş; 1 ve 2'den sonra. | ⬜ |
+
 ## B. Uyarılar
 
 | # | Hatırlatma | Durum |
@@ -39,7 +41,6 @@ Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz
 | 10 | **POI'ler (önemli yerler):** Haritada `o` olarak 5600+ yer var (akaryakıt, hastane, eczane, otopark, otogar, havalimanı, tren, metro, AVM, cami, okul, park, polis). Arama için değil, **görmek için**: sürüşte ve serbest gezmede simge. Türün `z` değerinden uzakta gösterilmesin. Sürüşte küçük ve soluk; uyarılar her zaman üstte. Yakınken (≈ z17) altında `ad`. Serbest gezmede simgeye basınca adı ve türü çıksın. Ayarlarda POI aç/kapa. Simge çizimi editördeki `js/nesneler.js` → `poiSvg`, `LOGO`, `NESNE` aynen alınsın. | ⬜ |
 
 ## İleride (şimdi değil)
-- **Dönüş yasakları:** Editöre eklenince, Caradar navigasyonu kendi haritamızla rota bulursa kullanılır. OSRM ile rota bulunduğu sürece işe yaramaz.
 - **Modern stil:** Caradar şimdilik yalnız klasik stilde. Modern katman editörde yapılınca ayrıca konuşulur.
 
 Veri biçiminin tamamı: `harita/BICIM.md`.

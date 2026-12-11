@@ -402,6 +402,30 @@ export class Harita {
       if (s.k === "vertex") { const n = this.v.e.get(s.id); c.beginPath(); c.arc(this.sx(n.x), this.sy(n.y), 10, 0, 7); c.stroke(); }
       else if (s.k === "way") { c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke(); }
     }
+    // dönüş yasağı olan kavşaklarda küçük kırmızı işaret
+    if (this.z >= 16) for (const [nid, ids] of this.v.rn) {
+      const n = this.v.e.get(nid); if (!n || n.k !== "n" || ![...ids].some(id => this.v.e.get(id)?.v === nid)) continue;
+      const x = this.sx(n.x) + 9, y = this.sy(n.y) - 9; if (x < -20 || y < -20 || x > this.w + 20 || y > this.h + 20) continue;
+      c.beginPath(); c.arc(x, y, 6.5, 0, 7); c.fillStyle = "#e03131"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
+      c.fillStyle = "#fff"; c.fillRect(x - 3.5, y - 1.2, 7, 2.4);
+    }
+    // seçili kavşağın dönüşleri: mavi gelinen yol, yeşil serbest, kırmızı yasak
+    if (st.donus) {
+      const d = st.donus, ok = (yol, col) => {
+        if (yol.length < 2) return;
+        c.beginPath(); yol.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.lineWidth = 8; c.strokeStyle = col; c.stroke();
+        const [x1, y1] = yol[yol.length - 2], [x2, y2] = yol[yol.length - 1], an = Math.atan2(y2 - y1, x2 - x1);
+        c.beginPath(); c.moveTo(x2 + Math.cos(an) * 11, y2 + Math.sin(an) * 11); c.lineTo(x2 + Math.cos(an + 2.3) * 12, y2 + Math.sin(an + 2.3) * 12); c.lineTo(x2 + Math.cos(an - 2.3) * 12, y2 + Math.sin(an - 2.3) * 12); c.closePath(); c.fillStyle = col; c.fill();
+      };
+      c.save(); c.lineCap = "round"; c.lineJoin = "round";
+      for (const h of d.cik) {
+        if (h === d.gel) continue; const yol = this.kolYolu(d.v, h, 70), y = d.yasak.has(h);
+        ok(yol.slice(0), y ? "rgba(224,49,49,.9)" : "rgba(47,158,68,.9)");
+        if (y && yol.length > 1) { const [x, yy] = yol[yol.length - 1]; c.lineWidth = 3; c.strokeStyle = "#fff"; c.beginPath(); c.moveTo(x - 6, yy - 6); c.lineTo(x + 6, yy + 6); c.moveTo(x + 6, yy - 6); c.lineTo(x - 6, yy + 6); c.stroke(); }
+      }
+      const gy = this.kolYolu(d.v, d.gel, 70).reverse(); ok(gy, "rgba(40,110,255,.95)");
+      c.restore();
+    }
     // seçili tabelanın kolu: ayrımdan kola doğru mavi ok
     const sp = st.selPoint ? this.v.e.get(st.selPoint) : null;
     if (sp && sp.k === "l" && sp.d != null && sp.h != null) {

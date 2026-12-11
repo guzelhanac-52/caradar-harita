@@ -257,3 +257,12 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .logolar button img { width: 28px; height: 28px; }
 .logolar button.sec { border-color: #7092ff; box-shadow: 0 0 0 2px #7092ff; }
 #kontrol button.on { background: #7092ff; color: #fff; }
+.donusler { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.donusler button { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 4px; text-align: left; font-size: 13px; border: 1px solid; }
+.donusler button svg { width: 18px; height: 18px; }
+.donusler button span small { display: block; font-size: 11px; opacity: .75; }
+.donusler button b { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.donusler button.serbest { background: #ebfbee; border-color: #8ce99a; color: #1b5e20; }
+.donusler button.serbest b { background: #2f9e44; color: #fff; }
+.donusler button.yasak { background: #fff5f5; border-color: #ffa8a8; color: #a51111; }
+.donusler button.yasak b { background: #e03131; color: #fff; }
