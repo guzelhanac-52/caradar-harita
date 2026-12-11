@@ -17,8 +17,8 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 ## Kalan yapılacaklar (ikinci liste)
 | # | Konu | Durum |
 |---|---|---|
-| K1 | Modern stildeki düzenlemeler klasiğe, klasiktekiler moderne nasıl yansıyacak (tartış) | ⏳ Konuşuluyor |
-| K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ⬜ |
+| K1 | Modern stildeki düzenlemeler klasiğe, klasiktekiler moderne nasıl yansıyacak (tartış) | ✅ Karar verildi (aşağıda) |
+| K2 | POI'ler (önemli yerler) olacak mı? (tartış) | ⏳ Konuşuluyor |
 | K3 | Başka harita editörlerini tara, alınacak fikirler | ⬜ |
 | K4 | Caradar'a eklenecekler notlarını (CARADAR_ICIN.md) gözden geçir | ⬜ |
 | K5 | Harita zemin renklendirmesi olacak mı? (tartış) | ⬜ |
@@ -41,4 +41,10 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 ## Stiller
 - Klasik stil: uydu üstünde renkli yol çizgileri
 - Modern stil: koyu zemin, yollar şerit sayısına göre gerçek genişlikte, şerit çizgileri
-- İkisi aynı veriyi gösterir; biri düzenlenince öteki de değişir.
+- Karar (K1): Klasik asıl haritadır; modern onun üstüne ayrı kaydedilen bir katmandır ("kılıf").
+  - Klasikte yapılan her şey (yol ekleme, silme, bölme, taşıma, tür, hız, uyarı, tabela) moderne geçer.
+  - Modernde yapılan hiçbir şey klasiği değiştirmez.
+  - İnce ayar yapılmış yol, modernde kendi şeklini (kenarların uydudaki gerçek yeri) saklar; klasik çizgi hafif kaydırılsa da bozulmaz.
+  - Ayar yapılmamış yollar modernde klasikten otomatik çizilir (şerit sayısı × 3,3 m).
+  - Klasik yol silinirse o yolun modern ayarı da silinir.
+  - Modern ayar klasik çizgiden çok uzaklaşırsa (ör. 5 m'den fazla) editör o yolu işaretler; "Modern ayarı sıfırla" ile yeniden otomatiğe döner.
