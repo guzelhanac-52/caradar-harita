@@ -25,6 +25,13 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | K6 | Dönüş yasakları (kavşakta "buradan sola dönülmez") | ✅ Editörde (v0.26); Caradar notu 4b |
 | K7 | Yollara kavis verme (köşeleri yumuşatma) | ✖ Kaldırıldı (v0.27, kullanımı zor) |
 
+## Bundan sonraki sıra (11.12.2026)
+| # | İş | Kim / nerede | Durum |
+|---|---|---|---|
+| S1 | Haritayı klasik stilde düzenleme | Kullanıcı, Caradar ME'de | ⏳ Başladı |
+| S2 | Haritayı Caradar'da yayınlama (Caradar'ın haritayı okuması: CARADAR_ICIN.md 1, 2, 4c…) | Caradar sayfasında | ⬜ |
+| S3 | Modern stil: ayrı mı olacak, yoksa klasikle istenince geçilen bir görünüm mü? (tartış) | Birlikte | ⬜ |
+
 ## Notlar
 - Şerit (3): Çift yönlü yolda gidiş/geliş ayrımı (ör. 2+1) için öneri: yön seçimine göre "A → B şerit" ve "B → A şerit" kutuları. Böyle bir yola denk gelince karar verilecek.
 - 3 ve 8 birbirine bağlı: yaya geçidi, şerit bilgisi kararından sonra yapılır.
