@@ -58,3 +58,8 @@ Türler düzenleyicinin kodunda tanımlıdır (`js/nesneler.js`), kullanıcı ar
 Alanlar: `ad` (yerin adı, isteğe bağlı), `lg` (türün varsayılan logosundan farklı logo seçildiyse logo anahtarı; yoksa türün `lg`'si). Tür alanları: `ad`, `renk` (simge zemini), `lg` (varsayılan logo), `z` (en az bu yakınlıkta göster; uzaktan yalnız büyük yerler görünür).
 Simge: tür renginde daire, içinde beyaz logo (çizimler `js/nesneler.js` → `LOGO`, `poiSvg`).
 İlk veri OSM'den bir kerelik alındı (`araclar/v25_poi.py`); sonrası elle düzenlenir.
+
+## Okuma (Caradar için)
+En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;
+sonra `https://raw.githubusercontent.com/guzelhanac-52/caradar/{sha}/harita/meta.json` ve `.../harita/karo/{k}.json`.
+(GitHub Pages üzerinden `harita/...` de okunabilir ama birkaç dakika gecikmeli olabilir.)
