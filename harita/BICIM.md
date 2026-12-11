@@ -8,7 +8,8 @@ Bu klasör Caradar ME uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı bi
 { "bicim": "caradar-harita", "surum": 1, "ad": "Ankara",
   "kutu": [güney, batı, kuzey, doğu], "karo": 0.05,
   "karolar": ["0_0", "0_1", ...], "guncelleme": "2026-12-10T03:31:00Z",
-  "nesneTurleri": [{ "id": "akaryakit", "ad": "Akaryakıt", "renk": "#e8590c", "lg": "akaryakit", "z": 15 }] }
+  "nesneTurleri": [{ "id": "akaryakit", "ad": "Akaryakıt", "renk": "#e8590c", "lg": "akaryakit", "z": 15 }],
+  "alanRenk": { "su": "#3366ff" } }
 ```
 
 ## karo/{i}_{j}.json
@@ -21,7 +22,8 @@ Kimlikler (id) bütün haritada tektir; yeni eklenenler zamana dayalı büyük s
   "y": [{ "id": 1, "n": [nokta id, ...], "tur": "ana", "ad": "…", ... }],
   "u": [{ "id": 2, "t": "radar", "lat": 39.9, "lon": 32.8, "yon": 90, "hiz": 70, "not": "…" }],
   "l": [{ "id": 3, "lat": 39.9, "lon": 32.8, "yon": 90, "c": "b", "r": [{ "t": "Kızılay", "a": "ul" }] }],
-  "o": [{ "id": 4, "t": "akaryakit", "lat": 39.9, "lon": 32.8, "ad": "Örnek Petrol", "lg": "yildiz" }] }
+  "o": [{ "id": 4, "t": "akaryakit", "lat": 39.9, "lon": 32.8, "ad": "Örnek Petrol", "lg": "yildiz" }],
+  "a": [{ "id": 5, "t": "park", "ad": "Gençlik Parkı", "p": [[39.938, 32.846], [39.938, 32.852], [39.935, 32.850]] }] }
 ```
 
 ### Noktalar (`n`)
@@ -61,6 +63,27 @@ Türler düzenleyicinin kodunda tanımlıdır (`js/nesneler.js`), kullanıcı ar
 Alanlar: `ad` (yerin adı, isteğe bağlı), `lg` (türün varsayılan logosundan farklı logo seçildiyse logo anahtarı; yoksa türün `lg`'si). Tür alanları: `ad`, `renk` (simge zemini), `lg` (varsayılan logo), `z` (en az bu yakınlıkta göster; uzaktan yalnız büyük yerler görünür).
 Simge: tür renginde daire, içinde beyaz logo (çizimler `js/nesneler.js` → `LOGO`, `poiSvg`).
 İlk veri OSM'den bir kerelik alındı (`araclar/v25_poi.py`); sonrası elle düzenlenir.
+
+### Zemin alanları (`a`) ve renkleri (`meta.json` → `alanRenk`)
+Haritanın zemin boyası: park, orman, su gibi alanlar. `t`: tür, `ad`: isteğe bağlı ad, `p`: köşeler `[[enlem, boylam], ...]` (kapalı çokgen, ilk köşe sonda tekrar edilmez). Alan ilk köşesinin karosundadır; köşeleri başka karolara taşabilir (hepsini yükle). `a` listesi boşsa karoda yazılmaz.
+Türler (`js/alanlar.js` → `ALAN`) ve varsayılan renkleri:
+
+| `t` | Ad | Varsayılan renk | Çizim sırası |
+|---|---|---|---|
+| `tarla` | Çayır / yeşil alan | `#cdebb0` | 1 |
+| `orman` | Orman / ağaçlık | `#add19e` | 2 |
+| `sanayi` | Sanayi | `#ebdbe8` | 3 |
+| `ticari` | Ticari alan | `#f2dad9` | 3 |
+| `askeri` | Askeri alan | `#f0c8c0` | 3 |
+| `egitim` | Okul / üniversite | `#fff4c2` | 4 |
+| `saglik` | Hastane alanı | `#ffe0e6` | 4 |
+| `mezarlik` | Mezarlık | `#aacbaf` | 5 |
+| `park` | Park / bahçe | `#c8facc` | 6 |
+| `spor` | Spor alanı / stadyum | `#aae0cb` | 7 |
+| `su` | Su / göl / gölet | `#aad3df` | 8 |
+
+Renk: `meta.json` → `alanRenk[t]` varsa o (kullanıcı editörde seçti), yoksa yukarıdaki varsayılan. Alanların altındaki boş zemin rengi `#f2efe9`.
+Çizim: önce zemin rengi, sonra alanlar küçük sıradan büyüğe (aynı sırada büyük alan önce), en üstte yollar.
 
 ## Okuma (Caradar için)
 En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;

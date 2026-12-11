@@ -39,6 +39,7 @@ export class Veri {
     this.ek = new Map();        // nokta id -> Set(bu noktaya bağlı uyarı/tabela id)
     this.es = new Map();        // ortalama hız başlangıcı id -> Set(bitiş id)
     this.rn = new Map();        // nokta id -> Set(bu noktayı kullanan dönüş yasağı id)
+    this.alanlar = new Set();   // zemin alanı id
     this.wcell = new Map();     // yol id -> [göz anahtarları]
     this.undoS = []; this.redoS = [];
     this.tx = null;
@@ -63,8 +64,11 @@ export class Veri {
     for (const l of o.l || []) this._set(Object.assign({ k: "l" }, l));
     for (const b of o.o || []) this._set(Object.assign({ k: "o" }, b));
     for (const r of o.r || []) this._set(Object.assign({ k: "r" }, r));
+    for (const a of o.a || []) this._set(Object.assign({ k: "a" }, a));
   }
   finishLoad() {
+    // zemin renk seçimleri: tek kayıt (id -1), meta.json'daki alanRenk'ten
+    this._set({ id: -1, k: "s", renk: Object.assign({}, (this.meta && this.meta.alanRenk) || {}) });
     for (const e of this.e.values()) if (e.k === "y") this._idxWay(e);
     // bağlı olduğu nokta yoksa bağı kaldır; konum her zaman noktanınki
     for (const e of [...this.e.values()]) if ((e.k === "u" || e.k === "l") && e.d != null) {
@@ -95,6 +99,10 @@ export class Veri {
   _set(e, deferWay) {
     const old = this.e.get(e.id);
     if (old) this._unidx(old);
+    if (e.k === "a") { // zemin alanı: merkatör köşeler ve sınır kutusu
+      e.m = e.p.map(([la, lo]) => [mx(lo), my(la)]); const xs = e.m.map(q => q[0]), ys = e.m.map(q => q[1]);
+      e.b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; this.e.set(e.id, e); this.alanlar.add(e.id); return;
+    }
     if (e.k === "n" || e.k === "u" || e.k === "l" || e.k === "o" || e.k === "r") { e.x = mx(e.lon); e.y = my(e.lat); }
     this.e.set(e.id, e);
     if (e.k === "y") {
@@ -106,6 +114,7 @@ export class Veri {
   }
   _del(id) { const old = this.e.get(id); if (!old) return; this._unidx(old); this.e.delete(id); }
   _unidx(e) {
+    if (e.k === "a") { this.alanlar.delete(e.id); return; }
     if (e.k === "r") { for (const x of new Set([e.a, e.v, e.b])) { const st = this.rn.get(x); if (st) { st.delete(e.id); if (!st.size) this.rn.delete(x); } } return; }
     if (e.k === "y") {
       for (const n of e.n) { const a = this.par.get(n); if (!a) continue; const i = a.indexOf(e.id); if (i >= 0) a.splice(i, 1); if (!a.length) this.par.delete(n); }
@@ -209,30 +218,44 @@ export class Veri {
   }
   // tabelanın kolu: kolun ilk noktasının konumu (Caradar rota eşleştirmesi için; kaydederken hesaplanır)
   _hl(e) { const n = e.h != null && this.e.get(e.h); return n && n.k === "n" ? [n.lat, n.lon] : undefined; }
+  // kaydedilecek meta: zemin renk seçimleri dahil
+  metaOut(extra) {
+    const r = (this.e.get(-1) || {}).renk || {}, m = Object.assign({}, this.meta, extra);
+    if (Object.keys(r).length) m.alanRenk = Object.fromEntries(Object.keys(r).sort().map(k => [k, r[k]])); else delete m.alanRenk;
+    return m;
+  }
+  // (x, y) merkatör noktası alanın içinde mi
+  alanIcinde(a, x, y) {
+    if (x < a.b[0] || x > a.b[2] || y < a.b[1] || y > a.b[3]) return false;
+    let ic = false; const m = a.m;
+    for (let i = 0, j = m.length - 1; i < m.length; j = i++) if ((m[i][1] > y) !== (m[j][1] > y) && x < (m[j][0] - m[i][0]) * (y - m[i][1]) / (m[j][1] - m[i][1]) + m[i][0]) ic = !ic;
+    return ic;
+  }
   resetBase() { this.orig.clear(); this.undoS.length = 0; this.redoS.length = 0; this.onChange(); }
 
   /* ---------- karolara böl ve yaz ---------- */
   tileKey(lat, lon) { const m = this.meta; return Math.floor((lat - m.kutu[0]) / m.karo) + "_" + Math.floor((lon - m.kutu[1]) / m.karo); }
   serializeAll() {
-    const T = new Map(); const g = k => { let t = T.get(k); if (!t) T.set(k, t = { n: [], y: [], u: [], l: [], o: [], r: [] }); return t; };
+    const T = new Map(); const g = k => { let t = T.get(k); if (!t) T.set(k, t = { n: [], y: [], u: [], l: [], o: [], r: [], a: [] }); return t; };
     for (const e of this.e.values()) {
       if (e.k === "n") g(this.tileKey(e.lat, e.lon)).n.push(e);
       else if (e.k === "y") { const f = this.e.get(e.n[0]); if (f) g(this.tileKey(f.lat, f.lon)).y.push(e); }
       else if (e.k === "u") g(this.tileKey(e.lat, e.lon)).u.push(e);
       else if (e.k === "l") g(this.tileKey(e.lat, e.lon)).l.push(e);
       else if (e.k === "o") g(this.tileKey(e.lat, e.lon)).o.push(e);
+      else if (e.k === "a") g(this.tileKey(e.p[0][0], e.p[0][1])).a.push(e);
       else if (e.k === "r" && this.yasakGecerli(e)) { const n = this.e.get(e.v); g(this.tileKey(n.lat, n.lon)).r.push(e); }
     }
     const out = new Map(); const byId = (a, b) => a.id - b.id;
     for (const [k, t] of T) {
-      t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId); t.o.sort(byId); t.r.sort(byId);
+      t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId); t.o.sort(byId); t.r.sort(byId); t.a.sort(byId);
       const n = t.n.map(e => JSON.stringify([e.id, e.lat, e.lon]));
       const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
       const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "a", "m", "tm", "not"])));
       const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
       const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "ad", "lg", "not"])));
       const r = t.r.map(e => { const n = this.e.get(e.v); return JSON.stringify({ id: e.id, a: e.a, v: e.v, b: e.b, lat: n.lat, lon: n.lon }); });
-      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}}\n`);
+      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}${t.a.length ? `,"a":[\n${t.a.map(e => JSON.stringify(pick(e, ["id", "t", "ad", "p"]))).join(",\n")}\n]` : ""}}\n`);
     }
     return out;
   }

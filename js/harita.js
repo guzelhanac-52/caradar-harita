@@ -2,6 +2,7 @@
 import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
 import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
 import { NESNE, poiSvg } from "./nesneler.js";
+import { ALAN, alanRenk } from "./alanlar.js";
 
 const EARTH = 40075016.686;
 const quad = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) { const m = 1 << (i - 1); q += ((x & m) ? 1 : 0) + ((y & m) ? 2 : 0); } return q; };
@@ -63,7 +64,7 @@ export class Harita {
     this.src = "esri"; this.off = { e: 0, n: 0 }; this.opak = 1; this.parlak = 1;
     this.tiles = new Map();
     this.st = {}; // uygulamanın çizim durumu (seçim, üzerinde, çizim, yakalama…)
-    this.goster = { yol: true, icyol: true, uyari: true, tabela: true, isik: true, ad: true, tel: false };
+    this.goster = { yol: true, icyol: true, uyari: true, tabela: true, isik: true, nesne: true, alan: true, ad: true, tel: false };
     this.onView = () => { };
     this.resize(); new ResizeObserver(() => this.resize()).observe(el);
   }
@@ -158,6 +159,7 @@ export class Harita {
     c.lineCap = "round"; c.lineJoin = "round";
     const ways = this.goster.yol ? this.visibleWays() : [];
     this._vis = ways;
+    this._alanVis = this.goster.alan !== false ? this.drawAlanlar(c) : [];
     // türe göre gruplanmış yollar
     const groups = new Map();
     for (const w of ways) { const key = (w.tg.tur || "sokak") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
@@ -182,6 +184,28 @@ export class Harita {
     if (z >= 16) this.drawVertices(c, ways);
     this.drawPoints(c);
     this.drawOverlay(c);
+  }
+  /* ---------- zemin alanları (park, su, orman…): yolların altında ---------- */
+  drawAlanlar(c) {
+    if (this.z < 11) return [];
+    const x0 = this.wx(0), y0 = this.wy(0), x1 = this.wx(this.w), y1 = this.wy(this.h), min = 3 / this.scale, sec = this.st.selAlan;
+    const L = [];
+    for (const id of this.v.alanlar) {
+      const a = this.v.e.get(id), b = a.b;
+      if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) continue;
+      if (b[2] - b[0] < min && b[3] - b[1] < min && id !== sec) continue;
+      L.push(a);
+    }
+    const buy = a => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]);
+    L.sort((p, q) => (ALAN[p.t]?.sira || 0) - (ALAN[q.t]?.sira || 0) || buy(q) - buy(p));
+    c.save(); c.globalAlpha = this.onizleme ? 0.9 : (this.alanOpak ?? 0.5);
+    for (const a of L) {
+      c.beginPath(); let lx = 1e9, ly = 1e9;
+      a.m.forEach(([x, y], i) => { const X = this.sx(x), Y = this.sy(y); if (i && Math.abs(X - lx) + Math.abs(Y - ly) < 1) return; i ? c.lineTo(X, Y) : c.moveTo(X, Y); lx = X; ly = Y; });
+      c.closePath(); c.fillStyle = alanRenk(this.v, a.t); c.fill();
+    }
+    c.restore();
+    return L;
   }
   /* ---------- önizleme: gerçek genişlikte yol + şerit çizgileri ---------- */
   drawOnizleme(c, ways) {
@@ -402,6 +426,26 @@ export class Harita {
       if (s.k === "vertex") { const n = this.v.e.get(s.id); c.beginPath(); c.arc(this.sx(n.x), this.sy(n.y), 10, 0, 7); c.stroke(); }
       else if (s.k === "way") { c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke(); }
     }
+    // seçili alan: kenar, köşeler ve köşe ekleme tutamakları
+    this._akose = []; this._aorta = [];
+    const sa = st.selAlan ? this.v.e.get(st.selAlan) : null;
+    if (sa && sa.k === "a") {
+      const P = sa.m.map(([x, y]) => [this.sx(x), this.sy(y)]);
+      c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
+      c.lineWidth = 3; c.strokeStyle = "#f6634f"; c.setLineDash([]); c.stroke();
+      if (this.z >= 15 && P.length <= 400) {
+        P.forEach(([x, y], i) => { const [X, Y] = P[(i + 1) % P.length]; if (Math.hypot(X - x, Y - y) > 28) this._aorta.push([(x + X) / 2, (y + Y) / 2, i]); });
+        for (const [x, y] of this._aorta) { c.beginPath(); c.arc(x, y, 4, 0, 7); c.fillStyle = "rgba(255,255,255,.85)"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#f6634f"; c.stroke(); }
+        P.forEach(([x, y], i) => { this._akose.push([x, y, i]); c.beginPath(); c.arc(x, y, i === st.alanKose ? 7 : 5.5, 0, 7); c.fillStyle = i === st.alanKose ? "#f6634f" : "#fff"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#f6634f"; c.stroke(); });
+      }
+    }
+    // çizilmekte olan alan
+    if (st.alanTaslak && st.alanTaslak.length) {
+      const P = st.alanTaslak.map(([la, lo]) => [this.sx(mx(lo)), this.sy(my(la))]); if (st.alanImlec) P.push([st.alanImlec.x, st.alanImlec.y]);
+      c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
+      c.fillStyle = "rgba(246,99,79,.18)"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = "#f6634f"; c.setLineDash([6, 4]); c.stroke(); c.setLineDash([]);
+      st.alanTaslak.forEach(([la, lo], i) => { const x = this.sx(mx(lo)), y = this.sy(my(la)); c.beginPath(); c.arc(x, y, i ? 4.5 : 7, 0, 7); c.fillStyle = i ? "#fff" : "#f6634f"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#f6634f"; c.stroke(); });
+    }
     // dönüş yasağı olan kavşaklarda küçük kırmızı işaret
     if (this.z >= 16) for (const [nid, ids] of this.v.rn) {
       const n = this.v.e.get(nid); if (!n || n.k !== "n" || ![...ids].some(id => this.v.e.get(id)?.v === nid)) continue;
@@ -459,6 +503,11 @@ export class Harita {
   /* ---------- isabet testi ---------- */
   hit(px, py, o = {}) {
     const tol = o.tol || 8, z = this.z, st = this.st;
+    // seçili alanın köşe / köşe ekleme tutamakları her şeyden önce
+    if (o.alan !== false) {
+      for (const [x, y, i] of this._akose || []) if (Math.hypot(x - px, y - py) < tol + 3) return { k: "akose", i };
+      for (const [x, y, i] of this._aorta || []) if (Math.hypot(x - px, y - py) < tol + 1) return { k: "aorta", i };
+    }
     // en yakın simge (uyarı / tabela)
     let pt = null, pd = (z >= 17 ? 17 : 13) + (tol > 10 ? 6 : 0);
     if (o.points !== false) for (const p of this._pts || []) { if (o.exclPoint === p.id) continue; const q = this._ppos?.get(p.id) || [this.sx(p.x), this.sy(p.y)]; const d = Math.hypot(q[0] - px, q[1] - py); if (d < pd) { pd = d; pt = p; } }
@@ -491,6 +540,11 @@ export class Harita {
       }
     }
     if (best) { const l = this.ll(best.x, best.y); best.lat = l.lat; best.lon = l.lon; }
+    if (!best && o.alan !== false && z >= 13) { // zemin alanı: tıklanan yeri içeren en küçük alan
+      const X = this.wx(px), Y = this.wy(py); let ab = null, aa = Infinity;
+      for (const a of this._alanVis || []) { if (!this.v.alanIcinde(a, X, Y)) continue; const s = (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]); if (s < aa) { aa = s; ab = a; } }
+      if (ab) return { k: "alan", id: ab.id };
+    }
     return best;
   }
 }
