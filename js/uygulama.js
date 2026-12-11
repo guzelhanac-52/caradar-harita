@@ -4,7 +4,7 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.29";
+const SURUM = "v0.30";
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
@@ -1051,12 +1051,14 @@ $("bKaydet").onclick = () => openSave();
 $("bAktar").onclick = () => openAktar();
 $("yakin").onclick = () => H.zoomAt(16, H.w / 2, H.h / 2);
 
-// kaydedilmemiş tüm değişiklikleri sil (Geri ile geri alınabilir)
+// kaydedilmemiş tüm değişiklikleri sil (geri alınamaz)
 $("bVazgec").onclick = () => {
   if (draw) finishDraw();
   const c = v.changes().toplam; if (!c) return;
-  if (!confirm(`Kaydedilmemiş ${c} değişikliğin hepsi silinsin mi?\n(Yanlışlıkla silersen "Geri" ile geri alabilirsin.)`)) return;
-  select(null); v.revertAll("Tüm değişiklikler silindi"); toast("Tüm değişiklikler silindi");
+  if (!confirm(`Kaydedilmemiş ${c} değişikliğin hepsi silinsin mi?\nBu işlem GERİ ALINAMAZ.`)) return;
+  select(null); v.revertAll("Tüm değişiklikler silindi");
+  v.undoS.length = 0; v.redoS.length = 0; v.onChange(); // geri alınamaz: geçmiş temizlenir
+  toast("Tüm değişiklikler silindi");
 };
 function updateTop() {
   const c = v.changes().toplam;
