@@ -4,7 +4,8 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.30";
+const SURUM = "v0.31";
+const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
@@ -1122,10 +1123,17 @@ function modal(html) { const m = $("modal"); m.innerHTML = `<div class="kutu">${
 function closeModal() { $("modal").hidden = true; $("modal").innerHTML = ""; delete $("modal").dataset.kilit; }
 
 /* ---------- kaydet ---------- */
+// harita daha yeni bir editörle, eskinin anlamadığı biçimde kaydedildiyse bu sürüm kaydetmesin (veri bozulmasın)
+function eskiSurum() {
+  if ((v.meta?.surum || 1) <= BICIM_SURUM) return false;
+  alert("Harita, editörün daha yeni bir sürümüyle kaydedilmiş. Bu eski sürüm kaydedemez.\nSayfayı yenile (gerekirse iki kez) ve yeni sürümle devam et.");
+  return true;
+}
 function openSave() {
   if (draw) finishDraw();
   const ch = v.changes();
   if (!ch.toplam) { toast("Kaydedilecek değişiklik yok"); return; }
+  if (eskiSurum()) return;
   if (!cfg.token && !YEREL) { toast("Kaydetmek için GitHub anahtarı gerekli", true); togglePane("pAyar"); return; }
   modal(`<div class="yan-bas"><h2>Değişiklikleri kaydet</h2><button class="kapat" id="sKapat"><svg><use href="#i-kapat"/></svg></button></div><div class="ic">
     <div class="ozet"><div><b>${ch.eklenen}</b>eklenen</div><div><b>${ch.degisen}</b>değişen</div><div><b>${ch.silinen}</b>silinen</div></div>
@@ -1163,6 +1171,7 @@ async function doSave(mesaj) {
 /* ---------- Caradar'a aktar ---------- */
 function openAktar() {
   if (draw) finishDraw();
+  if (eskiSurum()) return;
   if (YEREL) { toast("Yerel modda aktarılmaz", true); return; }
   if (!cfg.token) { toast("Aktarmak için GitHub anahtarı gerekli", true); togglePane("pAyar"); return; }
   const ch = v.changes().toplam;

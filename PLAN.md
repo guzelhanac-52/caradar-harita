@@ -29,6 +29,7 @@ Sırayla yapılır. Her madde bitince sürüm artar ve buraya işlenir.
 | # | İş | Kim / nerede | Durum |
 |---|---|---|---|
 | S1 | Haritayı klasik stilde düzenleme | Kullanıcı, Caradar ME'de | ⏳ Başladı |
+| S1b | **OSM'den yenilikleri öner** aracı: güncel OSM'yi indirip haritayla karşılaştırır, "OSM'de yeni yol var / yol kalkmış" listesi; her biri için Ekle / Geç. Kullanıcı onaylamadan hiçbir şey değişmez. Ayda bir kullanılır. Caradar'a geçmeden önce yapılır. | Claude, editörde | ⬜ |
 | S2 | Haritayı Caradar'da yayınlama (Caradar'ın haritayı okuması: CARADAR_ICIN.md 1, 2, 4c…) | Caradar sayfasında | ⬜ |
 | S3 | Modern stil: ayrı mı olacak, yoksa klasikle istenince geçilen bir görünüm mü? (tartış) | Birlikte | ⬜ |
 

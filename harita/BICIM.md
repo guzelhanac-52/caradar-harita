@@ -3,6 +3,13 @@
 Bu klasör Caradar ME uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı biçimde caradar deposunun harita/ klasörüne kopyalanır.
 İlk veri Ankara için OpenStreetMap'ten bir kez alındı (ODbL); sonrası tamamen bu dosyalarla yönetilir, OSM ile bağlantı yoktur.
 
+## Uyumluluk kuralları (ileride yeni alanlar eklenirken eski veri bozulmasın)
+1. **Yeni bilgi hep yeni, isteğe bağlı bir alan olarak eklenir** (ör. POI'ye `tel`). Eski kayıtlarda o alan yoktur; yokluğu her zaman "bilinmiyor / varsayılan" demektir.
+2. **Var olan bir alanın adı ya da anlamı değiştirilmez, alan silinmez.** Gerekirse yeni ad verilir, eskisi okunmaya devam eder.
+3. **Okuyan taraf (editörün eski sürümü, Caradar) tanımadığı alanı atlar ama silmez:** editör kaydederken tanımadığı alanları aynen geri yazar (v0.31'den beri).
+4. `meta.json` → `surum` (biçim sürümü) yalnız 2. kural çiğnenmek zorunda kalınırsa artar. Editör kendi bildiğinden yeni sürümlü haritayı kaydetmez; Caradar da tanımadığı sürümü okumaz, eski haritasıyla devam eder.
+5. Alan adı olarak `k`, `x`, `y`, `bb`, `m`, `b`, `yol`, `yolO` kullanılmaz (editörün iç alanları; uyarıdaki `m`, yasaktaki `b` gibi önceden tanımlı olanlar hariç).
+
 ## meta.json
 ```json
 { "bicim": "caradar-harita", "surum": 1, "ad": "Ankara",

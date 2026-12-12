@@ -252,17 +252,24 @@ export class Veri {
       t.n.sort(byId); t.y.sort(byId); t.u.sort(byId); t.l.sort(byId); t.o.sort(byId); t.r.sort(byId); t.a.sort(byId);
       const n = t.n.map(e => JSON.stringify([e.id, e.lat, e.lon]));
       const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
+      // bilinen alanlar sabit sırada, sonra bu sürümün tanımadığı alanlar (ileride eklenenler) aynen korunur
       const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "a", "m", "tm", "not"])));
       const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
       const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "ad", "lg", "not"])));
-      const r = t.r.map(e => { const n = this.e.get(e.v); return JSON.stringify({ id: e.id, a: e.a, v: e.v, b: e.b, lat: n.lat, lon: n.lon }); });
+      const r = t.r.map(e => { const n = this.e.get(e.v); return JSON.stringify(pick(Object.assign({}, e, { lat: n.lat, lon: n.lon }), ["id", "a", "v", "b", "lat", "lon"])); });
       out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}${t.a.length ? `,"a":[\n${t.a.map(e => JSON.stringify(pick(e, ["id", "t", "ad", "p"]))).join(",\n")}\n]` : ""}}\n`);
     }
     return out;
   }
 }
 
-function pick(e, keys) { const o = {}; for (const k of keys) if (e[k] != null && e[k] !== "") o[k] = e[k]; return o; }
+// editörün kendi iç alanları (dosyaya yazılmaz)
+const IC = new Set(["k", "x", "y", "bb", "m", "b", "yol", "yolO"]);
+function pick(e, keys) {
+  const o = {}; for (const k of keys) if (e[k] != null && e[k] !== "") o[k] = e[k];
+  for (const k of Object.keys(e).sort()) if (!(k in o) && !IC.has(k) && !keys.includes(k) && e[k] != null && e[k] !== "") o[k] = e[k];
+  return o;
+}
 export function clone(e) {
   if (!e) return null;
   const o = Object.assign({}, e);
