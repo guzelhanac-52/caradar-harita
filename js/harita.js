@@ -177,6 +177,7 @@ export class Harita {
       c.setLineDash([]);
       for (const g of order) { const T = TUR[g.tur] || TUR.sokak; c.lineWidth = T.gen * f * (g.bag ? 0.7 : 1); c.strokeStyle = T.renk; c.globalAlpha = g.tunel ? 0.6 : 1; c.setLineDash(T.kesik ? T.kesik.map(x => x * Math.max(0.6, f)) : []); c.stroke(g.p); }
       c.globalAlpha = 1; c.setLineDash([]);
+      this.drawKavsak(c, f);
     }
     if (z >= 16.5) this.drawOneway(c, ways);  // önizlemede beyaz
     if (this.goster.ad && z >= 16) this.drawLabels(c, ways);
@@ -207,6 +208,7 @@ export class Harita {
     let tur = null, P = null;
     const boya = () => { if (P) { c.fillStyle = alanRenk(this.v, tur); c.fill(P); } };
     for (const a of L) {
+      if (a.t === "kavsak") continue; // kavşak alanı yollarla birlikte çizilir (drawKavsak)
       if (!a.yol || a.yolO !== O) { const q = new Path2D(); a.m.forEach(([x, y], i) => i ? q.lineTo((x - O[0]) * 1e6, (y - O[1]) * 1e6) : q.moveTo((x - O[0]) * 1e6, (y - O[1]) * 1e6)); q.closePath(); a.yol = q; a.yolO = O; }
       if (a.t !== tur) { boya(); tur = a.t; P = new Path2D(); }
       P.addPath(a.yol);
@@ -214,6 +216,21 @@ export class Harita {
     boya();
     c.restore();
     return L;
+  }
+  /* ---------- kavşak alanı: köşeleri kavşak noktaları olan çokgen, en büyük yolun renginde dolu ---------- */
+  kavsakTur(a) {
+    let T = null;
+    for (const id of a.n || []) for (const w of this.v.parents(id)) { const t = TUR[w.tg.tur] || TUR.sokak; if (!w.tg.bag && (!T || t.sira > T.sira)) T = t; }
+    return T || TUR.sokak;
+  }
+  drawKavsak(c, f) {
+    for (const a of this._alanVis || []) {
+      if (a.t !== "kavsak") continue;
+      const T = this.kavsakTur(a), P = new Path2D();
+      a.m.forEach(([x, y], i) => i ? P.lineTo(this.sx(x), this.sy(y)) : P.moveTo(this.sx(x), this.sy(y))); P.closePath();
+      c.fillStyle = T.renk; c.fill(P);
+      c.lineWidth = T.gen * f; c.strokeStyle = T.renk; c.stroke(P); // kenardaki yolların içini de aynı renge boya
+    }
   }
   /* ---------- önizleme: gerçek genişlikte yol + şerit çizgileri ---------- */
   drawOnizleme(c, ways) {
@@ -441,7 +458,7 @@ export class Harita {
       const P = sa.m.map(([x, y]) => [this.sx(x), this.sy(y)]);
       c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
       c.lineWidth = 3; c.strokeStyle = "#f6634f"; c.setLineDash([]); c.stroke();
-      if (this.z >= 15 && P.length <= 400) {
+      if (this.z >= 15 && P.length <= 400 && !sa.n) {
         P.forEach(([x, y], i) => { const [X, Y] = P[(i + 1) % P.length]; if (Math.hypot(X - x, Y - y) > 28) this._aorta.push([(x + X) / 2, (y + Y) / 2, i]); });
         for (const [x, y] of this._aorta) { c.beginPath(); c.arc(x, y, 4, 0, 7); c.fillStyle = "rgba(255,255,255,.85)"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#f6634f"; c.stroke(); }
         P.forEach(([x, y], i) => { this._akose.push([x, y, i]); c.beginPath(); c.arc(x, y, i === st.alanKose ? 7 : 5.5, 0, 7); c.fillStyle = i === st.alanKose ? "#f6634f" : "#fff"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#f6634f"; c.stroke(); });

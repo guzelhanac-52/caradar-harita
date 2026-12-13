@@ -40,6 +40,7 @@ export class Veri {
     this.es = new Map();        // ortalama hız başlangıcı id -> Set(bitiş id)
     this.rn = new Map();        // nokta id -> Set(bu noktayı kullanan dönüş yasağı id)
     this.alanlar = new Set();   // zemin alanı id
+    this.an = new Map();        // nokta id → köşesi o nokta olan alanlar (kavşak alanı)
     this.wcell = new Map();     // yol id -> [göz anahtarları]
     this.undoS = []; this.redoS = [];
     this.tx = null;
@@ -70,6 +71,7 @@ export class Veri {
     // zemin renk seçimleri: tek kayıt (id -1), meta.json'daki alanRenk'ten
     this._set({ id: -1, k: "s", renk: Object.assign({}, (this.meta && this.meta.alanRenk) || {}) });
     for (const e of this.e.values()) if (e.k === "y") this._idxWay(e);
+    for (const id of [...this.alanlar]) { const a = this.e.get(id); if (a.n) { if (a.n.some(x => !this.e.has(x))) { const n = a.n.filter(x => this.e.has(x)); if (n.length < 3) this._del(id); else this._set(Object.assign({}, a, { n })); } else this._set(Object.assign({}, a)); } }
     // bağlı olduğu nokta yoksa bağı kaldır; konum her zaman noktanınki
     for (const e of [...this.e.values()]) if ((e.k === "u" || e.k === "l") && e.d != null) {
       const n = this.e.get(e.d);
@@ -101,6 +103,10 @@ export class Veri {
     if (old) this._unidx(old);
     if (e.k === "a") { // zemin alanı: merkatör köşeler ve sınır kutusu
       delete e.yol; delete e.yolO;
+      if (e.n) { // köşeleri yol noktalarına bağlı alan (kavşak alanı): konum noktalardan
+        const N = e.n.map(id => this.e.get(id)); if (N.every(n => n && n.k === "n")) e.p = N.map(n => [n.lat, n.lon]);
+        for (const id of e.n) { let st = this.an.get(id); if (!st) this.an.set(id, st = new Set()); st.add(e.id); }
+      }
       e.m = e.p.map(([la, lo]) => [mx(lo), my(la)]); const xs = e.m.map(q => q[0]), ys = e.m.map(q => q[1]);
       e.b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; this.e.set(e.id, e); this.alanlar.add(e.id); return;
     }
@@ -112,10 +118,18 @@ export class Veri {
     } else if (e.k === "u" || e.k === "l" || e.k === "o") { this._gridAdd(this.pgrid, e.x, e.y, e.id); if (e.d != null) { let s = this.ek.get(e.d); if (!s) this.ek.set(e.d, s = new Set()); s.add(e.id); } if (e.a != null) { let s = this.es.get(e.a); if (!s) this.es.set(e.a, s = new Set()); s.add(e.id); } }
     else if (e.k === "r") { for (const x of new Set([e.a, e.v, e.b])) { let st = this.rn.get(x); if (!st) this.rn.set(x, st = new Set()); st.add(e.id); } }
     else if (e.k === "n" && old && (old.x !== e.x || old.y !== e.y)) for (const w of this.par.get(e.id) || []) this._idxWay(this.e.get(w));
+    if (e.k === "n" && old && (old.x !== e.x || old.y !== e.y)) for (const aid of [...(this.an.get(e.id) || [])]) { if (this.tx) this.touch(aid); this._set(Object.assign({}, this.e.get(aid))); }
   }
-  _del(id) { const old = this.e.get(id); if (!old) return; this._unidx(old); this.e.delete(id); }
+  _del(id) {
+    const old = this.e.get(id); if (!old) return; this._unidx(old); this.e.delete(id);
+    // silinen nokta bir kavşak alanının köşesiyse köşe çıkar; 3'ten az kalırsa alan da silinir
+    if (old.k === "n") for (const aid of [...(this.an.get(id) || [])]) {
+      const a = this.e.get(aid); if (!a) continue; if (this.tx) this.touch(aid);
+      const n = a.n.filter(x => x !== id); if (n.length < 3) this._del(aid); else this._set(Object.assign({}, a, { n }));
+    }
+  }
   _unidx(e) {
-    if (e.k === "a") { this.alanlar.delete(e.id); return; }
+    if (e.k === "a") { this.alanlar.delete(e.id); for (const id of e.n || []) { const st = this.an.get(id); if (st) { st.delete(e.id); if (!st.size) this.an.delete(id); } } return; }
     if (e.k === "r") { for (const x of new Set([e.a, e.v, e.b])) { const st = this.rn.get(x); if (st) { st.delete(e.id); if (!st.size) this.rn.delete(x); } } return; }
     if (e.k === "y") {
       for (const n of e.n) { const a = this.par.get(n); if (!a) continue; const i = a.indexOf(e.id); if (i >= 0) a.splice(i, 1); if (!a.length) this.par.delete(n); }
@@ -257,7 +271,7 @@ export class Veri {
       const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
       const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "ad", "lg", "not"])));
       const r = t.r.map(e => { const n = this.e.get(e.v); return JSON.stringify(pick(Object.assign({}, e, { lat: n.lat, lon: n.lon }), ["id", "a", "v", "b", "lat", "lon"])); });
-      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}${t.a.length ? `,"a":[\n${t.a.map(e => JSON.stringify(pick(e, ["id", "t", "ad", "p"]))).join(",\n")}\n]` : ""}}\n`);
+      out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}${t.a.length ? `,"a":[\n${t.a.map(e => JSON.stringify(pick(e, ["id", "t", "ad", "p", "n"]))).join(",\n")}\n]` : ""}}\n`);
     }
     return out;
   }
@@ -275,6 +289,7 @@ export function clone(e) {
   const o = Object.assign({}, e);
   delete o.bb;
   if (o.n) o.n = o.n.slice();
+  if (o.p) o.p = o.p.slice();
   if (o.tg) o.tg = Object.assign({}, o.tg);
   if (o.r) o.r = o.r.map(r => Object.assign({}, r));
   return o;

@@ -91,6 +91,7 @@ Türler (`js/alanlar.js` → `ALAN`) ve varsayılan renkleri:
 
 Renk: `meta.json` → `alanRenk[t]` varsa o (kullanıcı editörde seçti), yoksa yukarıdaki varsayılan. Alanların altındaki boş zemin rengi `#f2efe9`.
 Çizim: önce zemin rengi, sonra alanlar küçük sıradan büyüğe (aynı sırada büyük alan önce), en üstte yollar.
+**Kavşak alanı** (`t: "kavsak"`, v0.32): ortası açık büyük kavşağın (iki bölünmüş yolun kesiştiği kutu) içi. Ek alan `n`: köşelerin yol noktası kimlikleri (sırayla); `p` her zaman bu noktaların konumudur (kaydederken yazılır). Zemin alanlarıyla değil **yollarla birlikte** çizilir: yollar çizildikten sonra, kavşaktaki en büyük yolun (`bag` olmayan, en yüksek `sira`) dolgu renginde dolu çokgen, kenarları da aynı renkte yol genişliğinde çizgi. Yalnız görünüştür, navigasyonu etkilemez. `alanRenk`'te rengi yoktur.
 İlk veri OSM'den bir kerelik alındı (`araclar/v29_alan.py`, yalnız dış sınırlar, ~2,5 m sadeleştirilmiş); sonrası elle düzenlenir.
 
 ## Okuma (Caradar için)

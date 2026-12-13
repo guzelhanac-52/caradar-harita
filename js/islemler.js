@@ -32,6 +32,7 @@ export function mergeNodes(v, a, b) {
   }
   for (const p of v.attached(a)) v.put(Object.assign({}, p, { d: b, lat: v.e.get(b).lat, lon: v.e.get(b).lon }));
   for (const r of v.yasaklar(a)) { const c = Object.assign({}, r); for (const k of ["a", "v", "b"]) if (c[k] === a) c[k] = b; if (c.a === c.v || c.b === c.v) v.remove(r.id); else v.put(c); }
+  for (const aid of [...(v.an.get(a) || [])]) { const c = clone(v.e.get(aid)); c.n = c.n.map(x => x === a ? b : x).filter((x, i, arr) => x !== arr[(i + arr.length - 1) % arr.length]); if (c.n.length < 3) v.remove(aid); else v.put(c); }
   v.remove(a);
 }
 

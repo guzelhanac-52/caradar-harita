@@ -4,7 +4,7 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.31";
+const SURUM = "v0.32";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -92,6 +92,7 @@ function setPoint(id, patch, label) {
 function ops() {
   if (!sel) return [];
   const L = [];
+  if (sel.k === "a") { L.push({ id: "sil", ad: "Alanı sil", ic: "i-sil", key: "Del", ok: true, run: () => { const id = sel.id; select(null); edit("Alan silindi", () => v.remove(id)); } }); return L; }
   if (sel.k === "n") {
     const pars = v.parents(sel.id);
     const ends = pars.filter(w => w.n[0] === sel.id || w.n[w.n.length - 1] === sel.id);
@@ -107,6 +108,8 @@ function ops() {
       run: () => { const a = pars[0].id; edit("Yollar birleştirildi", () => op.join(v, a, pars[1].id)); select({ k: "y", id: a }); } });
     L.push({ id: "uekle", ad: "Uyarı ekle", ic: "i-uyari", key: "U", ok: true, ipucu: "Bu noktaya uyarı ekle", run: () => noktayaEkle("u", sel.id) });
     L.push({ id: "lekle", ad: "Tabela ekle", ic: "i-tabela", key: "T", ok: true, ipucu: "Bu noktaya yön tabelası ekle", run: () => noktayaEkle("l", sel.id) });
+    const kv = kavsakBul(sel.id);
+    if (kv) L.push({ id: "kavsak", ad: "Kavşak alanını doldur", ic: "i-alan", key: "K", ok: true, ipucu: "Bu noktanın içinde olduğu kavşağın ortasını yol rengine boyar (ortası açık, büyük kavşaklar için)", run: () => { const id = edit("Kavşak alanı eklendi", () => { const id = v.newId(); v.put({ id, k: "a", t: "kavsak", n: kv, p: [] }); return id; }); select({ k: "a", id }); } });
     L.push({ id: "sil", ad: "Noktayı sil", ic: "i-sil", key: "Del", ok: true, run: () => { edit("Nokta silindi", () => op.deleteNode(v, sel.id)); select(null); } });
   } else if (sel.k === "y") {
     const w = v.e.get(sel.id);
@@ -265,7 +268,42 @@ function alanKoseSil(i) {
 }
 function alanM2(a) { const k = Math.cos(a.p[0][0] * Math.PI / 180); let s = 0; a.p.forEach(([la, lo], i) => { const [lb, lp] = a.p[(i + 1) % a.p.length]; s += lo * k * 111320 * lb * 110540 - lp * k * 111320 * la * 110540; }); return Math.abs(s / 2); }
 const kare = c => `<i class="kare" style="background:${c}"></i>`;
+// kavşak noktasından başlayıp kısa yol parçalarıyla geri dönen en küçük halka (ortası açık kavşağın kenarları)
+function kavsakBul(nid) {
+  if (v.parents(nid).length < 2) return null;
+  // komşular: [nokta, yol] (döner kavşak halkası gibi kapalı yollar ve rampalar hariç)
+  const kom = id => { const L = []; for (const w of v.parents(id)) { if (w.n[0] === w.n[w.n.length - 1] || w.tg.bag) continue; w.n.forEach((x, i) => { if (x !== id) return; if (i > 0) L.push([w.n[i - 1], w]); if (i < w.n.length - 1) L.push([w.n[i + 1], w]); }); } return L.filter(([x]) => x !== id); };
+  let best = null, bestA = Infinity; const yol = [nid], kenar = [];
+  const git = u => {
+    if (yol.length > 6) return;
+    const a = v.e.get(u);
+    for (const [x, w] of kom(u)) {
+      const b = v.e.get(x); if (!b || dist(a.lat, a.lon, b.lat, b.lon) > 150) continue;
+      if (x === nid) {
+        if (yol.length < 3) continue;
+        // her kenar, halkanın dışına da uzanan bir yolun parçası olmalı (kavşağı kesen ana yollar);
+        // yalnız halkanın içinde kalan kısa bağlantı (sağa dönüş cebi, üçgen ada) varsa bu bir kavşak kutusu değil
+        const H = new Set(yol), K = [...kenar, w];
+        if (!K.every(k => k.n.some(z => !H.has(z)))) continue;
+        if (!yol.every(z => v.parents(z).length >= 2)) continue;
+        const A = alanM2({ p: yol.map(i => [v.e.get(i).lat, v.e.get(i).lon]) }); if (A > 30 && A < bestA) { bestA = A; best = yol.slice(); }
+        continue;
+      }
+      if (yol.includes(x)) continue;
+      yol.push(x); kenar.push(w); git(x); yol.pop(); kenar.pop();
+    }
+  };
+  git(nid);
+  if (!best || bestA > 12000) return null;
+  const ayni = [...(v.an.get(nid) || [])].some(id => { const e = v.e.get(id); return e && e.n.length === best.length && best.every(x => e.n.includes(x)); });
+  return ayni ? null : best;
+}
 function sideAlan(a) {
+  if (a.t === "kavsak") return head("Kavşak alanı", `<svg class="ic"><use href="#i-alan"/></svg>`) + `<div class="yan-ic">
+    <p class="not">Kavşağın ortası, kavşaktaki en büyük yolun renginde dolu çizilir. Köşeleri kavşak noktalarına bağlı: yolları taşıdıkça kendiliğinden uyar. Navigasyonu etkilemez, yalnız görünüştür.</p>
+    <div class="satir"><button class="btn kirmizi" data-act="alansil"><svg><use href="#i-sil"/></svg>Kavşak alanını kaldır</button></div>
+    <div class="kunye">${a.n.length} köşe · ${Math.round(alanM2(a)).toLocaleString("tr")} m² · #${a.id}</div>
+  </div>`;
   const T = ALAN[a.t], m2 = alanM2(a), ks = H.st.alanKose;
   return head(a.ad || (T ? T.ad : "Alan"), kare(alanRenk(v, a.t))) + `<div class="yan-ic">
     <div class="alan">Tür</div>
@@ -483,6 +521,7 @@ addEventListener("keydown", e => {
   else if (k === "5" && Object.keys(NESNE).length) setMode(mode === "nesne" ? "gez" : "nesne");
   else if (k === "6") setMode(mode === "alan" ? "gez" : "alan");
   else if (lk === "x") runOp("bol");
+  else if (lk === "k") runOp("kavsak");
   else if (lk === "a") runOp("devam");
   else if (lk === "u") runOp("uekle");
   else if (lk === "t") runOp("lekle");
@@ -639,6 +678,7 @@ function sideNode(n) {
     <h3>Bu noktaya ekle</h3>
     <div class="satir"><button class="btn" data-ekle="u"><svg><use href="#i-uyari"/></svg>Uyarı</button><button class="btn" data-ekle="l"><svg><use href="#i-tabela"/></svg>Tabela</button></div>
     ${(() => { const a = v.attached(n.id); return a.length ? `<h3>Bu noktada olanlar</h3><ul class="sonuc">${a.map(p => `<li data-psec="${p.id}"><img class="mini" alt="" src="${svgData(p.k === "u" ? uyariSvg(p) : signMini(p))}"><span>${esc(p.k === "u" ? (UYARI[p.t]?.ad || p.t) : "Yön tabelası")}</span></li>`).join("")}</ul>` : ""; })()}
+    ${pars.length > 1 && kavsakBul(n.id) ? `<h3>Kavşak</h3><div class="satir"><button class="btn" data-op="kavsak"><svg><use href="#i-alan"/></svg>Kavşak alanını doldur</button></div><p class="ipucu">Ortası açık büyük kavşaklarda ortayı yol rengine boyar (yalnız görünüş).</p>` : ""}
     ${donusHtml(n)}
     <h3>Bağlı yollar</h3>
     <ul class="sonuc">${pars.map(w => `<li data-sec="${w.id}">${swatch(w.tg.tur)}<span>${esc(wayTitle(w))}</span><small>${w.n[0] === n.id || w.n[w.n.length - 1] === n.id ? "uç" : "ara"}</small></li>`).join("")}</ul>
@@ -1237,7 +1277,7 @@ async function load() {
     $("yTekrar").onclick = load; $("yAyar").onclick = () => { $("yukleme").hidden = true; togglePane("pAyar"); };
   }
 }
-window.__ed = { v, H, op, get sel() { return sel; } }; // hata ayıklama için
+window.__ed = { v, H, op, kavsakBul, runOp, select: s => select(s), get sel() { return sel; } }; // hata ayıklama için
 if (narrow()) sheet("kapali");
 if ("serviceWorker" in navigator && !YEREL) navigator.serviceWorker.register("sw.js").catch(() => { });
 renderSide(); updateTop();
