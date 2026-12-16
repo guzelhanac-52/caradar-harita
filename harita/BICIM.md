@@ -48,11 +48,12 @@ Kavşakta yollar aynı nokta kimliğini paylaşır.
 | `gen` | genişlik (metre) |
 | `tek` | 1 = yalnız `n` sırası yönünde tek yön, -1 = ters yönde tek yön |
 | `donel`, `kopru`, `tunel` | 1 = dönel kavşak / köprü / tünel |
+| `izin` | 1 = (yalnız `ozelicyol`'da) kullanıcının giriş izni var: navigasyon bu yoldan geçebilir (v0.33) |
 
 Değeri olmayan alan yazılmaz. Düzenleyicide başka anahtarlar da eklenebilir.
 
 ### Uyarılar (`u`)
-`t`: Caradar'daki tür anahtarları — `radar`, `seyyar`, `edsRed`, `avgA`, `avgB`, `polis`, `kasis`, `cukur`, `viraj`, `okul`, `yaya`, `kaza`, `kazab`, `isik`, `isikU`, `hizsin`.
+`t`: Caradar'daki tür anahtarları — `radar`, `seyyar`, `edsRed`, `avgA`, `avgB`, `polis`, `kasis`, `cukur`, `viraj`, `okul`, `yaya`, `kaza`, `kazab`, `isik`, `isikU`, `hizsin`, `pts` (plaka takip sistemi, v0.33), `bariyer` (yolu kesen bariyer, v0.33).
 `yon`: uyarının geçerli olduğu gidiş yönü (derece, kuzey=0; yoksa iki yön), `hiz`: sınır (km/s).
 Ortalama hız: bitiş (`avgB`) başlangıca (`avgA`) bağlıdır: `a` = başlangıcın `id`'si, `m` = yol boyunca başlangıç→bitiş mesafesi (metre; yol bağlantısı bulunamazsa yazılmaz). Hız sınırı başlangıcın `hiz`'idir. Başlangıçta `tm` varsa tabelada yazan mesafedir (metre, elle girilir); duyuru ve ekran için önce `tm`, yoksa bitişin `m`'si kullanılır.
 

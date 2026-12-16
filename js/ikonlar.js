@@ -21,7 +21,11 @@ const IC = {
   okul: tri(`<circle cx="16" cy="16.5" r="2.2" fill="#111"/><path d="M16 19.5v5.5l-2.6 5M16 25l2.6 5M12.8 21.8H19" ${S} stroke-width="2.2"/><circle cx="24.6" cy="19" r="1.9" fill="#111"/><path d="M24.6 21.5v4.5l-2.1 4M24.6 26l2.1 4M22 23.3h5.2" ${S} stroke-width="2"/>`),
   kaza: tri('<path d="M20 14v9.5" stroke="#111" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="28.8" r="2.1" fill="#111"/>'),
   osmRadar: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ef4d4f"/><rect x="7.5" y="14" width="17.5" height="12" rx="2.5" fill="#fff"/><path d="M25 18l7.5-3.6v11.2L25 22z" fill="#fff"/><circle cx="16.2" cy="20" r="3.6" fill="#ef4d4f"/></svg>',
-  isik: `<svg viewBox="0 0 40 40">${LIGHT(9.5, 1, 1)}</svg>`
+  isik: `<svg viewBox="0 0 40 40">${LIGHT(9.5, 1, 1)}</svg>`,
+  // plaka takip sistemi: kamera + plaka + PTS
+  pts: blueSq(CAM(9, 4, 0.95) + '<rect x="6" y="18" width="28" height="9" rx="1.5" fill="#fff" stroke="#111" stroke-width=".8"/><rect x="6" y="18" width="4" height="9" rx="1" fill="#1d5bb8"/><text x="22" y="25" font-size="6.6" font-weight="700" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#111">06 ABC</text>' + TX(36, "PTS", 8)),
+  // bariyer: direk + kırmızı-beyaz kol
+  bariyer: '<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="5" fill="#fff" stroke="#d92d2f" stroke-width="2.5"/><rect x="6" y="15" width="5" height="19" rx="1" fill="#555"/><circle cx="8.5" cy="17.5" r="3.2" fill="#d92d2f"/><g transform="rotate(-8 8.5 17.5)"><rect x="9" y="14.5" width="26" height="6" rx="1.5" fill="#fff" stroke="#d92d2f" stroke-width="1.2"/><path d="M13 14.5h4l-3 6h-4zM21 14.5h4l-3 6h-4zM29 14.5h4l-3 6h-4z" fill="#d92d2f"/></g></svg>'
 };
 // Kendi türlerin için hazır tabela şekilleri (içine en çok 4 harf)
 // Ortalama hız tespiti levhası: iki kamera ve ortada senin aracının sınırı. Sonu: kırmızı çizik.

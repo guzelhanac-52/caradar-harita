@@ -25,7 +25,7 @@ export const TUR = {
   otoyol: { ad: "Otoyol", renk: "#cf2081", kenar: "#70372f", gen: 11, sira: 9, min: 9 }
 };
 // Yol etiketlerinin sabit sırası (dosya her seferinde aynı biçimde yazılsın)
-const TAG_ORDER = ["tur", "bag", "ad", "no", "serit", "hiz", "gen", "tek", "donel", "kopru", "tunel"];
+const TAG_ORDER = ["tur", "bag", "ad", "no", "serit", "hiz", "gen", "tek", "donel", "kopru", "tunel", "izin"];
 
 const CELL = 1 / 16384; // yaklaşık 2 km'lik ızgara gözü (arama için)
 const ck = (cx, cy) => cx * 65536 + cy;

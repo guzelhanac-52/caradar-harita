@@ -4,7 +4,7 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.32";
+const SURUM = "v0.33";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -34,7 +34,7 @@ function toast(t, hata) { const el = $("toast"); el.textContent = t; el.classNam
 const trLow = s => String(s || "").toLocaleLowerCase("tr");
 const fmtM = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(2).replace(".", ",") + " km";
 function wayLen(w) { let L = 0; for (let i = 0; i < w.n.length - 1; i++) { const a = v.e.get(w.n[i]), b = v.e.get(w.n[i + 1]); if (a && b) L += dist(a.lat, a.lon, b.lat, b.lon); } return L; }
-function turAd(w) { const T = TUR[w.tg.tur] || TUR.sokak; return T.ad + (w.tg.bag ? " – rampa" : ""); }
+function turAd(w) { const T = TUR[w.tg.tur] || TUR.sokak; return (w.tg.tur === "ozelicyol" && w.tg.izin ? "Özel iç yol (giriş iznim var)" : T.ad) + (w.tg.bag ? " – rampa" : ""); }
 function wayTitle(w) { return w.tg.ad || w.tg.no || turAd(w); }
 const swatch = tur => { const T = TUR[tur] || TUR.sokak; return `<span class="renk" style="background:${T.renk};border-color:${T.kenar}"></span>`; };
 const svgData = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.includes("xmlns=") ? s : s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
@@ -614,6 +614,7 @@ function sideWay(w) {
   return head(wayTitle(w)) + `<div class="yan-ic">
     <div class="alan">Tür<button class="onayar" data-act="tur">${swatch(tg.tur)}<b>${esc(turAd(w))}</b><small>${turAcik ? "Kapat" : "Değiştir"}</small></button></div>
     ${turList}
+    ${tg.tur === "ozelicyol" ? `<label class="cb izin"><input type="checkbox" data-k="izin" ${tg.izin ? "checked" : ""}> Giriş iznim var <small class="ipucu">İşaretlersen navigasyon bu yoldan geçebilir (ör. site, kampüs, iş yeri). Haritada yeşil kenarlı görünür.</small></label>` : ""}
     <label class="alan">Ad<input type="text" data-k="ad" value="${esc(tg.ad || "")}" placeholder="ör. Atatürk Bulvarı"></label>
     ${NOLU[tg.tur] ? `<label class="alan">Yol numarası<input type="text" data-k="no" value="${esc(tg.no || "")}" placeholder="ör. O-20, D200"></label>` : ""}
     <div class="alan">Şerit sayısı (toplam)<div class="adim"><button data-adim="serit,-1">−</button><input type="number" min="1" max="12" data-k="serit" value="${tg.serit || ""}" placeholder="?"><button data-adim="serit,1">+</button></div></div>
