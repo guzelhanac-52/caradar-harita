@@ -5904,7 +5904,8 @@
 {"id":484582,"t":"park","lat":39.949557,"lon":32.659853,"ad":"Yunus Emre Sevgi Parkı"},
 {"id":484597,"t":"eczane","lat":39.949937,"lon":32.662731,"ad":"Etiler Eczanesi"},
 {"id":484598,"t":"cocukpark","lat":39.949937,"lon":32.664577,"ad":"Etiler Çocuk Parkı"},
-{"id":484601,"t":"lise","lat":39.949976,"lon":32.668322,"ad":"Fatma - Hacı Hüseyin Akgül Mesleki ve Teknik Anadolu Lisesi"}
+{"id":484601,"t":"lise","lat":39.949976,"lon":32.668322,"ad":"Fatma - Hacı Hüseyin Akgül Mesleki ve Teknik Anadolu Lisesi"},
+{"id":179742987066101,"t":"havalimani","lat":39.942502,"lon":32.657093}
 ],"a":[
 {"id":493165,"t":"ticari","p":[[39.900011,32.692196],[39.900251,32.692177],[39.900469,32.692311],[39.900706,32.693106],[39.900026,32.693053]]},
 {"id":493169,"t":"park","ad":"Nazım Hikmet Ran Parkı","p":[[39.900065,32.69654],[39.900018,32.696373],[39.899948,32.6963],[39.89948,32.69595],[39.899417,32.696293],[39.899446,32.696621]]},
