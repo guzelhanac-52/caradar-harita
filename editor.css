@@ -275,3 +275,15 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .renk-sec span { flex: 1; }
 .renk-sec .sifirla { border: 0; background: none; font-size: 16px; color: #777; cursor: pointer; }
 #alanOpak { flex: 1; }
+/* Caradar bildirimleri */
+#kontrol button { position: relative; }
+.rozet { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #7b2ff7; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.bildirimler li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px; border-bottom: 1px solid #eee; cursor: pointer; }
+.bildirimler li.sec { background: #f1eaff; }
+.bildirimler li .mini { width: 30px; height: 30px; flex: none; }
+.bildirimler li > div { flex: 1; }
+.bildirimler li b { display: block; font-size: 13px; }
+.bildirimler li small { display: block; color: #777; font-size: 12px; margin: 2px 0 6px; }
+.bildirimler li .satir { display: flex; gap: 6px; }
+.bildirimler li .btn { padding: 4px 10px; font-size: 12px; }
+.bildirimler li.bos { color: #888; cursor: default; }

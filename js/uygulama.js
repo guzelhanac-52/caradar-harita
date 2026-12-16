@@ -1,10 +1,10 @@
 /* Caradar ME Düzenleyici — ana uygulama */
-import { Veri, TUR, clone, r6, hash, dist, brg, mx, my } from "./veri.js";
+import { Veri, TUR, clone, r6, hash, dist, brg, mx, my, latOf, lonOf } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.33";
+const SURUM = "v0.34";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -474,6 +474,7 @@ function tap(gg, p) {
 }
 function clickSelect(t) {
   if (!t) return select(null);
+  if (t.k === "bildirim") { H.st.bildirimSec = t.path; if ($("pBildirim").hidden) togglePane("pBildirim"); bildirimGoster(); document.querySelector(`#bildirimListe [data-bil="${CSS.escape(t.path)}"]`)?.scrollIntoView({ block: "nearest" }); return; }
   if (t.k === "alan") { if (!sel || sel.id !== t.id) H.st.alanKose = null; return select({ k: "a", id: t.id }); }
   if (t.k === "akose") { H.st.alanKose = t.i; renderSide(); H.redraw(); return; }
   if (t.k === "aorta") return;
@@ -521,6 +522,7 @@ addEventListener("keydown", e => {
   else if (k === "5" && Object.keys(NESNE).length) setMode(mode === "nesne" ? "gez" : "nesne");
   else if (k === "6") setMode(mode === "alan" ? "gez" : "alan");
   else if (lk === "x") runOp("bol");
+  else if (lk === "n") togglePane("pBildirim");
   else if (lk === "k") runOp("kavsak");
   else if (lk === "a") runOp("devam");
   else if (lk === "u") runOp("uekle");
@@ -1119,7 +1121,7 @@ function onView() {
   const c = H.center(); store.set("view", { lat: c.lat, lon: c.lon, z: H.z });
 }
 H.onView = onView;
-v.onChange = () => { if (!$("pVeri").hidden) renderAlanRenk(); kindCount = null; ortYolCache.clear(); validateSel(); updateTop(); if (!draw) renderSide(); if (sel && sel.k === "n") syncState(); H.redraw(); saveDraftSoon(); };
+v.onChange = () => { if (!$("pVeri").hidden) renderAlanRenk(); if (bildirimler.length) bildirimGoster(); kindCount = null; ortYolCache.clear(); validateSel(); updateTop(); if (!draw) renderSide(); if (sel && sel.k === "n") syncState(); H.redraw(); saveDraftSoon(); };
 
 /* ---------- taslak (kaydedilmemiş değişiklikler cihazda) ---------- */
 const idb = (() => {
@@ -1198,10 +1200,14 @@ async function doSave(mesaj) {
     if (!files.size) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
     const meta = v.metaOut({ nesneTurleri: nesneListesi(), karolar: [...ser.keys()].sort(), guncelleme: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
     files.set(`${P}/meta.json`, JSON.stringify(meta, null, 1) + "\n");
+    // işlenen (uyarıya çevrilmiş) bildirimleri depodan kaldır
+    const biten = Object.entries(islenen).filter(([p, id]) => v.e.has(id)).map(([p]) => bildirimler.find(x => x.path === p)).filter(Boolean);
+    for (const b of biten) { files.set(b.path, null); yuklu.base.set(b.path, b.sha); }
     durum(`${files.size} dosya yazılıyor…`);
     const r = await depo.yaz(files, yuklu.base, mesaj, (a, b) => durum(`Yükleniyor ${a}/${b}…`));
     for (const [p, s] of r.shas) { if (s) yuklu.base.set(p, s); else yuklu.base.delete(p); }
     yuklu.hashes = newHashes; yuklu.sha = r.sha; v.meta = meta;
+    for (const b of biten) { delete islenen[b.path]; bildirimler = bildirimler.filter(x => x !== b); } islenenKaydet(); bildirimGoster();
     v.resetBase(); await idb.del("taslak").catch(() => { });
     closeModal(); toast(`Kaydedildi ✔ (${files.size - 1} karo). Caradar\'a göndermek için "Caradar\'a aktar".`);
   } catch (e) {
@@ -1209,6 +1215,78 @@ async function doSave(mesaj) {
     if (e.conflict) { $("sTamam").textContent = "Yeniden yükle"; $("sTamam").onclick = async () => { await saveDraft(); location.reload(); }; }
   }
 }
+/* ---------- Caradar'dan gelen kullanıcı bildirimleri (harita değişmez, buraya düşer) ---------- */
+let bildirimler = []; // { path, sha, t, lat, lon, yon?, hiz?, zaman, not? }
+const islenen = store.get("islenenBildirim", {}); // bildirim yolu → ondan eklenen uyarının id'si (Kaydet'te bildirim silinir)
+function islenenKaydet() { store.set("islenenBildirim", islenen); }
+async function bildirimYukle(treeSha, sha) {
+  try {
+    const L = await depo.bildirimListe(treeSha);
+    for (const p of Object.keys(islenen)) if (!L.some(x => x.path === p)) delete islenen[p];
+    islenenKaydet();
+    const out = [];
+    await Promise.all(L.map(async x => { try { const j = JSON.parse(await depo.dosya(sha, x.path)); if (typeof j.lat === "number" && typeof j.lon === "number") out.push(Object.assign({}, j, { path: x.path, sha: x.sha })); } catch (e) { } }));
+    bildirimler = out;
+  } catch (e) { console.warn("Bildirimler okunamadı", e); }
+  bildirimGoster();
+}
+const zamanYaz = z => { const d = new Date(z); return isNaN(d) ? "" : d.toLocaleString("tr", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+function bildirimGoster() {
+  // uyarıya çevrilmiş olanlar gizli (o uyarı geri alınırsa bildirim yeniden görünür)
+  const L = bildirimler.filter(b => !(islenen[b.path] && v.e.has(islenen[b.path]))).sort((a, b) => String(b.zaman || "").localeCompare(String(a.zaman || "")));
+  H.st.bildirimler = L;
+  $("bildirimSay").hidden = !L.length; $("bildirimSay").textContent = L.length;
+  $("bildirimListe").innerHTML = L.length ? L.map(b => `<li data-bil="${esc(b.path)}" class="${H.st.bildirimSec === b.path ? "sec" : ""}"><img class="mini" alt="" src="${svgData(uyariSvg({ t: UYARI[b.t] ? b.t : "kaza", hiz: b.hiz }))}"><div><b>${esc(UYARI[b.t]?.ad || b.t || "Uyarı")}</b><small>${esc(zamanYaz(b.zaman))}${b.hiz ? ` · sınır ${b.hiz}` : ""}${b.not ? " · " + esc(b.not) : ""}</small><span class="satir"><button class="btn" data-bilgit>Göster</button><button class="btn pri" data-bilekle>Ekle</button><button class="btn kirmizi" data-bilsil>Sil</button></span></div></li>`).join("") : `<li class="bos">Bekleyen bildirim yok.</li>`;
+  H.redraw();
+}
+function bildirimGit(b) { H.st.bildirimSec = b.path; H.setCenter(b.lat, b.lon, Math.max(H.z, 18)); bildirimGoster(); if (narrow() && !$("pBildirim").hidden) togglePane("pBildirim"); }
+// bildirime en yakın yol (40 m içinde); tek yönlü yolda aracın yönüne ters olanlar geri planda
+function enYakinYol(lat, lon, yon) {
+  const x = mx(lon), y = my(lat), mpu = 40075016 * Math.cos(lat * Math.PI / 180), R = 40 / mpu; let best = null;
+  for (const w of v.waysIn(x - R, y - R, x + R, y + R)) {
+    if (w.tg.tur === "yaya") continue;
+    for (let i = 0; i < w.n.length - 1; i++) {
+      const a = v.e.get(w.n[i]), c = v.e.get(w.n[i + 1]); if (!a || !c) continue;
+      const dx = c.x - a.x, dy = c.y - a.y, L = dx * dx + dy * dy; let t = L ? ((x - a.x) * dx + (y - a.y) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+      const px = a.x + t * dx, py = a.y + t * dy, d = Math.hypot(px - x, py - y) * mpu; if (d > 40) continue;
+      let s = d;
+      if (yon != null && w.tg.tek) { let ab = brg(a.lat, a.lon, c.lat, c.lon); if (w.tg.tek === -1) ab = (ab + 180) % 360; if (Math.abs(((yon - ab) % 360 + 540) % 360 - 180) > 90) s += 25; }
+      if (!best || s < best.s) best = { s, wid: w.id, i, t, a, c, lat: latOf(py), lon: lonOf(px) };
+    }
+  }
+  if (!best) return null;
+  const L = dist(best.a.lat, best.a.lon, best.c.lat, best.c.lon);
+  if (best.t * L < 8) best.nid = best.a.id; else if ((1 - best.t) * L < 8) best.nid = best.c.id;
+  return best;
+}
+function bildirimEkle(b) {
+  const y = enYakinYol(b.lat, b.lon, b.yon);
+  if (!y) { toast("Bildirimin 40 m yakınında yol yok; haritada göster, elle ekle", true); bildirimGit(b); return; }
+  const t = UYARI[b.t] && !EKLENMEZ.has(b.t) ? b.t : "kaza";
+  const id = edit("Bildirimden uyarı eklendi", () => {
+    const nid = y.nid != null ? y.nid : op.insertOnSegment(v, y.wid, y.i, r6(y.lat), r6(y.lon));
+    const n = v.e.get(nid), w = anaYol(nid), g = gidisAci(nid, w);
+    const e = { id: v.newId(), k: "u", t, lat: n.lat, lon: n.lon, d: nid };
+    const yon = g != null ? g : b.yon != null ? Math.round(b.yon) % 360 : w ? yolAci(nid, w) : null; if (yon != null) e.yon = yon;
+    if (b.hiz && UYARI[t].lim) e.hiz = b.hiz;
+    v.put(e); return e.id;
+  });
+  if (!id) return;
+  islenen[b.path] = id; islenenKaydet(); H.st.bildirimSec = null;
+  const e = v.e.get(id); H.setCenter(e.lat, e.lon, Math.max(H.z, 18)); if (narrow() && !$("pBildirim").hidden) togglePane("pBildirim");
+  select({ k: "u", id }); bildirimGoster();
+  toast("Uyarı eklendi, kontrol et. Kaydet'e basınca bildirim de silinir.");
+}
+async function bildirimSil(b) {
+  if (!confirm(`"${UYARI[b.t]?.ad || "Uyarı"}" bildirimi silinsin mi?`)) return;
+  try { await depo.bildirimSil(b.path, b.sha); } catch (e) { toast("Silinemedi: " + e.message, true); return; }
+  bildirimler = bildirimler.filter(x => x !== b); delete islenen[b.path]; islenenKaydet(); bildirimGoster(); toast("Bildirim silindi");
+}
+$("bildirimListe").onclick = e => {
+  const li = e.target.closest("[data-bil]"); if (!li) return; const b = bildirimler.find(x => x.path === li.dataset.bil); if (!b) return;
+  if (e.target.closest("[data-bilekle]")) bildirimEkle(b); else if (e.target.closest("[data-bilsil]")) bildirimSil(b); else bildirimGit(b);
+};
+
 /* ---------- Caradar'a aktar ---------- */
 function openAktar() {
   if (draw) finishDraw();
@@ -1263,6 +1341,7 @@ async function load() {
     txt("Hazırlanıyor…"); await new Promise(r => setTimeout(r, 20));
     for (const k of keys) v.loadTile(JSON.parse(texts.get(k)));
     v.finishLoad(); bar(0.9);
+    bildirimYukle(son.tree, son.sha);
     await new Promise(r => setTimeout(r, 20));
     // karoların şimdiki hali (kaydette yalnız değişenler yazılsın)
     for (const [k, s] of v.serializeAll()) yuklu.hashes.set(k, hash(s));
@@ -1278,7 +1357,7 @@ async function load() {
     $("yTekrar").onclick = load; $("yAyar").onclick = () => { $("yukleme").hidden = true; togglePane("pAyar"); };
   }
 }
-window.__ed = { v, H, op, kavsakBul, runOp, select: s => select(s), get sel() { return sel; } }; // hata ayıklama için
+window.__ed = { v, H, op, kavsakBul, runOp, select: s => select(s), bildirimTest: L => { bildirimler = L; bildirimGoster(); }, get sel() { return sel; } }; // hata ayıklama için
 if (narrow()) sheet("kapali");
 if ("serviceWorker" in navigator && !YEREL) navigator.serviceWorker.register("sw.js").catch(() => { });
 renderSide(); updateTop();

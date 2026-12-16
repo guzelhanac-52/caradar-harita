@@ -33,6 +33,7 @@ export class Depo {
   }
   async agac(treeSha) {
     const t = await this.req("GET", `/repos/${this.yol}/git/trees/${treeSha}?recursive=1`);
+    this._agac = t.tree;
     const m = new Map(); const pre = this.cfg.path.replace(/\/$/, "") + "/";
     for (const e of t.tree) if (e.type === "blob" && e.path.startsWith(pre)) m.set(e.path, e.sha);
     return m;
@@ -47,6 +48,16 @@ export class Depo {
     const r = await fetch(`${API}/repos/${this.yol}/contents/${path}?ref=${sha}`, { headers: h });
     if (!r.ok) throw new Error(`${path} okunamadı (${r.status})`);
     return r.text();
+  }
+
+  /* Caradar'dan gelen kullanıcı bildirimleri: bildirim/*.json (her bildirim ayrı dosya) */
+  async bildirimListe(treeSha) {
+    if (!this._agac) await this.agac(treeSha);
+    return this._agac.filter(e => e.type === "blob" && /^bildirim\/[^/]+\.json$/.test(e.path)).map(e => ({ path: e.path, sha: e.sha }));
+  }
+  async bildirimSil(path, sha) {
+    if (!this.cfg.token) throw new Error("Silmek için Ayarlar'dan GitHub anahtarı gir.");
+    await this.req("DELETE", `/repos/${this.yol}/contents/${path}`, { message: "Bildirim silindi: " + path.split("/").pop(), sha, branch: this.cfg.branch });
   }
 
     /* Caradar'a aktar: hedef klasörü verilen dosyalarla birebir aynı yap (fark olanlar yazılır, fazlalar silinir) */
@@ -75,14 +86,15 @@ export class Depo {
     // çakışma denetimi: yazacağımız dosyalar başka cihazdan değişmiş mi?
     const now = await this.agac(head.tree);
     const cakisan = [];
-    for (const p of files.keys()) if ((now.get(p) || null) !== (base.get(p) || null) && !p.endsWith("/meta.json")) cakisan.push(p);
+    for (const p of files.keys()) if ((now.get(p) || null) !== (base.get(p) || null) && !p.endsWith("/meta.json") && !p.startsWith("bildirim/")) cakisan.push(p);
+    const tum = new Set((this._agac || []).map(e => e.path));
     if (cakisan.length) { const e = new Error(`Bu karolar başka bir cihazdan değiştirilmiş: ${cakisan.map(p => p.split("/").pop()).join(", ")}. Haritayı yeniden yükle (değişikliklerin taslakta saklı kalır).`); e.conflict = true; throw e; }
     const tree = []; const shas = new Map(); let i = 0;
     const list = [...files.entries()];
     const work = async () => {
       while (i < list.length) {
         const [p, txt] = list[i++];
-        if (txt == null) { if (now.has(p)) tree.push({ path: p, mode: "100644", type: "blob", sha: null }); shas.set(p, null); continue; }
+        if (txt == null) { if (tum.has(p)) tree.push({ path: p, mode: "100644", type: "blob", sha: null }); shas.set(p, null); continue; }
         const b = await this.req("POST", `/repos/${this.yol}/git/blobs`, { content: txt, encoding: "utf-8" });
         tree.push({ path: p, mode: "100644", type: "blob", sha: b.sha }); shas.set(p, b.sha);
         ilerle && ilerle(shas.size, list.length);
@@ -107,6 +119,8 @@ export class YerelDepo {
   }
   async dosya(sha, path) { const r = await fetch("./" + path, { cache: "no-store" }); if (!r.ok) throw new Error(path + " okunamadı"); return r.text(); }
   async req() { throw new Error("Yerel modda GitHub kullanılmaz"); }
+  async bildirimListe() { return []; }
+  async bildirimSil() { }
   async yaz() { throw new Error("Yerel modda (?yerel) kaydedilmez. Adresten ?yerel kısmını kaldır."); }
 }
 

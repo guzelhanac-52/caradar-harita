@@ -95,6 +95,15 @@ Renk: `meta.json` → `alanRenk[t]` varsa o (kullanıcı editörde seçti), yoks
 **Kavşak alanı** (`t: "kavsak"`, v0.32): ortası açık büyük kavşağın (iki bölünmüş yolun kesiştiği kutu) içi. Ek alan `n`: köşelerin yol noktası kimlikleri (sırayla); `p` her zaman bu noktaların konumudur (kaydederken yazılır). Zemin alanlarıyla değil **yollarla birlikte** çizilir: yollar çizildikten sonra, kavşaktaki en büyük yolun (`bag` olmayan, en yüksek `sira`) dolgu renginde dolu çokgen, kenarları da aynı renkte yol genişliğinde çizgi. Yalnız görünüştür, navigasyonu etkilemez. `alanRenk`'te rengi yoktur.
 İlk veri OSM'den bir kerelik alındı (`araclar/v29_alan.py`, yalnız dış sınırlar, ~2,5 m sadeleştirilmiş); sonrası elle düzenlenir.
 
+## Kullanıcı bildirimleri (`bildirim/`, haritanın dışında)
+Caradar'da sürüşte "uyarı ekle"ye basılınca harita değişmez; bildirim **caradar-harita** deposunun kökündeki `bildirim/` klasörüne **tek dosya** olarak yazılır, editörde "Bildirimler" listesine düşer. Kullanıcı bakıp **Ekle** (en yakın yola uyarı olur; harita Kaydet'lenince bildirim dosyası silinir) ya da **Sil** der.
+Dosya adı: `bildirim/{zaman}-{rastgele}.json`, ör. `bildirim/20261216T083012Z-k3f9.json` (her bildirim ayrı dosya: aynı anda gelenler çakışmaz).
+```json
+{ "bicim": "caradar-bildirim", "surum": 1, "t": "pts", "lat": 39.92081, "lon": 32.85412,
+  "yon": 87, "hiz": 70, "zaman": "2026-12-16T08:30:12Z", "not": "sağ şeritte" }
+```
+`t`: uyarı türü (uyarılardaki anahtarlar), `lat`/`lon`: aracın o anki konumu, `yon`: aracın gidiş yönü (derece, kuzey=0; isteğe bağlı, editör tek yönlü yolları ve uyarının yönünü buna göre seçer), `hiz`: (isteğe bağlı) radar/ortalama hız için sınır, `not`: (isteğe bağlı) kısa açıklama. Uyumluluk kuralları burada da geçerli.
+
 ## Okuma (Caradar için)
 En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;
 sonra `https://raw.githubusercontent.com/guzelhanac-52/caradar/{sha}/harita/meta.json` ve `.../harita/karo/{k}.json`.

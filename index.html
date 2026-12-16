@@ -37,6 +37,7 @@
   <symbol id="i-ters" viewBox="0 0 20 20"><path d="M3 7h13m-3-3 3 3-3 3M17 13H4m3-3-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-birlestir" viewBox="0 0 20 20"><path d="M2 6h6l4 4-4 4H2M12 10h6" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
   <symbol id="i-aktar" viewBox="0 0 20 20"><path d="M3 10h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 3h5v14h-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-zil" viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-5 5v3.2L3.3 14h13.4L15 10.7V7.5a5 5 0 0 0-5-5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 16.2a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
   <symbol id="i-alan" viewBox="0 0 20 20"><path d="M3 6l6-3.5 8 3-1.5 9.5L6 17.5 2.5 12z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-nesne" viewBox="0 0 20 20"><path d="M10 1.5a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="7.5" r="2.2"/></symbol>
   <symbol id="i-kaydet" viewBox="0 0 20 20"><path d="M3 3h11l3 3v11H3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 3v5h7V3M6 17v-5h8v5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -91,6 +92,7 @@
       </div>
       <div class="kgrp">
         <button data-pane="pArka" title="Arka plan (B)"><svg><use href="#i-katman"/></svg></button>
+        <button data-pane="pBildirim" id="cBildirim" title="Caradar'dan gelen bildirimler (N)"><svg><use href="#i-zil"/></svg><span class="rozet" id="bildirimSay" hidden>0</span></button>
         <button data-pane="pVeri" title="Harita verisi (F)"><svg><use href="#i-veri"/></svg></button>
         <button data-pane="pAyar" title="GitHub ayarları"><svg><use href="#i-ayar"/></svg></button>
         <button data-pane="pYardim" title="Yardım (H)"><svg><use href="#i-yardim"/></svg></button>
@@ -126,6 +128,14 @@
             <button class="btn" id="ofsetSifir">Sıfırla</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pBildirim" hidden>
+      <div class="pane-bas"><h2>Bildirimler</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
+      <div class="pane-ic">
+        <p class="not">Caradar'da sürüş sırasında "uyarı ekle"ye basınca harita değişmez, bildirim buraya düşer. Bak, doğruysa <b>Ekle</b> (en yakın yola uyarı olarak eklenir, sonra düzenleyebilirsin), değilse <b>Sil</b>.</p>
+        <ul class="liste bildirimler" id="bildirimListe"></ul>
       </div>
     </section>
 
@@ -183,6 +193,7 @@
           <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Geri al / yinele</td></tr>
           <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Kaydet</td></tr>
           <tr><td><kbd>B</kbd> <kbd>F</kbd> <kbd>H</kbd></td><td>Arka plan / veri / yardım paneli</td></tr>
+          <tr><td><kbd>N</kbd></td><td>Caradar'dan gelen bildirimler</td></tr>
           <tr><td><kbd>W</kbd></td><td>Tel kafes görünümü</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Bitir / seçimi kaldır</td></tr>
         </table>

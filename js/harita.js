@@ -440,6 +440,16 @@ export class Harita {
     return out;
   }
   drawOverlay(c) {
+    // Caradar'dan gelen bildirimler: mor halka + ünlem, araç yönünde ok
+    this._bil = [];
+    for (const b of this.st.bildirimler || []) {
+      const x = this.sx(mx(b.lon)), y = this.sy(my(b.lat)); if (x < -30 || y < -30 || x > this.w + 30 || y > this.h + 30) continue;
+      const sec = this.st.bildirimSec === b.path, r = sec ? 15 : 12;
+      if (b.yon != null) { const a = (b.yon - 90) * Math.PI / 180; c.beginPath(); c.moveTo(x + Math.cos(a) * (r + 12), y + Math.sin(a) * (r + 12)); c.lineTo(x + Math.cos(a + 0.5) * r, y + Math.sin(a + 0.5) * r); c.lineTo(x + Math.cos(a - 0.5) * r, y + Math.sin(a - 0.5) * r); c.closePath(); c.fillStyle = "#7b2ff7"; c.fill(); }
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = "#7b2ff7"; c.fill(); c.lineWidth = sec ? 4 : 2.5; c.strokeStyle = "#fff"; c.stroke();
+      c.fillStyle = "#fff"; c.font = `bold ${sec ? 17 : 14}px system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("!", x, y + 1);
+      this._bil.push([x, y, b.path]);
+    }
     const st = this.st;
     // çizim modunda imleçe giden kesikli çizgi
     if (st.preview) {
@@ -528,6 +538,7 @@ export class Harita {
   /* ---------- isabet testi ---------- */
   hit(px, py, o = {}) {
     const tol = o.tol || 8, z = this.z, st = this.st;
+    for (const [x, y, path] of this._bil || []) if (Math.hypot(x - px, y - py) < tol + 10) return { k: "bildirim", path };
     // seçili alanın köşe / köşe ekleme tutamakları her şeyden önce
     if (o.alan !== false) {
       for (const [x, y, i] of this._akose || []) if (Math.hypot(x - px, y - py) < tol + 3) return { k: "akose", i };
