@@ -398,12 +398,12 @@ export class Harita {
       }
     }
   }
-  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? poiSvg(NESNE[p.t], p.lg, p.s) : signMini(p); }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? poiSvg(NESNE[p.t], null, p.s) : signMini(p); }
   visiblePoints() {
     const z = this.z; if (z < 13) return [];
     const m = 30 / this.scale;
     return this.v.pointsIn(this.wx(0) - m, this.wy(0) - m, this.wx(this.w) + m, this.wy(this.h) + m).filter(p =>
-      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : p.k === "o" ? this.goster.nesne !== false && (z >= (NESNE[p.t]?.z ?? 16) || p.id === this.st.selPoint) : this.goster.tabela);
+      p.k === "u" ? this.goster.uyari && (p.t !== "isik" || (this.goster.isik && z >= 16)) && (z >= 14 || p.t === "radar") : p.k === "o" ? this.goster.nesne !== false && (z >= Math.min(NESNE[p.t]?.z ?? 16, 16) || p.id === this.st.selPoint) : this.goster.tabela);
   }
   drawPoints(c) {
     const st = this.st, z = this.z; let pts = this.visiblePoints();

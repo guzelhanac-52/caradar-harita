@@ -5,7 +5,7 @@ import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.40";
+const SURUM = "v0.41";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -59,7 +59,8 @@ function syncState() {
 function select(s, opt = {}) {
   if (s && !v.e.has(s.id)) s = null;
   const changed = JSON.stringify(s) !== JSON.stringify(sel);
-  sel = s; if (changed) { nkat = null; turAcik = !!opt.turAc; ayriOk = false; donusGel = null; }
+  if (changed && poiYeni != null && sel && sel.id === poiYeni) { const id = poiYeni; poiYeni = null; if (v.e.has(id)) edit("POI eklenmedi", () => v.remove(id)); }
+  sel = s; if (changed) { poiF = null; poiAcik = null; turAcik = !!opt.turAc; ayriOk = false; donusGel = null; }
   closeMenu(); syncState(); renderSide(); if (changed && narrow()) sheet(s ? "acik" : "kapali");
 }
 function validateSel() { if (sel && !v.e.has(sel.id)) sel = null; }
@@ -245,9 +246,10 @@ function placeObject(x, y) {
   const keys = Object.keys(NESNE); if (!keys.length) { setMode("gez"); return; }
   if (H.z < 15) { toast("Eklemek için yakınlaştır"); return; }
   const l = H.ll(x, y), id = v.newId(), last = store.get("sonTur", null);
-  edit("POI eklendi", () => v.put({ id, k: "o", t: NESNE[last] ? last : keys[0], lat: r6(l.lat), lon: r6(l.lon) }));
-  setMode("gez"); select({ k: "o", id });
-  setTimeout(() => { const i = document.querySelector('[data-k="ad"]'); i && i.focus(); }, 50);
+  edit("POI eklendi", () => v.put({ id, k: "o", t: NESNE[last] ? last : "diger", lat: r6(l.lat), lon: r6(l.lon) }));
+  setMode("gez"); select({ k: "o", id }); poiYeni = id;
+  // yeni yer: tür önceki eklenenden (yoksa seçilsin)
+  poiF = { id, t: NESNE[last] ? last : null, ad: "", s: null, kat: NESNE[last] ? NESNE[last].kat : null }; poiAcik = NESNE[last] ? null : "kat"; renderSide();
 }
 /* ---------- zemin alanları ---------- */
 function alanTik(x, y) {
@@ -315,24 +317,37 @@ function sideAlan(a) {
     <div class="kunye">${a.p.length} köşe · ${m2 >= 10000 ? (m2 / 10000).toFixed(1).replace(".", ",") + " hektar" : Math.round(m2).toLocaleString("tr") + " m²"} · #${a.id}<br>Renkleri değiştirmek için: Harita verisi (F) → Zemin renkleri</div>
   </div>`;
 }
-let nkat = null; // POI panelinde açık kategori (seçim değişince sıfırlanır)
+/* POI paneli bir form: seçimler önce taslakta (poiF) durur, "Kaydet" ile haritaya geçer; X (ya da Esc) kaydetmeden çıkar.
+   Yeni eklenen POI hiç kaydedilmeden çıkılırsa haritadan kalkar. Logo ve renk türden gelir (sabit). */
+let poiF = null, poiAcik = null, poiYeni = null;
+const katSatir = k => `<span class="renk" style="background:${esc(k.renk)}"></span>${esc(k.ad)}`;
+const turSatir = t => `<img alt="" src="${svgData(poiSvg(t))}">${esc(t.ad)}`;
 function sideObject(o) {
-  const t = NESNE[o.t], lg = o.lg || (t && t.lg);
-  // önce ana kategori, sonra o kategorinin türleri
-  const kat = (nkat && KATEGORI[nkat]) ? nkat : (t && t.kat) || "diger";
-  const sahip = t && t.so ? `<div class="alan">İşletme</div><div class="secim">${[["", "Devlet / belirtilmemiş"], ["o", SAHIP.o]].concat(t.so.includes("v") ? [["v", SAHIP.v]] : []).map(([k, a]) => `<button data-sahip="${k || "-"}" class="${(o.s || "") === k ? "sec" : ""}">${esc(a)}</button>`).join("")}</div>` : "";
-  return head(o.ad || (t ? t.ad : "POI"), `<img class="ikon" alt="" src="${svgData(poiSvg(t, o.lg, o.s))}">`) + `<div class="yan-ic">
-    <div class="alan">Kategori</div>
-    <div class="kategoriler">${kategoriListesi().map(k => `<button data-nkat="${esc(k.id)}" class="${k.id === kat ? "sec" : ""}" style="--kr:${esc(k.renk)}">${esc(k.ad)}</button>`).join("")}</div>
-    <div class="alan">Tür</div>
-    <div class="turler">${nesneListesi().filter(tt => tt.kat === kat).map(tt => `<button data-nt="${esc(tt.id)}" class="${tt.id === o.t ? "sec" : ""}"><img alt="" src="${svgData(poiSvg(tt))}">${esc(tt.ad)}</button>`).join("")}</div>
+  if (!poiF || poiF.id !== o.id) poiF = { id: o.id, t: NESNE[o.t] ? o.t : null, ad: o.ad || "", s: o.s || null, kat: NESNE[o.t] ? NESNE[o.t].kat : null };
+  const f = poiF, t = f.t && NESNE[f.t], K = f.kat && KATEGORI[f.kat];
+  const katL = kategoriListesi(), turL = f.kat ? nesneListesi().filter(x => x.kat === f.kat) : [];
+  const sahip = t && t.so ? `<div class="alan">İşletme</div><div class="secim">${[["", "Devlet / belirtilmemiş"], ["o", SAHIP.o]].concat(t.so.includes("v") ? [["v", SAHIP.v]] : []).map(([k, a]) => `<button data-fsahip="${k || "-"}" class="${(f.s || "") === k ? "sec" : ""}">${esc(a)}</button>`).join("")}</div>` : "";
+  return head(f.ad || (t ? t.ad : "Yeni yer"), `<img class="ikon" alt="" src="${svgData(poiSvg(t, null, f.s))}">`) + `<div class="yan-ic poi-form">
+    <div class="alan">Ana kategori</div>
+    <button class="acilir ${poiAcik === "kat" ? "acik" : ""}" data-pac="kat">${K ? katSatir(K) : "<span class=\"bos\">Seç</span>"}<svg><use href="#i-asagi"/></svg></button>
+    ${poiAcik === "kat" ? `<div class="acilir-liste">${katL.map(k => `<button data-fkat="${esc(k.id)}" class="${k.id === f.kat ? "sec" : ""}">${katSatir(k)}</button>`).join("")}</div>` : ""}
+    <div class="alan">Alt kategori</div>
+    <button class="acilir ${poiAcik === "tur" ? "acik" : ""}" data-pac="tur" ${f.kat ? "" : "disabled"}>${t ? turSatir(Object.assign({ id: f.t }, t)) : `<span class="bos">${f.kat ? "Seç" : "Önce ana kategoriyi seç"}</span>`}<svg><use href="#i-asagi"/></svg></button>
+    ${poiAcik === "tur" ? `<div class="acilir-liste">${turL.map(x => `<button data-ftur="${esc(x.id)}" class="${x.id === f.t ? "sec" : ""}">${turSatir(x)}</button>`).join("")}</div>` : ""}
     ${sahip}
-    <div class="alan">Logo</div>
-    <div class="logolar">${Object.entries(LOGO).map(([k, L]) => `<button data-lg="${k}" class="${k === lg ? "sec" : ""}" title="${esc(L.ad)}"><img alt="" src="${svgData(poiSvg(t, k))}"></button>`).join("")}</div>
-    <label class="alan">Ad<input type="text" data-k="ad" value="${esc(o.ad || "")}" placeholder="ör. Şehir Hastanesi"></label>
-    ${opsHtml()}
+    <label class="alan">Ad <small>(isteğe bağlı)</small><input type="text" data-f="ad" value="${esc(f.ad)}" placeholder="ör. Şehir Hastanesi"></label>
+    <button class="btn pri genis" data-act="poikaydet">Kaydet</button>
+    ${poiYeni === o.id ? "" : opsHtml()}
     <div class="kunye">Sürükleyerek taşı. ${o.lat.toFixed(6)}, ${o.lon.toFixed(6)} · #${o.id}</div>
   </div>`;
+}
+function poiKaydet() {
+  const f = poiF, e0 = f && v.e.get(f.id); if (!e0) return;
+  if (!f.t) { toast("Alt kategoriyi seç", true); poiAcik = f.kat ? "tur" : "kat"; return renderSide(); }
+  const so = NESNE[f.t].so || "", s = f.s && so.includes(f.s === "v" ? "v" : "o") ? f.s : null;
+  poiYeni = null; store.set("sonTur", f.t);
+  setPoint(e0.id, { t: f.t, ad: f.ad.trim() || null, s, lg: null }, "POI kaydedildi");
+  select(null); toast("Yer kaydedildi. Haritayı depoya yazmak için üstteki Kaydet.");
 }
 // konuma en yakın yol parçasının yönü (derece)
 function roadBearing(lat, lon, ters) {
@@ -919,10 +934,11 @@ function bindSide(el) {
     if ("bitissec" in d) { if (H.z < 15) { toast("Önce yakınlaştır"); return; } const id = e0.id; setMode("esle"); esle = { id }; toast("Bitişin yerine tıkla (Esc: vazgeç)"); return; }
     if ("gidis" in d) { const g = gidisAci(e0.d, anaYol(e0.d)); if (g != null) setPoint(e0.id, { yon: g }, "Yön değişti"); return; }
     if (d.pyon) { const w = anaYol(e0.d), a = w ? yolAci(e0.d, w) : null; const y = d.pyon === "iki" ? null : a == null ? e0.yon : d.pyon === "ab" ? a : (a + 180) % 360; setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
-    if (d.nkat) { nkat = d.nkat; return renderSide(); }
-    if (d.sahip) { setPoint(e0.id, { s: d.sahip === "-" ? null : d.sahip }, "İşletme değişti"); return; }
-    if (d.nt) { const so = NESNE[d.nt] && NESNE[d.nt].so; const patch = { t: d.nt, lg: null }; if (!so || (e0.s === "v" && !so.includes("v"))) patch.s = null; setPoint(e0.id, patch, "POI türü değişti"); store.set("sonTur", d.nt); return; }
-    if (d.lg) { setPoint(e0.id, { lg: d.lg === NESNE[e0.t]?.lg ? null : d.lg }, "POI logosu değişti"); return; }
+    if (d.pac && poiF) { poiAcik = poiAcik === d.pac ? null : d.pac; return renderSide(); }
+    if (d.fkat && poiF) { if (poiF.kat !== d.fkat) { poiF.kat = d.fkat; poiF.t = null; } poiAcik = "tur"; return renderSide(); }
+    if (d.ftur && poiF) { poiF.t = d.ftur; const so = NESNE[d.ftur].so || ""; if (poiF.s && !so.includes(poiF.s)) poiF.s = null; poiAcik = null; return renderSide(); }
+    if (d.fsahip && poiF) { poiF.s = d.fsahip === "-" ? null : d.fsahip; return renderSide(); }
+    if (d.act === "poikaydet") return poiKaydet();
     if (d.tur) { const nw = clone(e0); nw.tg.tur = d.tur; edit("Yol türü değişti", () => v.put(nw)); turAcik = false; return renderSide(); }
     if (d.adim) { const [k, s] = d.adim.split(","); const cur = e0.tg[k] || (k === "hiz" ? 50 : k === "serit" ? 1 : 6); let nv = Math.round((cur + +s) * 10) / 10; if (nv <= 0) nv = null; setTag(e0.id, k, nv); return; }
     if (d.hiz != null) { setTag(e0.id, "hiz", d.hiz ? +d.hiz : null); return; }
@@ -955,6 +971,8 @@ function bindSide(el) {
     if (d.satirsil != null) { const r = signRows(e0); r.splice(+d.satirsil, 1); if (!r.length) r.push({ t: "", a: "u" }); setPoint(e0.id, { r }, "Tabela satırı silindi"); return; }
     if (d.act === "satirekle") { const r = signRows(e0); r.push({ t: "", a: r[r.length - 1]?.a || "u" }); setPoint(e0.id, { r }, "Tabela satırı eklendi"); setTimeout(() => { const ins = document.querySelectorAll(".tsatir input"); ins[ins.length - 1]?.focus(); }, 30); return; }
   };
+  el.oninput = e => { if (e.target.dataset.f === "ad" && poiF) poiF.ad = e.target.value; };
+  el.onkeydown = e => { if (e.key === "Enter" && e.target.dataset.f === "ad") { e.preventDefault(); poiKaydet(); } };
   el.onchange = e => {
     const t = e.target; const e0 = sel && v.e.get(sel.id); if (!e0) return;
     if ("ayriok" in t.dataset) {
