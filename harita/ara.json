@@ -5612,7 +5612,8 @@
 ["akaryakit",40.078574,32.613044,"Petrol Ofisi"],
 ["akaryakit",40.078829,32.965103,"Petrol Ofisi"],
 ["akaryakit",40.07969,32.964934,"BP"],
-["havalimani",39.942502,32.657093,""]
+["havalimani",39.942502,32.657093,""],
+["cop",39.942457,32.657074,""]
 ],
 "y":[
 ["Fatih Sultan Mehmet Bulvarı","sehirlerarasi",39.973492,32.661057],
