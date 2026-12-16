@@ -269,7 +269,7 @@ export class Veri {
       const y = t.y.map(e => { const o = { id: e.id, n: e.n }; for (const k of TAG_ORDER) if (e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; for (const k of Object.keys(e.tg).sort()) if (!(k in o) && e.tg[k] != null && e.tg[k] !== "") o[k] = e.tg[k]; return JSON.stringify(o); });
       // bilinen alanlar sabit sırada, sonra bu sürümün tanımadığı alanlar (ileride eklenenler) aynen korunur
       const u = t.u.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "d", "yon", "hiz", "a", "m", "tm", "not"])));
-      const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
+      const l = t.l.map(e => JSON.stringify(pick(Object.assign({}, e, { r: e.r && e.r.map(x => pick(x, ["t", "a", "z", "lg", "lv"])), hl: this._hl(e) }), ["id", "lat", "lon", "d", "yon", "h", "hl", "c", "r", "not"])));
       const o = t.o.map(e => JSON.stringify(pick(e, ["id", "t", "lat", "lon", "ad", "lg", "s", "not"])));
       const r = t.r.map(e => { const n = this.e.get(e.v); return JSON.stringify(pick(Object.assign({}, e, { lat: n.lat, lon: n.lon }), ["id", "a", "v", "b", "lat", "lon"])); });
       out.set(k, `{"n":[\n${n.join(",\n")}\n],"y":[\n${y.join(",\n")}\n],"u":[\n${u.join(",\n")}\n],"l":[\n${l.join(",\n")}\n]${o.length ? `,"o":[\n${o.join(",\n")}\n]` : ""}${r.length ? `,"r":[\n${r.join(",\n")}\n]` : ""}${t.a.length ? `,"a":[\n${t.a.map(e => JSON.stringify(pick(e, ["id", "t", "ad", "p", "n"]))).join(",\n")}\n]` : ""}}\n`);

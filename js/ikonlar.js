@@ -72,21 +72,30 @@ let _ctx = null;
 const yaziGen = (t, px) => { try { _ctx = _ctx || document.createElement("canvas").getContext("2d"); _ctx.font = `700 ${px}px Arial,Helvetica,sans-serif`; return _ctx.measureText(t).width; } catch (e) { return t.length * px * .62; } };
 // tüm satırların oku aynıysa gerçek tabeladaki gibi tek ok (altta); değilse her satırda kendi oku
 const tekOk = rows => rows.length > 0 && rows.every(r => (r.a || "u") === (rows[0].a || "u"));
+// tabela: satırlar levhalara bölünür (lv olan satır altta yeni bir levha başlatır, rengi lv)
 function signSvg(sg, wMin) {
-  const c = SGCOL[sg.c] || SGCOL.g, rows = (sg.r || []).filter(r => r && (r.t || r.lg)).slice(0, 6);
+  const rows = (sg.r || []).filter(r => r && (r.t || r.lg)).slice(0, 6);
   if (!rows.length) rows.push({ t: "?", a: "u" });
-  const H = 40, FS = 23, LG = 30, tek = tekOk(rows), ok = rows[0].a || "u";
+  const L = []; for (const r of rows) { if (!L.length || (r.lv && SGCOL[r.lv])) L.push({ c: L.length ? r.lv : sg.c, r: [] }); L[L.length - 1].r.push(r); }
+  const H = 40, FS = 23, LG = 30, ARA = 8;
   const rw = r => yaziGen(r.t || "", FS) + (r.z ? 14 : 0) + (r.lg ? LG + 10 : 0);
-  const w = Math.round(Math.max(wMin || 220, (tek ? 44 : 80) + Math.max(...rows.map(rw)))), h = rows.length * H + 12 + (tek ? 40 : 0);
-  const body = rows.map((r, i) => { const y = 6 + i * H + H / 2, right = r.a === "r" || r.a === "ur";
-    const z = r.z && SGCOL[r.z], tx = (tek ? 20 : right ? 16 : 52) + (z ? 7 : 0), tw = yaziGen(r.t || "", FS);
-    let o = tek ? "" : sgArrow(r.a, right ? w - 28 : 28, y, 26, c.fg);
-    if (z && r.t) o += `<rect x="${tx - 7}" y="${y - 15}" width="${tw + 14}" height="30" rx="3" fill="${z.bg}"${r.z === "w" || r.z === sg.c ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
-    if (r.t) o += `<text x="${tx}" y="${y + 8}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(r.t)}</text>`;
-    if (r.lg) o += logoSvg(r.lg, tx + (r.t ? tw + (z ? 7 : 0) + 10 : 0), y - LG / 2, LG);
-    return o; }).join("")
-    + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, 6 + rows.length * H + 20, 30, c.fg) : "");
-  return `<svg viewBox="0 0 ${w} ${h}" class="sign-sv"><rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="8" fill="${c.bg}" stroke="${sg.c === "w" ? "#111" : "#fff"}" stroke-width="3"/>${body}</svg>`;
+  for (const lv of L) lv.tek = L.length > 1 && lv.r.length === 1 ? false : tekOk(lv.r); // tek satırlı levhada ok yazının yanında
+  const w = Math.round(Math.max(wMin || 220, ...L.map(lv => (lv.tek ? 44 : 80) + Math.max(...lv.r.map(rw)))));
+  let y0 = 0, out = "";
+  for (const lv of L) {
+    const ck = SGCOL[lv.c] ? lv.c : "g", c = SGCOL[ck], tek = lv.tek, ok = lv.r[0].a || "u", h = lv.r.length * H + 12 + (tek ? 40 : 0);
+    out += `<rect x="1.5" y="${y0 + 1.5}" width="${w - 3}" height="${h - 3}" rx="8" fill="${c.bg}" stroke="${ck === "w" ? "#111" : "#fff"}" stroke-width="3"/>`;
+    out += lv.r.map((r, i) => { const y = y0 + 6 + i * H + H / 2, right = r.a === "r" || r.a === "ur";
+      const z = r.z && SGCOL[r.z], tx = (tek ? 20 : right ? 16 : 52) + (z ? 7 : 0), tw = yaziGen(r.t || "", FS);
+      let o = tek ? "" : sgArrow(r.a, right ? w - 28 : 28, y, 26, c.fg);
+      if (z && r.t) o += `<rect x="${tx - 7}" y="${y - 15}" width="${tw + 14}" height="30" rx="3" fill="${z.bg}"${r.z === "w" || r.z === ck ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
+      if (r.t) o += `<text x="${tx}" y="${y + 8}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(r.t)}</text>`;
+      if (r.lg) o += logoSvg(r.lg, tx + (r.t ? tw + (z ? 7 : 0) + 10 : 0), y - LG / 2, LG);
+      return o; }).join("")
+      + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, y0 + 6 + lv.r.length * H + 20, 30, c.fg) : "");
+    y0 += h + ARA;
+  }
+  return `<svg viewBox="0 0 ${w} ${y0 - ARA}" class="sign-sv">${out}</svg>`;
 }
 const signMini = sg => { const c = SGCOL[(sg && sg.c) || "g"] || SGCOL.g, r = (sg && sg.r && sg.r[0]) || { a: "u" };
   return `<svg viewBox="0 0 40 40"><rect x="1.5" y="5" width="37" height="30" rx="4" fill="${c.bg}" stroke="${sg && sg.c === "w" ? "#111" : "#fff"}" stroke-width="2"/>${sgArrow(r.a, 11, 20, 15, c.fg)}<path d="M20 15.5h13M20 20h11M20 24.5h13" stroke="${c.fg}" stroke-width="2.4" stroke-linecap="round"/></svg>`; };

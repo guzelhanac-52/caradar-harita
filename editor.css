@@ -324,3 +324,7 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .kollar.kavsak button.kapali { opacity: .5; background: #f3f3f3; }
 .kavsak-ozet { margin: 6px 0 4px; padding: 8px 10px; border-radius: 6px; background: #eef6ff; border: 1px solid #b9d4ff; font-size: 13px; line-height: 1.4; }
 .kollar.kavsak button.cik.sec .kolno { color: #2f9e44; }
+.zeminler.levha button.yok { font-size: 15px; }
+.levha-sat { flex-basis: 100%; display: flex; gap: 8px; align-items: center; }
+.levha-sat > span { min-width: 58px; }
+.levha-sat small { color: #888; }
