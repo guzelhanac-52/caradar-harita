@@ -131,3 +131,8 @@ değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; 
 - Her POI türünün bir ana kategorisi var (`kat`, `nesneKategorileri`). Eski tür anahtarları (hastane, okul, park…) aynen geçerli.
 - `o[].s` (isteğe bağlı): `"o"` özel, `"v"` vakıf. Yoksa devlet / belirtilmemiş. Simgenin sağ üstünde Ö / V rozeti.
 - Logo `"y:…"` ile başlıyorsa simgede o kısa yazı çizilir (ör. `"y:ATM"`).
+
+### Arama dizini: `harita/ara.json` (v0.40, ekleme)
+Caradar'daki arama bunu okur; editör her kayıtta `js/ara.js` → `araIndex` ile yeniden yazar (elle: `node araclar/ara_uret.mjs`).
+`{ "bicim": "caradar-ara", "surum": 1, "o": [[tür, enlem, boylam, ad, işletme?]], "y": [[ad, yol türü, enlem, boylam]] }`
+— `o`: bütün POI'ler; `y`: adı olan yollar (aynı ad ~2 km'lik gözde bir kez, yolun ortasındaki nokta).

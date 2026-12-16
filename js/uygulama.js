@@ -1,10 +1,11 @@
 /* Caradar ME Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg, mx, my, latOf, lonOf } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg, katalog } from "./harita.js";
+import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.39";
+const SURUM = "v0.40";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -1238,6 +1239,9 @@ async function doSave(mesaj) {
     const turDegisti = ["nesneTurleri", "nesneKategorileri", "uyariTurleri", "yolTurleri", "alanTurleri"].some(k => JSON.stringify(meta[k]) !== JSON.stringify(v.meta[k]));
     if (!files.size && !turDegisti) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
     files.set(`${P}/meta.json`, JSON.stringify(meta, null, 1) + "\n");
+    const karoSay = files.size - 1;
+    // Caradar'daki arama için dizin (içerik aynıysa Caradar yeniden indirmez)
+    if (karoSay) files.set(`${P}/ara.json`, araIndex(v));
     // işlenen (uyarıya çevrilmiş) bildirimleri depodan kaldır
     const biten = Object.entries(islenen).filter(([p, id]) => v.e.has(id)).map(([p]) => bildirimler.find(x => x.path === p)).filter(Boolean);
     for (const b of biten) { files.set(b.path, null); yuklu.base.set(b.path, b.sha); }
@@ -1247,7 +1251,7 @@ async function doSave(mesaj) {
     yuklu.hashes = newHashes; yuklu.sha = r.sha; v.meta = meta;
     for (const b of biten) { delete islenen[b.path]; bildirimler = bildirimler.filter(x => x !== b); } islenenKaydet(); bildirimGoster();
     v.resetBase(); await idb.del("taslak").catch(() => { });
-    closeModal(); toast(`Kaydedildi ✔ (${files.size - 1} karo). Caradar 1 dakika içinde alır.`);
+    closeModal(); toast(`Kaydedildi ✔ (${karoSay} karo). Caradar 1 dakika içinde alır.`);
   } catch (e) {
     console.error(e); delete m.dataset.kilit; durum(e.message); $("sIptal").disabled = false; $("sTamam").disabled = false;
     if (e.conflict) { $("sTamam").textContent = "Yeniden yükle"; $("sTamam").onclick = async () => { await saveDraft(); location.reload(); }; }
