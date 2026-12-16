@@ -4,7 +4,7 @@
    Bu alanların adını değiştirme; yeni çizim eklerken bunlar dışında bir şeye (DOM, uygulama) dayanma. */
 import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
 import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
-import { NESNE, poiSvg } from "./nesneler.js";
+import { NESNE, poiSvg, nesneListesi, kategoriListesi } from "./nesneler.js";
 import { ALAN, alanRenk } from "./alanlar.js";
 
 const EARTH = 40075016.686;
@@ -33,7 +33,9 @@ export const UYARI = {
 export const katalog = () => ({
   uyariTurleri: Object.entries(UYARI).map(([id, t]) => Object.assign({ id }, t, { svg: uyariSvg({ t: id }) })),
   yolTurleri: Object.entries(TUR).map(([id, t]) => Object.assign({ id }, t)),
-  alanTurleri: Object.entries(ALAN).map(([id, t]) => Object.assign({ id }, t))
+  alanTurleri: Object.entries(ALAN).map(([id, t]) => Object.assign({ id }, t)),
+  nesneTurleri: nesneListesi(),
+  nesneKategorileri: kategoriListesi()
 });
 export function uyariSvg(u) {
   if (u.t === "radar" || u.t === "seyyar") return u.hiz && u.t === "radar" ? radarIcon(u.hiz) : IC[u.t];
@@ -396,7 +398,7 @@ export class Harita {
       }
     }
   }
-  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? poiSvg(NESNE[p.t], p.lg) : signMini(p); }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? poiSvg(NESNE[p.t], p.lg, p.s) : signMini(p); }
   visiblePoints() {
     const z = this.z; if (z < 13) return [];
     const m = 30 / this.scale;

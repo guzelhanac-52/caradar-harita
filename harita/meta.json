@@ -122,102 +122,957 @@
  "ilkVeri": "OpenStreetMap katkıcıları (ODbL), 2026-12-10 tarihinde bir kez alındı",
  "nesneTurleri": [
   {
-   "id": "havalimani",
-   "ad": "Havalimanı",
-   "renk": "#1c7ed6",
-   "lg": "havalimani",
-   "z": 13
-  },
-  {
-   "id": "otogar",
-   "ad": "Otogar",
-   "renk": "#7048e8",
-   "lg": "otogar",
-   "z": 13
-  },
-  {
    "id": "hastane",
-   "ad": "Hastane",
-   "renk": "#e03131",
+   "kat": "saglik",
+   "ad": "Hastane (genel)",
    "lg": "hastane",
-   "z": 14
+   "z": 14,
+   "renk": "#e03131"
   },
   {
-   "id": "avm",
-   "ad": "AVM",
-   "renk": "#ae3ec9",
-   "lg": "avm",
-   "z": 14
+   "id": "devlethast",
+   "kat": "saglik",
+   "ad": "Devlet Hastanesi",
+   "lg": "hastane",
+   "z": 14,
+   "renk": "#e03131"
   },
   {
-   "id": "tren",
-   "ad": "Tren garı",
-   "renk": "#495057",
-   "lg": "tren",
-   "z": 14
+   "id": "sehirhast",
+   "kat": "saglik",
+   "ad": "Şehir Hastanesi",
+   "lg": "hastane",
+   "z": 13,
+   "renk": "#e03131"
   },
   {
-   "id": "metro",
-   "ad": "Metro / Ankaray",
-   "renk": "#c92a2a",
-   "lg": "metro",
-   "z": 15
+   "id": "egitimhast",
+   "kat": "saglik",
+   "ad": "Eğitim ve Araştırma Hastanesi",
+   "lg": "hastane",
+   "z": 14,
+   "renk": "#e03131"
   },
   {
-   "id": "akaryakit",
-   "ad": "Akaryakıt",
-   "renk": "#e8590c",
-   "lg": "akaryakit",
-   "z": 15
+   "id": "univhast",
+   "kat": "saglik",
+   "ad": "Üniversite Hastanesi",
+   "lg": "hastane",
+   "z": 14,
+   "renk": "#e03131"
   },
   {
-   "id": "polis",
-   "ad": "Polis / Jandarma",
-   "renk": "#364fc7",
-   "lg": "polis",
-   "z": 15
+   "id": "ozelhast",
+   "kat": "saglik",
+   "ad": "Özel Hastane",
+   "lg": "hastane",
+   "z": 14,
+   "renk": "#c2255c"
   },
   {
-   "id": "park",
-   "ad": "Park",
-   "renk": "#2f9e44",
-   "lg": "park",
-   "z": 15
-  },
-  {
-   "id": "okul",
-   "ad": "Okul",
-   "renk": "#f08c00",
-   "lg": "okul",
-   "z": 16
-  },
-  {
-   "id": "cami",
-   "ad": "Cami",
-   "renk": "#0b7285",
-   "lg": "cami",
-   "z": 16
+   "id": "tipmerkezi",
+   "kat": "saglik",
+   "ad": "Tıp Merkezi",
+   "lg": "arti",
+   "z": 16,
+   "renk": "#e03131"
   },
   {
    "id": "eczane",
+   "kat": "saglik",
    "ad": "Eczane",
-   "renk": "#d6336c",
    "lg": "eczane",
-   "z": 17
+   "z": 17,
+   "renk": "#d6336c"
+  },
+  {
+   "id": "asm",
+   "kat": "saglik",
+   "ad": "Aile Sağlığı Merkezi",
+   "lg": "kalp",
+   "z": 16,
+   "renk": "#e03131"
+  },
+  {
+   "id": "adsm",
+   "kat": "saglik",
+   "ad": "Ağız ve Diş Sağlığı Merkezi",
+   "lg": "dis",
+   "z": 16,
+   "renk": "#e03131"
+  },
+  {
+   "id": "diyaliz",
+   "kat": "saglik",
+   "ad": "Diyaliz Merkezi",
+   "lg": "damla",
+   "z": 16,
+   "so": "o",
+   "renk": "#e03131"
+  },
+  {
+   "id": "medikal",
+   "kat": "saglik",
+   "ad": "Medikal Cihaz Firması",
+   "lg": "arti",
+   "z": 17,
+   "renk": "#e03131"
+  },
+  {
+   "id": "okul",
+   "kat": "egitim",
+   "ad": "Okul (genel)",
+   "lg": "okul",
+   "z": 16,
+   "so": "o",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "anaokulu",
+   "kat": "egitim",
+   "ad": "Anaokulu",
+   "lg": "y:A",
+   "z": 16,
+   "so": "o",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "ilkokul",
+   "kat": "egitim",
+   "ad": "İlkokul",
+   "lg": "y:İ",
+   "z": 16,
+   "so": "o",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "ortaokul",
+   "kat": "egitim",
+   "ad": "Ortaokul",
+   "lg": "y:O",
+   "z": 16,
+   "so": "o",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "lise",
+   "kat": "egitim",
+   "ad": "Lise",
+   "lg": "y:L",
+   "z": 16,
+   "so": "o",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "universite",
+   "kat": "egitim",
+   "ad": "Üniversite",
+   "lg": "okul",
+   "z": 14,
+   "so": "v",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "fakulte",
+   "kat": "egitim",
+   "ad": "Fakülte",
+   "lg": "y:F",
+   "z": 15,
+   "so": "v",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "enstitu",
+   "kat": "egitim",
+   "ad": "Enstitü",
+   "lg": "y:E",
+   "z": 16,
+   "so": "v",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "dershane",
+   "kat": "egitim",
+   "ad": "Dershane / Kurs",
+   "lg": "y:D",
+   "z": 17,
+   "renk": "#f08c00"
+  },
+  {
+   "id": "kutuphane",
+   "kat": "egitim",
+   "ad": "Kütüphane",
+   "lg": "kitap",
+   "z": 16,
+   "renk": "#f08c00"
+  },
+  {
+   "id": "banka",
+   "kat": "finans",
+   "ad": "Banka",
+   "lg": "y:₺",
+   "z": 17,
+   "renk": "#2b8a3e"
+  },
+  {
+   "id": "atm",
+   "kat": "finans",
+   "ad": "ATM",
+   "lg": "y:ATM",
+   "z": 18,
+   "renk": "#2b8a3e"
+  },
+  {
+   "id": "doviz",
+   "kat": "finans",
+   "ad": "Döviz Bürosu",
+   "lg": "y:€$",
+   "z": 18,
+   "renk": "#2b8a3e"
+  },
+  {
+   "id": "sigorta",
+   "kat": "buro",
+   "ad": "Sigorta Acentesi",
+   "lg": "semsiye",
+   "z": 18,
+   "renk": "#5f3dc4"
+  },
+  {
+   "id": "smmm",
+   "kat": "buro",
+   "ad": "SMMM Bürosu",
+   "lg": "hesap",
+   "z": 18,
+   "renk": "#5f3dc4"
+  },
+  {
+   "id": "ymm",
+   "kat": "buro",
+   "ad": "YMM Bürosu",
+   "lg": "hesap",
+   "z": 18,
+   "renk": "#5f3dc4"
+  },
+  {
+   "id": "noter",
+   "kat": "buro",
+   "ad": "Noter",
+   "lg": "belge",
+   "z": 17,
+   "renk": "#5f3dc4"
+  },
+  {
+   "id": "avukat",
+   "kat": "buro",
+   "ad": "Avukatlık Bürosu",
+   "lg": "terazi",
+   "z": 18,
+   "renk": "#5f3dc4"
+  },
+  {
+   "id": "valilik",
+   "kat": "devlet",
+   "ad": "Valilik",
+   "lg": "kurum",
+   "z": 15,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "kaymakamlik",
+   "kat": "devlet",
+   "ad": "Kaymakamlık",
+   "lg": "kurum",
+   "z": 15,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "belediye",
+   "kat": "devlet",
+   "ad": "Belediye",
+   "lg": "kurum",
+   "z": 15,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "belhizmet",
+   "kat": "devlet",
+   "ad": "Belediye Hizmet Binası",
+   "lg": "kurum",
+   "z": 16,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "bakanlik",
+   "kat": "devlet",
+   "ad": "Bakanlık",
+   "lg": "kurum",
+   "z": 15,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "bakanlikek",
+   "kat": "devlet",
+   "ad": "Bakanlık Ek Binası",
+   "lg": "kurum",
+   "z": 16,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "bakanliktasra",
+   "kat": "devlet",
+   "ad": "Bakanlık Taşra Teşkilatı",
+   "lg": "kurum",
+   "z": 16,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "adliye",
+   "kat": "devlet",
+   "ad": "Adliye",
+   "lg": "terazi",
+   "z": 15,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "nufus",
+   "kat": "devlet",
+   "ad": "Nüfus Müdürlüğü",
+   "lg": "belge",
+   "z": 16,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "vergi",
+   "kat": "devlet",
+   "ad": "Vergi Dairesi",
+   "lg": "hesap",
+   "z": 16,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "sgk",
+   "kat": "devlet",
+   "ad": "SGK",
+   "lg": "y:SGK",
+   "z": 16,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "ptt",
+   "kat": "devlet",
+   "ad": "PTT",
+   "lg": "y:PTT",
+   "z": 16,
+   "renk": "#e6a700"
+  },
+  {
+   "id": "muhtarlik",
+   "kat": "devlet",
+   "ad": "Muhtarlık",
+   "lg": "y:M",
+   "z": 17,
+   "renk": "#1864ab"
+  },
+  {
+   "id": "cami",
+   "kat": "din",
+   "ad": "Cami",
+   "lg": "cami",
+   "z": 16,
+   "renk": "#0b7285"
+  },
+  {
+   "id": "mescit",
+   "kat": "din",
+   "ad": "Mescit",
+   "lg": "cami",
+   "z": 17,
+   "renk": "#0b7285"
+  },
+  {
+   "id": "sadirvan",
+   "kat": "din",
+   "ad": "Şadırvan",
+   "lg": "damla",
+   "z": 18,
+   "renk": "#0b7285"
+  },
+  {
+   "id": "kurankursu",
+   "kat": "din",
+   "ad": "Kuran Kursu",
+   "lg": "kitap",
+   "z": 17,
+   "renk": "#0b7285"
+  },
+  {
+   "id": "kilise",
+   "kat": "din",
+   "ad": "Kilise",
+   "lg": "hac",
+   "z": 16,
+   "renk": "#0b7285"
+  },
+  {
+   "id": "stadyum",
+   "kat": "spor",
+   "ad": "Futbol Stadyumu",
+   "lg": "top",
+   "z": 14,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "sporsalonu",
+   "kat": "spor",
+   "ad": "Kapalı Spor Salonu",
+   "lg": "basket",
+   "z": 15,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "tenis",
+   "kat": "spor",
+   "ad": "Tenis Kortu",
+   "lg": "tenis",
+   "z": 17,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "halisaha",
+   "kat": "spor",
+   "ad": "Halısaha",
+   "lg": "top",
+   "z": 17,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "basketbol",
+   "kat": "spor",
+   "ad": "Basketbol Sahası",
+   "lg": "basket",
+   "z": 17,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "havuz",
+   "kat": "spor",
+   "ad": "Yüzme Havuzu",
+   "lg": "havuz",
+   "z": 16,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "fitness",
+   "kat": "spor",
+   "ad": "Fitness Salonu",
+   "lg": "dambil",
+   "z": 17,
+   "renk": "#0ca678"
+  },
+  {
+   "id": "muze",
+   "kat": "kultur",
+   "ad": "Müze",
+   "lg": "kurum",
+   "z": 15,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "anit",
+   "kat": "kultur",
+   "ad": "Anıt",
+   "lg": "anit",
+   "z": 15,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "heykel",
+   "kat": "kultur",
+   "ad": "Heykel",
+   "lg": "heykel",
+   "z": 17,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "sinema",
+   "kat": "kultur",
+   "ad": "Sinema",
+   "lg": "film",
+   "z": 16,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "tiyatro",
+   "kat": "kultur",
+   "ad": "Tiyatro",
+   "lg": "maske",
+   "z": 16,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "gosteri",
+   "kat": "kultur",
+   "ad": "Gösteri Merkezi",
+   "lg": "maske",
+   "z": 15,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "galeri",
+   "kat": "kultur",
+   "ad": "Sanat Galerisi",
+   "lg": "tablo",
+   "z": 17,
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "otel",
+   "kat": "konaklama",
+   "ad": "Otel",
+   "lg": "otel",
+   "z": 16,
+   "renk": "#1098ad"
+  },
+  {
+   "id": "hostel",
+   "kat": "konaklama",
+   "ad": "Hostel",
+   "lg": "otel",
+   "z": 17,
+   "renk": "#1098ad"
+  },
+  {
+   "id": "apart",
+   "kat": "konaklama",
+   "ad": "Apart / Pansiyon",
+   "lg": "otel",
+   "z": 17,
+   "renk": "#1098ad"
+  },
+  {
+   "id": "park",
+   "kat": "doga",
+   "ad": "Park",
+   "lg": "park",
+   "z": 15,
+   "renk": "#2f9e44"
+  },
+  {
+   "id": "cocukpark",
+   "kat": "doga",
+   "ad": "Çocuk Parkı",
+   "lg": "salincak",
+   "z": 17,
+   "renk": "#2f9e44"
+  },
+  {
+   "id": "orman",
+   "kat": "doga",
+   "ad": "Orman",
+   "lg": "orman",
+   "z": 13,
+   "renk": "#2f9e44"
+  },
+  {
+   "id": "millipark",
+   "kat": "doga",
+   "ad": "Milli Park",
+   "lg": "orman",
+   "z": 12,
+   "renk": "#2f9e44"
+  },
+  {
+   "id": "cop",
+   "kat": "cevre",
+   "ad": "Çöp Tenekesi / Konteyner",
+   "lg": "cop",
+   "z": 19,
+   "renk": "#6c757d"
+  },
+  {
+   "id": "copluk",
+   "kat": "cevre",
+   "ad": "Çöplük",
+   "lg": "cop",
+   "z": 15,
+   "renk": "#6c757d"
+  },
+  {
+   "id": "mezarlik",
+   "kat": "cevre",
+   "ad": "Mezarlık",
+   "lg": "mezar",
+   "z": 15,
+   "renk": "#6c757d"
+  },
+  {
+   "id": "avm",
+   "kat": "alisveris",
+   "ad": "AVM",
+   "lg": "avm",
+   "z": 14,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "bufe",
+   "kat": "alisveris",
+   "ad": "Büfe",
+   "lg": "y:B",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "bakkal",
+   "kat": "alisveris",
+   "ad": "Bakkal",
+   "lg": "market",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "minimarket",
+   "kat": "alisveris",
+   "ad": "Mini Market",
+   "lg": "market",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "supermarket",
+   "kat": "alisveris",
+   "ad": "Süpermarket",
+   "lg": "market",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "hipermarket",
+   "kat": "alisveris",
+   "ad": "Hipermarket",
+   "lg": "market",
+   "z": 15,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "manav",
+   "kat": "alisveris",
+   "ad": "Manav",
+   "lg": "elma",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "kasap",
+   "kat": "alisveris",
+   "ad": "Kasap",
+   "lg": "et",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "yapimarket",
+   "kat": "alisveris",
+   "ad": "Yapı Market",
+   "lg": "cekic",
+   "z": 16,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "elektronik",
+   "kat": "alisveris",
+   "ad": "Elektronik Eşya Mağazası",
+   "lg": "ekran",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "giyim",
+   "kat": "alisveris",
+   "ad": "Giyim Mağazası",
+   "lg": "giysi",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "sporgiyim",
+   "kat": "alisveris",
+   "ad": "Spor Giyim Mağazası",
+   "lg": "giysi",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "ayakkabi",
+   "kat": "alisveris",
+   "ad": "Ayakkabı Mağazası",
+   "lg": "ayakkabi",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "kuyumcu",
+   "kat": "alisveris",
+   "ad": "Kuyumcu",
+   "lg": "elmas",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "kirtasiye",
+   "kat": "alisveris",
+   "ad": "Kırtasiye",
+   "lg": "kalem",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "kitapci",
+   "kat": "alisveris",
+   "ad": "Kitapçı",
+   "lg": "kitap",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "sahaf",
+   "kat": "alisveris",
+   "ad": "Sahaf",
+   "lg": "kitap",
+   "z": 18,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "mobilya",
+   "kat": "alisveris",
+   "ad": "Mobilya Mağazası",
+   "lg": "koltuk",
+   "z": 17,
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "restoran",
+   "kat": "yemek",
+   "ad": "Restoran",
+   "lg": "yemek",
+   "z": 17,
+   "renk": "#f76707"
+  },
+  {
+   "id": "kafe",
+   "kat": "yemek",
+   "ad": "Kafe",
+   "lg": "fincan",
+   "z": 17,
+   "renk": "#f76707"
+  },
+  {
+   "id": "fastfood",
+   "kat": "yemek",
+   "ad": "Fast Food",
+   "lg": "burger",
+   "z": 17,
+   "renk": "#f76707"
+  },
+  {
+   "id": "pastane",
+   "kat": "yemek",
+   "ad": "Pastane",
+   "lg": "pasta",
+   "z": 17,
+   "renk": "#f76707"
+  },
+  {
+   "id": "firin",
+   "kat": "yemek",
+   "ad": "Fırın",
+   "lg": "ekmek",
+   "z": 17,
+   "renk": "#f76707"
+  },
+  {
+   "id": "havalimani",
+   "kat": "ulasim",
+   "ad": "Havalimanı",
+   "lg": "havalimani",
+   "z": 13,
+   "renk": "#1c7ed6"
+  },
+  {
+   "id": "otogar",
+   "kat": "ulasim",
+   "ad": "Otogar",
+   "lg": "otogar",
+   "z": 13,
+   "renk": "#7048e8"
+  },
+  {
+   "id": "tren",
+   "kat": "ulasim",
+   "ad": "Tren garı",
+   "lg": "tren",
+   "z": 14,
+   "renk": "#495057"
+  },
+  {
+   "id": "metro",
+   "kat": "ulasim",
+   "ad": "Metro / Ankaray",
+   "lg": "metro",
+   "z": 15,
+   "renk": "#c92a2a"
+  },
+  {
+   "id": "durak",
+   "kat": "ulasim",
+   "ad": "Otobüs / Dolmuş Durağı",
+   "lg": "otogar",
+   "z": 17,
+   "renk": "#7048e8"
+  },
+  {
+   "id": "taksi",
+   "kat": "ulasim",
+   "ad": "Taksi Durağı",
+   "lg": "y:TAKSİ",
+   "z": 17,
+   "renk": "#e6a700"
+  },
+  {
+   "id": "akaryakit",
+   "kat": "arac",
+   "ad": "Akaryakıt",
+   "lg": "akaryakit",
+   "z": 15,
+   "renk": "#e8590c"
+  },
+  {
+   "id": "lpg",
+   "kat": "arac",
+   "ad": "LPG / Otogaz",
+   "lg": "y:LPG",
+   "z": 16,
+   "renk": "#e8590c"
+  },
+  {
+   "id": "sarj",
+   "kat": "arac",
+   "ad": "Elektrikli Şarj İstasyonu",
+   "lg": "simsek",
+   "z": 16,
+   "renk": "#0c8599"
   },
   {
    "id": "otopark",
+   "kat": "arac",
    "ad": "Otopark",
-   "renk": "#1d5bb8",
    "lg": "otopark",
-   "z": 17
+   "z": 17,
+   "renk": "#1d5bb8"
+  },
+  {
+   "id": "servis",
+   "kat": "arac",
+   "ad": "Oto Servis",
+   "lg": "anahtar",
+   "z": 17,
+   "renk": "#e8590c"
+  },
+  {
+   "id": "lastik",
+   "kat": "arac",
+   "ad": "Lastikçi",
+   "lg": "lastik",
+   "z": 17,
+   "renk": "#e8590c"
+  },
+  {
+   "id": "yikama",
+   "kat": "arac",
+   "ad": "Oto Yıkama",
+   "lg": "yikama",
+   "z": 17,
+   "renk": "#e8590c"
+  },
+  {
+   "id": "muayene",
+   "kat": "arac",
+   "ad": "Araç Muayene İstasyonu",
+   "lg": "araba",
+   "z": 15,
+   "renk": "#e8590c"
+  },
+  {
+   "id": "polis",
+   "kat": "acil",
+   "ad": "Polis",
+   "lg": "polis",
+   "z": 15,
+   "renk": "#364fc7"
+  },
+  {
+   "id": "jandarma",
+   "kat": "acil",
+   "ad": "Jandarma",
+   "lg": "polis",
+   "z": 15,
+   "renk": "#2b8a3e"
+  },
+  {
+   "id": "itfaiye",
+   "kat": "acil",
+   "ad": "İtfaiye",
+   "lg": "alev",
+   "z": 15,
+   "renk": "#e03131"
+  },
+  {
+   "id": "acilservis",
+   "kat": "acil",
+   "ad": "Acil Servis",
+   "lg": "arti",
+   "z": 15,
+   "renk": "#e03131"
+  },
+  {
+   "id": "toplanma",
+   "kat": "acil",
+   "ad": "Afet Toplanma Alanı",
+   "lg": "insan",
+   "z": 16,
+   "renk": "#2b8a3e"
+  },
+  {
+   "id": "sanayisitesi",
+   "kat": "sanayi",
+   "ad": "Sanayi Sitesi",
+   "lg": "fabrika",
+   "z": 14,
+   "renk": "#8d6e63"
+  },
+  {
+   "id": "otosanayi",
+   "kat": "sanayi",
+   "ad": "Oto Sanayi",
+   "lg": "anahtar",
+   "z": 15,
+   "renk": "#8d6e63"
+  },
+  {
+   "id": "mobilyaimalat",
+   "kat": "sanayi",
+   "ad": "Mobilya İmalatçısı",
+   "lg": "koltuk",
+   "z": 17,
+   "renk": "#8d6e63"
   },
   {
    "id": "diger",
+   "kat": "diger",
    "ad": "Diğer",
-   "renk": "#868e96",
    "lg": "bilgi",
-   "z": 16
+   "z": 16,
+   "renk": "#868e96"
   }
  ],
  "uyariTurleri": [
@@ -530,6 +1385,98 @@
    "ad": "Su / göl / gölet",
    "renk": "#aad3df",
    "sira": 8
+  }
+ ],
+ "nesneKategorileri": [
+  {
+   "id": "saglik",
+   "ad": "Sağlık",
+   "renk": "#e03131"
+  },
+  {
+   "id": "egitim",
+   "ad": "Eğitim",
+   "renk": "#f08c00"
+  },
+  {
+   "id": "finans",
+   "ad": "Finans",
+   "renk": "#2b8a3e"
+  },
+  {
+   "id": "buro",
+   "ad": "Büro ve Hizmet",
+   "renk": "#5f3dc4"
+  },
+  {
+   "id": "devlet",
+   "ad": "Devlet Kurumları",
+   "renk": "#1864ab"
+  },
+  {
+   "id": "din",
+   "ad": "Din",
+   "renk": "#0b7285"
+  },
+  {
+   "id": "spor",
+   "ad": "Spor",
+   "renk": "#0ca678"
+  },
+  {
+   "id": "kultur",
+   "ad": "Kültür ve Sanat",
+   "renk": "#9c36b5"
+  },
+  {
+   "id": "konaklama",
+   "ad": "Konaklama",
+   "renk": "#1098ad"
+  },
+  {
+   "id": "doga",
+   "ad": "Park ve Doğa",
+   "renk": "#2f9e44"
+  },
+  {
+   "id": "cevre",
+   "ad": "Çevre ve Altyapı",
+   "renk": "#6c757d"
+  },
+  {
+   "id": "alisveris",
+   "ad": "Alışveriş",
+   "renk": "#ae3ec9"
+  },
+  {
+   "id": "yemek",
+   "ad": "Yeme-İçme",
+   "renk": "#f76707"
+  },
+  {
+   "id": "ulasim",
+   "ad": "Ulaşım",
+   "renk": "#7048e8"
+  },
+  {
+   "id": "arac",
+   "ad": "Araç",
+   "renk": "#e8590c"
+  },
+  {
+   "id": "acil",
+   "ad": "Acil ve Güvenlik",
+   "renk": "#364fc7"
+  },
+  {
+   "id": "sanayi",
+   "ad": "Sanayi ve İş Yerleri",
+   "renk": "#8d6e63"
+  },
+  {
+   "id": "diger",
+   "ad": "Diğer",
+   "renk": "#868e96"
   }
  ]
 }

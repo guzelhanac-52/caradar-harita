@@ -15,7 +15,8 @@ Bu klasör Caradar ME uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı bi
 { "bicim": "caradar-harita", "surum": 1, "ad": "Ankara",
   "kutu": [güney, batı, kuzey, doğu], "karo": 0.05,
   "karolar": ["0_0", "0_1", ...], "guncelleme": "2026-12-10T03:31:00Z",
-  "nesneTurleri": [{ "id": "akaryakit", "ad": "Akaryakıt", "renk": "#e8590c", "lg": "akaryakit", "z": 15 }],
+  "nesneTurleri": [{ "id": "akaryakit", "kat": "arac", "ad": "Akaryakıt", "renk": "#e8590c", "lg": "akaryakit", "z": 15 }],
+  "nesneKategorileri": [{ "id": "arac", "ad": "Araç", "renk": "#e8590c" }],
   "alanRenk": { "su": "#3366ff" } }
 ```
 
@@ -36,7 +37,8 @@ Kimlikler (id) bütün haritada tektir; yeni eklenenler zamana dayalı büyük s
   "y": [{ "id": 1, "n": [nokta id, ...], "tur": "ana", "ad": "…", ... }],
   "u": [{ "id": 2, "t": "radar", "lat": 39.9, "lon": 32.8, "yon": 90, "hiz": 70, "not": "…" }],
   "l": [{ "id": 3, "lat": 39.9, "lon": 32.8, "yon": 90, "c": "b", "r": [{ "t": "Kızılay", "a": "ul" }] }],
-  "o": [{ "id": 4, "t": "akaryakit", "lat": 39.9, "lon": 32.8, "ad": "Örnek Petrol", "lg": "yildiz" }],
+  "o": [{ "id": 4, "t": "akaryakit", "lat": 39.9, "lon": 32.8, "ad": "Örnek Petrol", "lg": "yildiz" },
+        { "id": 5, "t": "lise", "lat": 39.9, "lon": 32.8, "ad": "Örnek Lisesi", "s": "o" }],
   "a": [{ "id": 5, "t": "park", "ad": "Gençlik Parkı", "p": [[39.938, 32.846], [39.938, 32.852], [39.935, 32.850]] }] }
 ```
 
@@ -124,3 +126,8 @@ Caradar haritayı doğrudan bu depodan okur ("Caradar'a aktar" v0.36'da kaldır�
 `GET https://api.github.com/repos/guzelhanac-52/caradar-harita/commits/main` → `sha` (dakikada bir; değişmediyse 304),
 değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; yalnız kimliği değişen dosyalar
 `https://raw.githubusercontent.com/guzelhanac-52/caradar-harita/{sha}/harita/...` adresinden indirilir.
+
+### POI kategorileri ve işletme (v0.39, ekleme)
+- Her POI türünün bir ana kategorisi var (`kat`, `nesneKategorileri`). Eski tür anahtarları (hastane, okul, park…) aynen geçerli.
+- `o[].s` (isteğe bağlı): `"o"` özel, `"v"` vakıf. Yoksa devlet / belirtilmemiş. Simgenin sağ üstünde Ö / V rozeti.
+- Logo `"y:…"` ile başlıyorsa simgede o kısa yazı çizilir (ör. `"y:ATM"`).

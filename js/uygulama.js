@@ -1,10 +1,10 @@
 /* Caradar ME Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg, mx, my, latOf, lonOf } from "./veri.js";
 import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg, katalog } from "./harita.js";
-import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
+import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.38";
+const SURUM = "v0.39";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -58,7 +58,7 @@ function syncState() {
 function select(s, opt = {}) {
   if (s && !v.e.has(s.id)) s = null;
   const changed = JSON.stringify(s) !== JSON.stringify(sel);
-  sel = s; if (changed) { turAcik = !!opt.turAc; ayriOk = false; donusGel = null; }
+  sel = s; if (changed) { nkat = null; turAcik = !!opt.turAc; ayriOk = false; donusGel = null; }
   closeMenu(); syncState(); renderSide(); if (changed && narrow()) sheet(s ? "acik" : "kapali");
 }
 function validateSel() { if (sel && !v.e.has(sel.id)) sel = null; }
@@ -314,11 +314,18 @@ function sideAlan(a) {
     <div class="kunye">${a.p.length} köşe · ${m2 >= 10000 ? (m2 / 10000).toFixed(1).replace(".", ",") + " hektar" : Math.round(m2).toLocaleString("tr") + " m²"} · #${a.id}<br>Renkleri değiştirmek için: Harita verisi (F) → Zemin renkleri</div>
   </div>`;
 }
+let nkat = null; // POI panelinde açık kategori (seçim değişince sıfırlanır)
 function sideObject(o) {
   const t = NESNE[o.t], lg = o.lg || (t && t.lg);
-  return head(o.ad || (t ? t.ad : "POI"), `<img class="ikon" alt="" src="${svgData(poiSvg(t, o.lg))}">`) + `<div class="yan-ic">
+  // önce ana kategori, sonra o kategorinin türleri
+  const kat = (nkat && KATEGORI[nkat]) ? nkat : (t && t.kat) || "diger";
+  const sahip = t && t.so ? `<div class="alan">İşletme</div><div class="secim">${[["", "Devlet / belirtilmemiş"], ["o", SAHIP.o]].concat(t.so.includes("v") ? [["v", SAHIP.v]] : []).map(([k, a]) => `<button data-sahip="${k || "-"}" class="${(o.s || "") === k ? "sec" : ""}">${esc(a)}</button>`).join("")}</div>` : "";
+  return head(o.ad || (t ? t.ad : "POI"), `<img class="ikon" alt="" src="${svgData(poiSvg(t, o.lg, o.s))}">`) + `<div class="yan-ic">
+    <div class="alan">Kategori</div>
+    <div class="kategoriler">${kategoriListesi().map(k => `<button data-nkat="${esc(k.id)}" class="${k.id === kat ? "sec" : ""}" style="--kr:${esc(k.renk)}">${esc(k.ad)}</button>`).join("")}</div>
     <div class="alan">Tür</div>
-    <div class="turler">${nesneListesi().map(tt => `<button data-nt="${esc(tt.id)}" class="${tt.id === o.t ? "sec" : ""}"><img alt="" src="${svgData(poiSvg(tt))}">${esc(tt.ad)}</button>`).join("")}</div>
+    <div class="turler">${nesneListesi().filter(tt => tt.kat === kat).map(tt => `<button data-nt="${esc(tt.id)}" class="${tt.id === o.t ? "sec" : ""}"><img alt="" src="${svgData(poiSvg(tt))}">${esc(tt.ad)}</button>`).join("")}</div>
+    ${sahip}
     <div class="alan">Logo</div>
     <div class="logolar">${Object.entries(LOGO).map(([k, L]) => `<button data-lg="${k}" class="${k === lg ? "sec" : ""}" title="${esc(L.ad)}"><img alt="" src="${svgData(poiSvg(t, k))}"></button>`).join("")}</div>
     <label class="alan">Ad<input type="text" data-k="ad" value="${esc(o.ad || "")}" placeholder="ör. Şehir Hastanesi"></label>
@@ -911,7 +918,9 @@ function bindSide(el) {
     if ("bitissec" in d) { if (H.z < 15) { toast("Önce yakınlaştır"); return; } const id = e0.id; setMode("esle"); esle = { id }; toast("Bitişin yerine tıkla (Esc: vazgeç)"); return; }
     if ("gidis" in d) { const g = gidisAci(e0.d, anaYol(e0.d)); if (g != null) setPoint(e0.id, { yon: g }, "Yön değişti"); return; }
     if (d.pyon) { const w = anaYol(e0.d), a = w ? yolAci(e0.d, w) : null; const y = d.pyon === "iki" ? null : a == null ? e0.yon : d.pyon === "ab" ? a : (a + 180) % 360; setPoint(e0.id, { yon: y }, "Yön değişti"); return; }
-    if (d.nt) { setPoint(e0.id, { t: d.nt, lg: null }, "POI türü değişti"); store.set("sonTur", d.nt); return; }
+    if (d.nkat) { nkat = d.nkat; return renderSide(); }
+    if (d.sahip) { setPoint(e0.id, { s: d.sahip === "-" ? null : d.sahip }, "İşletme değişti"); return; }
+    if (d.nt) { const so = NESNE[d.nt] && NESNE[d.nt].so; const patch = { t: d.nt, lg: null }; if (!so || (e0.s === "v" && !so.includes("v"))) patch.s = null; setPoint(e0.id, patch, "POI türü değişti"); store.set("sonTur", d.nt); return; }
     if (d.lg) { setPoint(e0.id, { lg: d.lg === NESNE[e0.t]?.lg ? null : d.lg }, "POI logosu değişti"); return; }
     if (d.tur) { const nw = clone(e0); nw.tg.tur = d.tur; edit("Yol türü değişti", () => v.put(nw)); turAcik = false; return renderSide(); }
     if (d.adim) { const [k, s] = d.adim.split(","); const cur = e0.tg[k] || (k === "hiz" ? 50 : k === "serit" ? 1 : 6); let nv = Math.round((cur + +s) * 10) / 10; if (nv <= 0) nv = null; setTag(e0.id, k, nv); return; }
@@ -1226,7 +1235,7 @@ async function doSave(mesaj) {
     for (const k of yuklu.hashes.keys()) if (!ser.has(k)) files.set(`${P}/karo/${k}.json`, null);
     const meta = v.metaOut(Object.assign({ nesneTurleri: nesneListesi() }, katalog(), { karolar: [...ser.keys()].sort(), guncelleme: new Date().toISOString().replace(/\.\d+Z$/, "Z") }));
     // harita değişmese de türler (yeni uyarı türü, renk…) değiştiyse meta.json yazılır: Caradar yeni türü öğrensin
-    const turDegisti = ["nesneTurleri", "uyariTurleri", "yolTurleri", "alanTurleri"].some(k => JSON.stringify(meta[k]) !== JSON.stringify(v.meta[k]));
+    const turDegisti = ["nesneTurleri", "nesneKategorileri", "uyariTurleri", "yolTurleri", "alanTurleri"].some(k => JSON.stringify(meta[k]) !== JSON.stringify(v.meta[k]));
     if (!files.size && !turDegisti) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
     files.set(`${P}/meta.json`, JSON.stringify(meta, null, 1) + "\n");
     // işlenen (uyarıya çevrilmiş) bildirimleri depodan kaldır

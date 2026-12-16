@@ -7287,7 +7287,7 @@
 ],"l":[
 
 ],"o":[
-{"id":486880,"t":"okul","lat":40.000339,"lon":32.626839,"ad":"Okyanus Koleji"},
+{"id":486880,"t":"okul","lat":40.000339,"lon":32.626839,"ad":"Okyanus Koleji","s":"o"},
 {"id":486883,"t":"park","lat":40.000408,"lon":32.630788,"ad":"Ahıska Parkı"},
 {"id":486884,"t":"cami","lat":40.000417,"lon":32.627861,"ad":"Eryaman Ahi Cami"},
 {"id":486890,"t":"park","lat":40.000545,"lon":32.631701,"ad":"Zeynepcik Parkı"},
@@ -7297,8 +7297,8 @@
 {"id":486903,"t":"cami","lat":40.000993,"lon":32.602547,"ad":"Hazreti Ebubekir Camii"},
 {"id":486904,"t":"park","lat":40.001025,"lon":32.616993,"ad":"Kızılelma Koru Parkı"},
 {"id":486909,"t":"park","lat":40.001181,"lon":32.61436,"ad":"Sultan Alparslan Parkı"},
-{"id":486926,"t":"okul","lat":40.002022,"lon":32.600865,"ad":"Şehit Mahmut Uslu İlkokulu"},
-{"id":486929,"t":"okul","lat":40.002102,"lon":32.642568,"ad":"Göksu İlkokulu"},
+{"id":486926,"t":"ilkokul","lat":40.002022,"lon":32.600865,"ad":"Şehit Mahmut Uslu İlkokulu"},
+{"id":486929,"t":"ilkokul","lat":40.002102,"lon":32.642568,"ad":"Göksu İlkokulu"},
 {"id":486941,"t":"cami","lat":40.002553,"lon":32.61782,"ad":"Eryaman Osmangazi Cami"},
 {"id":486946,"t":"eczane","lat":40.002604,"lon":32.645731,"ad":"Göksu Eczanesi"},
 {"id":486948,"t":"park","lat":40.002645,"lon":32.610056,"ad":"Esen Parkı"},
@@ -7316,7 +7316,7 @@
 {"id":487060,"t":"eczane","lat":40.007302,"lon":32.622109},
 {"id":487084,"t":"park","lat":40.008973,"lon":32.614655,"ad":"Ata Park"},
 {"id":487103,"t":"park","lat":40.010152,"lon":32.620181,"ad":"Kıbrıs Şehitleri Parkı"},
-{"id":487111,"t":"polis","lat":40.010556,"lon":32.614488,"ad":"Susuz Jandarma Karakol Komutanlığı"},
+{"id":487111,"t":"jandarma","lat":40.010556,"lon":32.614488,"ad":"Susuz Jandarma Karakol Komutanlığı"},
 {"id":487116,"t":"park","lat":40.010796,"lon":32.614206,"ad":"Ata Park ve Oyun Alanı"},
 {"id":487243,"t":"akaryakit","lat":40.029137,"lon":32.643206},
 {"id":487249,"t":"cami","lat":40.030051,"lon":32.639421},
