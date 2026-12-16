@@ -536,9 +536,30 @@ export class Harita {
       const gy = this.kolYolu(d.v, d.gel, 70).reverse(); ok(gy, "rgba(40,110,255,.95)");
       c.restore();
     }
+    // kavşaktaki tabela: numaralı kollar, mavi gelinen, yeşil gidilen
+    if (st.tabKav) {
+      const d = st.tabKav, L = 85, ok = (yol, col, gen) => {
+        if (yol.length < 2) return;
+        c.beginPath(); yol.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.lineWidth = gen; c.strokeStyle = col; c.stroke();
+        const [x1, y1] = yol[yol.length - 2], [x2, y2] = yol[yol.length - 1], an = Math.atan2(y2 - y1, x2 - x1), r = gen + 5;
+        c.beginPath(); c.moveTo(x2 + Math.cos(an) * r, y2 + Math.sin(an) * r); c.lineTo(x2 + Math.cos(an + 2.3) * r, y2 + Math.sin(an + 2.3) * r); c.lineTo(x2 + Math.cos(an - 2.3) * r, y2 + Math.sin(an - 2.3) * r); c.closePath(); c.fillStyle = col; c.fill();
+      };
+      c.save(); c.lineCap = "round"; c.lineJoin = "round";
+      if (d.gel != null) {
+        for (const h of d.cik) if (d.sec == null || h === d.sec) ok(this.kolYolu(d.v, h, L), d.sec == null ? "rgba(47,158,68,.6)" : "rgba(47,158,68,.95)", d.sec == null ? 6 : 9);
+        ok(this.kolYolu(d.v, d.gel, L).reverse(), "rgba(40,110,255,.95)", 9);
+      }
+      for (const [h, no] of d.kol) {
+        const yol = this.kolYolu(d.v, h, L + 22); if (yol.length < 2) continue;
+        const [x, y] = yol[yol.length - 1], ak = h === d.gel ? "#286eff" : h === d.sec ? "#2f9e44" : "#555";
+        c.beginPath(); c.arc(x, y, 11, 0, 7); c.fillStyle = ak; c.fill(); c.lineWidth = 2.5; c.strokeStyle = "#fff"; c.stroke();
+        c.fillStyle = "#fff"; c.font = "bold 13px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(no), x, y + 0.5);
+      }
+      c.restore();
+    }
     // seçili tabelanın kolu: ayrımdan kola doğru mavi ok
     const sp = st.selPoint ? this.v.e.get(st.selPoint) : null;
-    if (sp && sp.k === "l" && sp.d != null && sp.h != null) {
+    if (!st.tabKav && sp && sp.k === "l" && sp.d != null && sp.h != null) {
       const yol = this.kolYolu(sp.d, sp.h, 150);
       if (yol.length > 1) {
         c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.beginPath();

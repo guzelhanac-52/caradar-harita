@@ -310,3 +310,17 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .acilir-liste button:hover { background: #e8edff; }
 .acilir-liste button.sec { background: #dfe6ff; font-weight: 600; }
 .btn.genis { width: 100%; justify-content: center; min-height: 44px; margin: 6px 0 14px; font-size: 15px; }
+
+/* kavşak tabelası: numaralı kollar */
+.kollar.kavsak button { grid-template-columns: 24px 1fr; }
+.kollar.kavsak button .kolno { grid-row: 1 / 3; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #555; color: #fff; font-size: 12px; }
+.kollar.kavsak button.gel .kolno { background: #286eff; }
+.kollar.kavsak button.cik .kolno { background: #2f9e44; }
+.kollar.kavsak button.sec .kolno { background: #fff; color: #286eff; }
+.kollar.kavsak button > span { grid-column: 2; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.kollar.kavsak button:not(:has(.kolno)) > span { grid-column: 1 / 3; }
+.kollar.kavsak button span svg { width: 16px; height: 16px; }
+.kollar.kavsak button.cik.sec { background: #2f9e44; border-color: #2f9e44; }
+.kollar.kavsak button.kapali { opacity: .5; background: #f3f3f3; }
+.kavsak-ozet { margin: 6px 0 4px; padding: 8px 10px; border-radius: 6px; background: #eef6ff; border: 1px solid #b9d4ff; font-size: 13px; line-height: 1.4; }
+.kollar.kavsak button.cik.sec .kolno { color: #2f9e44; }
