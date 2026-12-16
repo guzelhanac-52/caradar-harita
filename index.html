@@ -59,7 +59,6 @@
         <button id="bIleri" title="Yinele (Ctrl+Shift+Z)" disabled><svg><use href="#i-ileri"/></svg></button>
       </div>
       <div class="grp sag">
-        <button id="bAktar" class="aktar" title="Kayıtlı haritayı Caradar'a gönder"><svg><use href="#i-aktar"/></svg><span>Caradar'a aktar</span></button>
       </div>
       <div class="grp">
         <button id="bVazgec" class="vazgec" hidden title="Kaydedilmemiş tüm değişiklikleri sil"><svg><use href="#i-sil"/></svg><span>Tümünü sil</span></button>
@@ -145,7 +144,7 @@
         <h3>Göster</h3>
         <ul class="liste" id="gosterListe"></ul>
         <h3>Zemin renkleri</h3>
-        <p class="not">Renge tıkla ve seç. Değişiklik Kaydet ile haritaya, Caradar'a aktar ile Caradar'a gider.</p>
+        <p class="not">Renge tıkla ve seç. Değişiklik Kaydet ile haritaya ve Caradar'a gider.</p>
         <ul class="liste alanrenk" id="alanRenkListe"></ul>
         <label class="kutu-sec">Alan dolgusu (editörde, uydu üstünde)<input type="range" id="alanOpak" min="10" max="100" step="5"></label>
         <h3>Bilgi</h3>
@@ -157,12 +156,11 @@
     <section class="pane" id="pAyar" hidden>
       <div class="pane-bas"><h2>GitHub ayarları</h2><button class="kapat" data-kapat><svg><use href="#i-kapat"/></svg></button></div>
       <div class="pane-ic">
-        <p class="not"><b>Kaydet</b> haritayı bu uygulamanın kendi deposuna yazar; Caradar etkilenmez. Caradar ancak <b>Caradar'a aktar</b> düğmesine bastığında güncellenir.</p>
+        <p class="not"><b>Kaydet</b> haritayı depoya yazar; Caradar haritayı doğrudan buradan okur, 1 dakika içinde kendisi alır.</p>
         <label class="alan">GitHub kullanıcı adı<input id="gOwner" autocomplete="off" spellcheck="false"></label>
         <label class="alan">Harita deposu (kaydetme yeri)<input id="gRepo" autocomplete="off" spellcheck="false"></label>
-        <label class="alan">Caradar deposu (aktarma yeri)<input id="gHedef" autocomplete="off" spellcheck="false"></label>
         <label class="alan">GitHub anahtarı (token)<input id="gToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
-        <p class="not">Anahtar yalnız bu cihazda saklanır. Almak için: GitHub → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token oluştur</a> → <i>Only select repositories</i> → <b>caradar-harita</b> ve <b>caradar</b> → <i>Contents: Read and write</i> → Generate. Her cihazda bir kez gir.</p>
+        <p class="not">Anahtar yalnız bu cihazda saklanır. Almak için: GitHub → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token oluştur</a> → <i>Only select repositories</i> → <b>caradar-harita</b> → <i>Contents: Read and write</i> → Generate. Her cihazda bir kez gir.</p>
         <div class="satir"><button class="btn pri" id="gKaydet">Kaydet ve yeniden yükle</button><button class="btn" id="gTest">Bağlantıyı dene</button></div>
         <p class="not" id="gDurum"></p>
         <h3>Yedek</h3>

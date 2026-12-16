@@ -4,7 +4,7 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.35";
+const SURUM = "v0.36";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -1061,8 +1061,8 @@ function veriBilgi() { kindCount = null; $("veriBilgi").innerHTML = `${countKind
 $("bYenile").onclick = async () => { if (v.changes().toplam && !confirm("Kaydedilmemiş değişiklikler bu cihazda taslak olarak saklı; yeniden yüklemeden sonra geri yüklemen istenecek. Devam?")) return; await saveDraft(); location.reload(); };
 
 // GitHub ayarları
-function fillCfg() { $("gOwner").value = cfg.owner; $("gRepo").value = cfg.repo; $("gHedef").value = cfg.hedef; $("gToken").value = cfg.token; $("gDurum").textContent = cfg.token ? "Anahtar kayıtlı." : "Anahtar yok: harita okunur ama kaydedilemez."; }
-function readCfg() { return Object.assign({}, cfg, { owner: $("gOwner").value.trim(), repo: $("gRepo").value.trim(), hedef: $("gHedef").value.trim() || "caradar", token: $("gToken").value.trim() }); }
+function fillCfg() { $("gOwner").value = cfg.owner; $("gRepo").value = cfg.repo; $("gToken").value = cfg.token; $("gDurum").textContent = cfg.token ? "Anahtar kayıtlı." : "Anahtar yok: harita okunur ama kaydedilemez."; }
+function readCfg() { return Object.assign({}, cfg, { owner: $("gOwner").value.trim(), repo: $("gRepo").value.trim(), token: $("gToken").value.trim() }); }
 $("gKaydet").onclick = async () => { cfg = readCfg(); store.set("cfg", cfg); await saveDraft(); location.reload(); };
 $("gTest").onclick = async () => {
   const d = new Depo(readCfg()); $("gDurum").textContent = "Deneniyor…";
@@ -1092,7 +1092,6 @@ $("cizBitir").onclick = () => mode === "alan" ? alanBitir() : finishDraw();
 $("cizIptal").onclick = () => { if (draw) { const s = draw.steps; draw = null; for (let i = 0; i < s; i++) v.undo(); v.redoS.length = 0; } setMode("gez"); };
 $("bGeri").onclick = doUndo; $("bIleri").onclick = doRedo;
 $("bKaydet").onclick = () => openSave();
-$("bAktar").onclick = () => openAktar();
 $("yakin").onclick = () => H.zoomAt(16, H.w / 2, H.h / 2);
 
 // kaydedilmemiş tüm değişiklikleri sil (geri alınamaz)
@@ -1237,7 +1236,7 @@ async function doSave(mesaj) {
     yuklu.hashes = newHashes; yuklu.sha = r.sha; v.meta = meta;
     for (const b of biten) { delete islenen[b.path]; bildirimler = bildirimler.filter(x => x !== b); } islenenKaydet(); bildirimGoster();
     v.resetBase(); await idb.del("taslak").catch(() => { });
-    closeModal(); toast(`Kaydedildi ✔ (${files.size - 1} karo). Caradar\'a göndermek için "Caradar\'a aktar".`);
+    closeModal(); toast(`Kaydedildi ✔ (${files.size - 1} karo). Caradar 1 dakika içinde alır.`);
   } catch (e) {
     console.error(e); delete m.dataset.kilit; durum(e.message); $("sIptal").disabled = false; $("sTamam").disabled = false;
     if (e.conflict) { $("sTamam").textContent = "Yeniden yükle"; $("sTamam").onclick = async () => { await saveDraft(); location.reload(); }; }
@@ -1315,47 +1314,6 @@ $("bildirimListe").onclick = e => {
   if (e.target.closest("[data-bilekle]")) bildirimEkle(b); else if (e.target.closest("[data-bilsil]")) bildirimSil(b); else bildirimGit(b);
 };
 
-/* ---------- Caradar'a aktar ---------- */
-function openAktar() {
-  if (draw) finishDraw();
-  if (eskiSurum()) return;
-  if (YEREL) { toast("Yerel modda aktarılmaz", true); return; }
-  if (!cfg.token) { toast("Aktarmak için GitHub anahtarı gerekli", true); togglePane("pAyar"); return; }
-  const ch = v.changes().toplam;
-  if (ch) { toast(`Önce ${ch} değişikliği Kaydet; Caradar'a yalnız kaydedilmiş harita gider.`, true); return; }
-  const son = store.get("sonAktarim", null);
-  modal(`<div class="yan-bas"><h2>Caradar'a aktar</h2><button class="kapat" id="aKapat"><svg><use href="#i-kapat"/></svg></button></div><div class="ic">
-    <p>Kaydedilmiş harita <b>${esc(cfg.owner)}/${esc(cfg.hedef)}</b> deposuna (<b>${esc(cfg.path)}/</b> klasörü) gönderilecek. Caradar bundan sonra bu haritayı kullanır.</p>
-    <p class="not">${son ? `Son aktarım: ${new Date(son.zaman).toLocaleString("tr-TR")}` : "Daha önce aktarılmadı."}</p>
-    <div class="satir"><button class="btn pri" id="aTamam">Aktar</button><button class="btn" id="aIptal">Vazgeç</button></div>
-    <p class="not" id="aDurum"></p></div>`);
-  $("aKapat").onclick = $("aIptal").onclick = closeModal;
-  $("aTamam").onclick = doAktar;
-}
-async function doAktar() {
-  const m = $("modal"); m.dataset.kilit = 1; $("aTamam").disabled = true; $("aIptal").disabled = true;
-  const durum = t => { const el = $("aDurum"); if (el) el.textContent = t; };
-  try {
-    durum("Hazırlanıyor…"); await new Promise(r => setTimeout(r, 30));
-    const ser = v.serializeAll(), P = cfg.path.replace(/\/$/, ""), files = new Map();
-    for (const [k, txt] of ser) files.set(`${P}/karo/${k}.json`, txt);
-    files.set(`${P}/meta.json`, JSON.stringify(v.metaOut({ nesneTurleri: nesneListesi(), karolar: [...ser.keys()].sort() }), null, 1) + "\n");
-    durum("Caradar deposu karşılaştırılıyor…");
-    const hedef = new Depo(Object.assign({}, cfg, { repo: cfg.hedef }));
-    // binalar editörde değişmiyor: yalnız Caradar'dakinden farklı olanlar indirilip gönderilir (git kimliği aynıysa atlanır)
-    const bl = [...yuklu.base.keys()].filter(p => p.startsWith(`${P}/bina/`));
-    if (bl.length) {
-      const hs = await hedef.son(), ht = await hedef.agac(hs.tree);
-      const fark = bl.filter(p => ht.get(p) !== yuklu.base.get(p));
-      let i = 0, n = 0;
-      const work = async () => { while (i < fark.length) { const p = fark[i++]; files.set(p, await depo.dosya(yuklu.sha, p)); durum(`Binalar hazırlanıyor ${++n}/${fark.length}…`); } };
-      await Promise.all([work(), work(), work(), work()]);
-    }
-    const r = await hedef.aktar(files, `Harita aktarıldı (${cfg.repo} @${(yuklu.sha || "").slice(0, 7)})`, (a, b) => durum(`Gönderiliyor ${a}/${b}…`));
-    store.set("sonAktarim", { zaman: Date.now(), sha: yuklu.sha });
-    closeModal(); toast(r.ayni ? "Caradar'daki harita zaten aynı." : `Caradar'a aktarıldı ✔ (${r.yazilan} dosya)`);
-  } catch (e) { console.error(e); delete m.dataset.kilit; durum(e.message); $("aTamam").disabled = false; $("aIptal").disabled = false; }
-}
 addEventListener("beforeunload", e => { if (v.changes().toplam) { saveDraft(); e.preventDefault(); e.returnValue = ""; } });
 
 /* ---------- yükleme ---------- */

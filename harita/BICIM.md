@@ -113,6 +113,7 @@ Dosya adı: `bildirim/{zaman}-{rastgele}.json`, ör. `bildirim/20261216T083012Z-
 `t`: uyarı türü (uyarılardaki anahtarlar), `lat`/`lon`: aracın o anki konumu, `yon`: aracın gidiş yönü (derece, kuzey=0; isteğe bağlı, editör tek yönlü yolları ve uyarının yönünü buna göre seçer), `hiz`: (isteğe bağlı) radar/ortalama hız için sınır, `not`: (isteğe bağlı) kısa açıklama. Uyumluluk kuralları burada da geçerli.
 
 ## Okuma (Caradar için)
-En güncel sürüm: `GET https://api.github.com/repos/guzelhanac-52/caradar/commits/main` → `sha`;
-sonra `https://raw.githubusercontent.com/guzelhanac-52/caradar/{sha}/harita/meta.json` ve `.../harita/karo/{k}.json`.
-(GitHub Pages üzerinden `harita/...` de okunabilir ama birkaç dakika gecikmeli olabilir.)
+Caradar haritayı doğrudan bu depodan okur ("Caradar'a aktar" v0.36'da kaldırıldı):
+`GET https://api.github.com/repos/guzelhanac-52/caradar-harita/commits/main` → `sha` (dakikada bir; değişmediyse 304),
+değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; yalnız kimliği değişen dosyalar
+`https://raw.githubusercontent.com/guzelhanac-52/caradar-harita/{sha}/harita/...` adresinden indirilir.
