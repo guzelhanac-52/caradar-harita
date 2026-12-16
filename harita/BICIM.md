@@ -95,6 +95,14 @@ Renk: `meta.json` → `alanRenk[t]` varsa o (kullanıcı editörde seçti), yoks
 **Kavşak alanı** (`t: "kavsak"`, v0.32): ortası açık büyük kavşağın (iki bölünmüş yolun kesiştiği kutu) içi. Ek alan `n`: köşelerin yol noktası kimlikleri (sırayla); `p` her zaman bu noktaların konumudur (kaydederken yazılır). Zemin alanlarıyla değil **yollarla birlikte** çizilir: yollar çizildikten sonra, kavşaktaki en büyük yolun (`bag` olmayan, en yüksek `sira`) dolgu renginde dolu çokgen, kenarları da aynı renkte yol genişliğinde çizgi. Yalnız görünüştür, navigasyonu etkilemez. `alanRenk`'te rengi yoktur.
 İlk veri OSM'den bir kerelik alındı (`araclar/v29_alan.py`, yalnız dış sınırlar, ~2,5 m sadeleştirilmiş); sonrası elle düzenlenir.
 
+## Binalar (`bina/`, v0.35)
+Binalar ayrı klasörde durur (karolar küçük kalsın; yalnız yakınken gerekir). İlk veri OSM'den bir kez alındı (`araclar/v35_bina.py`).
+`bina/liste.json`: `{ "bicim": "caradar-bina", "surum": 1, "karolar": ["0_0", ...] }` — binası olan karolar (karo numarası haritanınkiyle aynı).
+`bina/{i}_{j}.json`: `{ "b": [[id, enlem0, boylam0, Δenlem1, Δboylam1, ...], ...] }` — yer kazanmak için tam sayı, milyonda bir derece:
+ilk köşe tam değer, sonrakiler bir öncekinden farktır. Halka kapalıdır (son köşe ilkine bağlanır, tekrar yazılmaz). Bina ilk köşesinin karosundadır.
+Çizim: zemin alanlarının üstünde, yolların altında; dolgu `#d9d0c9`, kenar `#c4b5aa`; yakınlık 15 ve üstü.
+`meta.json`'da yer almaz (editör kaydederken meta'yı yeniden yazar). "Caradar'a aktar" bina dosyalarından yalnız farklı olanları gönderir.
+
 ## Kullanıcı bildirimleri (`bildirim/`, haritanın dışında)
 Caradar'da sürüşte "uyarı ekle"ye basılınca harita değişmez; bildirim **caradar-harita** deposunun kökündeki `bildirim/` klasörüne **tek dosya** olarak yazılır, editörde "Bildirimler" listesine düşer. Kullanıcı bakıp **Ekle** (en yakın yola uyarı olur; harita Kaydet'lenince bildirim dosyası silinir) ya da **Sil** der.
 Dosya adı: `bildirim/{zaman}-{rastgele}.json`, ör. `bildirim/20261216T083012Z-k3f9.json` (her bildirim ayrı dosya: aynı anda gelenler çakışmaz).
