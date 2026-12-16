@@ -1,7 +1,7 @@
 # Caradar için hatırlatmalar
 
 Bu dosya Caradar ME'de (harita editörü) yapılan değişikliklerden Caradar tarafında yapılması gerekenleri toplar.
-Caradar'daki işler Caradar sayfasında yapılır; bu depo Caradar'a dokunmaz. Yapılan maddeyi ✅ ile işaretle.
+Kullanıcının izniyle (16.12.2026) Caradar kodu bu sohbetten, parça parça değiştiriliyor. Yapılan maddeyi ✅ ile işaretle.
 Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz.
 
 > **Bugünkü durum (Caradar kodu okunarak, 11.12.2026):** Caradar editörün haritasını henüz hiç okumuyor.
@@ -12,11 +12,11 @@ Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz
 
 | # | Hatırlatma | Durum |
 |---|---|---|
-| 1 | **Editörün haritasını oku:** "Caradar'a aktar" haritayı Caradar deposuna `harita/meta.json` + `harita/karo/{i}_{j}.json` olarak yazar. Caradar bunları okusun (nasıl okunacağı: `harita/BICIM.md` → "Okuma"). Karolar 0,05° (~5 km); yalnız aracın çevresindeki karolar indirilsin ve cihazda saklansın (çevrimdışı da çalışsın). Yeni sürüm `meta.json` değişince anlaşılır. Harita kutusu (Ankara) dışında eskisi gibi OSM kullanılabilir. | ⬜ |
-| 2 | **Yolları ve uyarıları buradan al:** Haritanın içindeyken yol eşleştirme (hız sınırı, yol adı, tek yön) editörün yollarından (`y`), radar/ışık/kasis/ortalama hız gibi uyarılar editörün uyarılarından (`u`) gelsin; bu alanda Overpass'tan uyarı çekmeye gerek kalmaz. Kullanıcının Caradar'da kendi eklediği noktalar kalsın mı, karar Caradar sayfasında. | ⬜ |
-| 3 | **Yol türü adları (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Rampa ayrı tür değil: `bag: 1`. Hız sınırı `hiz`, tek yön `tek` (1 = çizim yönünde, -1 = ters), şerit `serit`, köprü `kopru`, tünel `tunel`. Yollar klasik stilde çizilecekse renkler editördeki `js/veri.js` → `TUR`'dan alınsın. | ⬜ |
-| 4a | **İleriye uyumlu oku:** Tanımadığın alanı atla, hata verme; olmayan alan için varsayılanı kullan. `meta.json` → `surum` 1'den büyükse o haritayı kullanma, elindeki son haritayla devam et (kurallar: `harita/BICIM.md` → "Uyumluluk kuralları"). | ⬜ |
-| 4 | **`d` alanı (bilgi):** Uyarı ve tabelalarda bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ⬜ (bilgi) |
+| 1 | **Editörün haritasını oku:** "Caradar'a aktar" haritayı Caradar deposuna `harita/meta.json` + `harita/karo/{i}_{j}.json` olarak yazar. Caradar bunları okusun (nasıl okunacağı: `harita/BICIM.md` → "Okuma"). Karolar 0,05° (~5 km); yalnız aracın çevresindeki karolar indirilsin ve cihazda saklansın (çevrimdışı da çalışsın). Yeni sürüm `meta.json` değişince anlaşılır. Harita kutusu (Ankara) dışında eskisi gibi OSM kullanılabilir. | ✅ Caradar v0.62 |
+| 2 | **Yolları ve uyarıları buradan al:** Haritanın içindeyken yol eşleştirme (hız sınırı, yol adı, tek yön) editörün yollarından (`y`), radar/ışık/kasis/ortalama hız gibi uyarılar editörün uyarılarından (`u`) gelsin; bu alanda Overpass'tan uyarı çekmeye gerek kalmaz. Kullanıcının Caradar'da kendi eklediği noktalar kalsın mı, karar Caradar sayfasında. | ✅ Caradar v0.62 (kendi noktaların da kalıyor) |
+| 3 | **Yol türü adları (editör v0.2):** `otoyol`, `sehirlerarasi`, `anacadde`, `cadde`, `sokak`, `icyol`, `ozelicyol` (girilmez), `toprak`, `yaya`. Rampa ayrı tür değil: `bag: 1`. Hız sınırı `hiz`, tek yön `tek` (1 = çizim yönünde, -1 = ters), şerit `serit`, köprü `kopru`, tünel `tunel`. Yollar klasik stilde çizilecekse renkler editördeki `js/veri.js` → `TUR`'dan alınsın. | ✅ v0.62 yol eşleme; renkler 2. parçada |
+| 4a | **İleriye uyumlu oku:** Tanımadığın alanı atla, hata verme; olmayan alan için varsayılanı kullan. `meta.json` → `surum` 1'den büyükse o haritayı kullanma, elindeki son haritayla devam et (kurallar: `harita/BICIM.md` → "Uyumluluk kuralları"). | ✅ Caradar v0.62 |
+| 4 | **`d` alanı (bilgi):** Uyarı ve tabelalarda bağlı olduğu yol noktasının kimliği. `lat`/`lon` her zaman doğru; `d` yok sayılabilir. | ✅ (bilgi) |
 
 | 4b | **Navigasyon kendi haritamızla rota bulsun + dönüş yasakları:** Bugün rota OSRM'den (OSM) geliyor; editörde işaretlenen dönüş yasakları (`r`), kapatılan/eklenen yollar, tek yönler OSRM'ye hiç ulaşmaz, navigasyon yasak bir dönüşe yol tarif edebilir. Harita kutusu içinde rota editörün yollarıyla bulunsun (tek yön `tek`, girilmez `ozelicyol`, yaya `yaya` hariç; ama `ozelicyol` yolunda `izin: 1` varsa kullanıcının giriş izni vardır, o yol kullanılabilir; `bariyer` uyarısı olan noktadan da yalnız `izin: 1` olan yol üzerindeyse geçilsin) ve `r`'deki dönüşler atlanmasın: `a` noktasından gelip `v` kavşağında `b` noktasına geçiş yasak. Hız için `hiz` (yoksa türün varsayılanı) kullanılabilir. Büyük iş; 1 ve 2'den sonra. | ⬜ |
 
@@ -26,11 +26,11 @@ Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz
 
 | # | Hatırlatma | Durum |
 |---|---|---|
-| 5 | **Ad önerisi:** `seyyar` → "Sık kurulan seyyar radar noktası". `edsRed` → "Kırmızı ışık ihlal kamerası" (editörde trafik ışığına bağlı eklenir). | ⬜ |
-| 6 | **Ortalama hız tespiti:** Başlangıçta sesli uyarı: "Dikkat, ortalama hız tespit sistemi başlangıcı. 2,3 km boyunca, hız sınırı 70." Ölçüm sürerken ekranda bitişe kalan mesafe gösterilsin. Veri: bitiş uyarısında (`t: "avgB"`) `a` = başlangıcın kimliği, `m` = yol boyunca başlangıç→bitiş mesafesi (metre). Hız sınırı başlangıçtaki `hiz`. Duyurulacak mesafe: başlangıçta `tm` (tabelada yazan, elle girilmiş) varsa o, yoksa bitişin `m`'si. Eşleştirme `a` ile yapılır (en yakın başlangıcı aramaya gerek yok). | ⬜ |
-| 7b | **Yeni uyarı türleri (editör v0.33):** `pts` → sesli "Dikkat, plaka takip sistemi" (simge editördeki `js/ikonlar.js` → `IC.pts`). `bariyer` → sesli "Dikkat, bariyer" (`IC.bariyer`). Yön (`yon`) varsa yalnız o yönden gelene. | ⬜ |
+| 5 | **Ad önerisi:** `seyyar` → "Sık kurulan seyyar radar noktası". `edsRed` → "Kırmızı ışık ihlal kamerası" (editörde trafik ışığına bağlı eklenir). | ✅ Caradar v0.62 |
+| 6 | **Ortalama hız tespiti:** Başlangıçta sesli uyarı: "Dikkat, ortalama hız tespit sistemi başlangıcı. 2,3 km boyunca, hız sınırı 70." Ölçüm sürerken ekranda bitişe kalan mesafe gösterilsin. Veri: bitiş uyarısında (`t: "avgB"`) `a` = başlangıcın kimliği, `m` = yol boyunca başlangıç→bitiş mesafesi (metre). Hız sınırı başlangıçtaki `hiz`. Duyurulacak mesafe: başlangıçta `tm` (tabelada yazan, elle girilmiş) varsa o, yoksa bitişin `m`'si. Eşleştirme `a` ile yapılır (en yakın başlangıcı aramaya gerek yok). | ✅ v0.62 sesli uyarı + uzunluk; ekranda kalan mesafe sonra |
+| 7b | **Yeni uyarı türleri (editör v0.33):** `pts` → sesli "Dikkat, plaka takip sistemi" (simge editördeki `js/ikonlar.js` → `IC.pts`). `bariyer` → sesli "Dikkat, bariyer" (`IC.bariyer`). Yön (`yon`) varsa yalnız o yönden gelene. | ✅ Caradar v0.62 (ses şimdilik telefonun sesi) |
 | 7c | **"Uyarı ekle" haritayı değiştirmesin, editöre bildirim göndersin (editör v0.34):** Sürüşte uyarı ekleyince Caradar kendi haritasına eklemesin; konum, tür ve aracın yönü **caradar-harita** deposuna `bildirim/{zaman}-{rastgele}.json` olarak yazılsın (biçim: `harita/BICIM.md` → "Kullanıcı bildirimleri"). Yazma: GitHub `PUT /repos/guzelhanac-52/caradar-harita/contents/bildirim/…` (içerik base64, mesaj "Bildirim: pts"). Anahtar: Caradar Ayarları'nda girilen fine-grained anahtar (yalnız caradar-harita, Contents: Read and write), cihazda saklanır. İnternet yoksa bildirim cihazda sırada beklesin, bağlanınca gönderilsin. Ekranda kısa onay: "Bildirim gönderildi, editörde bakılacak". Editörde kullanıcı Ekle derse uyarı haritaya girer, bir sonraki aktarımla Caradar'a gelir. | ⬜ |
-| 7 | **İhlal kameralı ışıkta tek uyarı:** Trafik ışığının (`t: "isik"`) aynı noktasında ihlal kamerası (`t: "edsRed"`, aynı `d`) varsa "Dikkat, ışık var" denmesin; tek uyarı olarak "Dikkat, kırmızı ışık ihlal sistemi" densin. Haritada da tek simge (ışıklı EDS). Kameranın yönü yoksa ışığın yönü kullanılır. | ⬜ |
+| 7 | **İhlal kameralı ışıkta tek uyarı:** Trafik ışığının (`t: "isik"`) aynı noktasında ihlal kamerası (`t: "edsRed"`, aynı `d`) varsa "Dikkat, ışık var" denmesin; tek uyarı olarak "Dikkat, kırmızı ışık ihlal sistemi" densin. Haritada da tek simge (ışıklı EDS). Kameranın yönü yoksa ışığın yönü kullanılır. | ✅ Caradar v0.62 |
 
 ## C. Yön tabelaları
 
