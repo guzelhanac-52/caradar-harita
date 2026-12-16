@@ -36,14 +36,22 @@ Maddeler yapılma sırasına göredir: 1 olmadan ötekilerin çoğu işe yaramaz
 
 | # | Hatırlatma | Durum |
 |---|---|---|
-| 8 | **Kime gösterilecek:** Tabela (`l`) `lat/lon` noktasında, `yon` yönünde gelen araçlar içindir. `h`/`hl` varsa yalnız o kola sapanlar içindir: `hl` = sapılacak kolun ilk noktası `[lat, lon]`. **Navigasyon açıkken:** rota tabelanın noktasından geçip `hl`'ye gidiyorsa göster ("500 m sonra sağa çık: Şaşmaz – İstanbul – Batıkent"), düz devam ediyorsa gösterme. Rota OSRM'den (OSM) geldiği için çizgisi editörün yolundan birkaç metre sapabilir: eşleştirmede ~20 m pay bırakılsın. **Navigasyon kapalıyken:** o yönden gelen herkese göster. | ⬜ |
-| 9 | **Çizim editördekiyle aynı olsun:** Caradar'daki `signSvg` eski (satır arası çizgiler, her satırda ok; `z` ve `lg` yok). Editördeki `js/ikonlar.js` içinden `signSvg`, `tekOk`, `SGLOGO`, `logoSvg`, `yaziGen` aynen alınsın: ara çizgi yok; bütün satırların oku aynıysa altta tek ok; yazı zemin kutusu (`z`), yazı sonunda logo (`lg`). Sesli okuma tek okluysa tek seferde: "Şaşmaz, İstanbul, Batıkent: sağ çapraz". | ⬜ |
+| 8 | **Kime gösterilecek:** Tabela (`l`) `lat/lon` noktasında, `yon` yönünde gelen araçlar içindir. `h`/`hl` varsa yalnız o kola sapanlar içindir: `hl` = sapılacak kolun ilk noktası `[lat, lon]`. **Navigasyon açıkken:** rota tabelanın noktasından geçip `hl`'ye gidiyorsa göster ("500 m sonra sağa çık: Şaşmaz – İstanbul – Batıkent"), düz devam ediyorsa gösterme. Rota OSRM'den (OSM) geldiği için çizgisi editörün yolundan birkaç metre sapabilir: eşleştirmede ~20 m pay bırakılsın. **Navigasyon kapalıyken:** o yönden gelen herkese göster. | ✅ |
+| 9 | **Çizim editördekiyle aynı olsun:** Caradar'daki `signSvg` eski (satır arası çizgiler, her satırda ok; `z` ve `lg` yok). Editördeki `js/ikonlar.js` içinden `signSvg`, `tekOk`, `SGLOGO`, `logoSvg`, `yaziGen` aynen alınsın: ara çizgi yok; bütün satırların oku aynıysa altta tek ok; yazı zemin kutusu (`z`), yazı sonunda logo (`lg`). Sesli okuma tek okluysa tek seferde: "Şaşmaz, İstanbul, Batıkent: sağ çapraz". | ✅ |
 
 ## D. POI'ler
 
 | # | Hatırlatma | Durum |
 |---|---|---|
-| 10 | **POI'ler (önemli yerler):** Haritada `o` olarak 5600+ yer var (akaryakıt, hastane, eczane, otopark, otogar, havalimanı, tren, metro, AVM, cami, okul, park, polis). Arama için değil, **görmek için**: sürüşte ve serbest gezmede simge. Türün `z` değerinden uzakta gösterilmesin. Sürüşte küçük ve soluk; uyarılar her zaman üstte. Yakınken (≈ z17) altında `ad`. Serbest gezmede simgeye basınca adı ve türü çıksın. Ayarlarda POI aç/kapa. Simge çizimi editördeki `js/nesneler.js` → `poiSvg`, `LOGO`, `NESNE` aynen alınsın. | ⬜ |
+| 10 | **POI'ler (önemli yerler):** Haritada `o` olarak 5600+ yer var (akaryakıt, hastane, eczane, otopark, otogar, havalimanı, tren, metro, AVM, cami, okul, park, polis). Arama için değil, **görmek için**: sürüşte ve serbest gezmede simge. Türün `z` değerinden uzakta gösterilmesin. Sürüşte küçük ve soluk; uyarılar her zaman üstte. Yakınken (≈ z17) altında `ad`. Serbest gezmede simgeye basınca adı ve türü çıksın. Ayarlarda POI aç/kapa. Simge çizimi editördeki `js/nesneler.js` → `poiSvg`, `LOGO`, `NESNE` aynen alınsın. | ✅ |
+
+## E. Tek harita (v0.38 / Caradar v0.69) ✅
+Caradar haritayı artık editörün kendi koduyla çiziyor: `js/harita.js` (Harita çizim yöntemleri), `veri.js`, `alanlar.js`,
+`ikonlar.js`, `nesneler.js` Caradar'da açılışta yüklenir (aynı site, telefonda saklanır). Yollar, alanlar, binalar, kavşaklar,
+tek yön okları, yol adları, simgeler, tabelalar ve yerler iki uygulamada aynı koddan çıkar. Bu dosyalarda dikkat:
+- `Harita` çizim yöntemleri yalnız şu alanlara dayansın: `fg, dpr, w, h, z, cx, cy, v, st, goster, bina, alanOpak, onizleme, tamIcinde`.
+- Dışa açılan adlar (`Harita`, `Veri`, `NESNE`, `IC`, `signSvg`, `signMini`, `limIcon`, `radarIcon`, `avgIcon`, `SGCOL`, `SGARR`) değişmesin.
+- Uyarılar, tabelalar ve yerler Caradar'da tuvale değil işaret olarak konur (dönen haritada dik dursun, dokunulsun), simgeleri yine buradan.
 
 ## İleride (şimdi değil)
 - **Modern stil:** Caradar şimdilik yalnız klasik stilde. Modern katman editörde yapılınca ayrıca konuşulur.

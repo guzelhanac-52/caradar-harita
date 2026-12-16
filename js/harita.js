@@ -1,4 +1,7 @@
 /* Harita görünümü: arka plan (uydu) + yollar + uyarılar/tabelalar, tuval (canvas) üzerinde. */
+/* ÖNEMLİ: Caradar da haritayı bu dosyayla çizer (tek harita). Caradar her karo için Harita'nın çizim
+   yöntemlerini (drawFg ve içindekiler) kendi tuvaliyle çağırır: fg, dpr, w, h, z, cx, cy, v, st, goster, bina.
+   Bu alanların adını değiştirme; yeni çizim eklerken bunlar dışında bir şeye (DOM, uygulama) dayanma. */
 import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
 import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
 import { NESNE, poiSvg } from "./nesneler.js";
@@ -343,6 +346,7 @@ export class Harita {
       let ang = Math.atan2(best[3] - best[1], best[2] - best[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
       const hw = Math.abs(Math.cos(ang)) * tw / 2 + 8, hh = Math.abs(Math.sin(ang)) * tw / 2 + 8;
       const box = [x - hw, y - hh, x + hw, y + hh];
+      if (this.tamIcinde && (box[0] < 0 || box[1] < 0 || box[2] > this.w || box[3] > this.h)) continue; // Caradar karosu: kenarda kesilmesin
       if (boxes.some(b => b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1])) continue;
       boxes.push(box); count++;
       c.save(); c.translate(x, y); c.rotate(ang);
