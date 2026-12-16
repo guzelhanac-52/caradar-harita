@@ -1,10 +1,10 @@
 /* Caradar ME Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg, mx, my, latOf, lonOf } from "./veri.js";
-import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
+import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg, katalog } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.36";
+const SURUM = "v0.37";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -1224,8 +1224,10 @@ async function doSave(mesaj) {
     const files = new Map(), newHashes = new Map();
     for (const [k, txt] of ser) { const h = hash(txt); newHashes.set(k, h); if (yuklu.hashes.get(k) !== h) files.set(`${P}/karo/${k}.json`, txt); }
     for (const k of yuklu.hashes.keys()) if (!ser.has(k)) files.set(`${P}/karo/${k}.json`, null);
-    if (!files.size) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
-    const meta = v.metaOut({ nesneTurleri: nesneListesi(), karolar: [...ser.keys()].sort(), guncelleme: new Date().toISOString().replace(/\.\d+Z$/, "Z") });
+    const meta = v.metaOut(Object.assign({ nesneTurleri: nesneListesi() }, katalog(), { karolar: [...ser.keys()].sort(), guncelleme: new Date().toISOString().replace(/\.\d+Z$/, "Z") }));
+    // harita değişmese de türler (yeni uyarı türü, renk…) değiştiyse meta.json yazılır: Caradar yeni türü öğrensin
+    const turDegisti = ["nesneTurleri", "uyariTurleri", "yolTurleri", "alanTurleri"].some(k => JSON.stringify(meta[k]) !== JSON.stringify(v.meta[k]));
+    if (!files.size && !turDegisti) { durum("Dosyalarda fark yok."); v.resetBase(); await saveDraft(); closeModal(); return; }
     files.set(`${P}/meta.json`, JSON.stringify(meta, null, 1) + "\n");
     // işlenen (uyarıya çevrilmiş) bildirimleri depodan kaldır
     const biten = Object.entries(islenen).filter(([p, id]) => v.e.has(id)).map(([p]) => bildirimler.find(x => x.path === p)).filter(Boolean);
@@ -1241,6 +1243,20 @@ async function doSave(mesaj) {
     console.error(e); delete m.dataset.kilit; durum(e.message); $("sIptal").disabled = false; $("sTamam").disabled = false;
     if (e.conflict) { $("sTamam").textContent = "Yeniden yükle"; $("sTamam").onclick = async () => { await saveDraft(); location.reload(); }; }
   }
+}
+/* ---------- tür kataloğu: editörün türleri (uyarı simgesi, yol rengi…) değiştiyse açılışta meta.json'a yazılır ----------
+   Böylece editöre yeni bir uyarı türü eklenince Caradar kendi kodu değişmeden onu görür ve söyler. */
+async function turYayinla() {
+  try {
+    if (YEREL || !cfg.token || (v.meta?.surum || 1) > BICIM_SURUM) return;
+    const k = katalog(), P = cfg.path.replace(/\/$/, "");
+    if (Object.keys(k).every(x => JSON.stringify(k[x]) === JSON.stringify(v.meta[x]))) return;
+    const meta = Object.assign({}, v.meta, k);
+    const r = await depo.yaz(new Map([[`${P}/meta.json`, JSON.stringify(meta, null, 1) + "\n"]]), yuklu.base, "Türler güncellendi (editör " + SURUM + ")");
+    for (const [p, s] of r.shas) if (s) yuklu.base.set(p, s);
+    yuklu.sha = r.sha; v.meta = meta;
+    toast("Yeni türler Caradar'a gönderildi");
+  } catch (e) { console.warn("türler", e); }
 }
 /* ---------- Caradar'dan gelen kullanıcı bildirimleri (harita değişmez, buraya düşer) ---------- */
 let bildirimler = []; // { path, sha, t, lat, lon, yon?, hiz?, zaman, not? }
@@ -1342,6 +1358,7 @@ async function load() {
     for (const [k, s] of v.serializeAll()) yuklu.hashes.set(k, hash(s));
     yuklu.sha = son.sha; yuklu.base = agac; bar(1);
     binaListeYukle();
+    turYayinla();
     $("yukleme").hidden = true;
     const vw = store.get("view", null);
     if (vw) H.setCenter(vw.lat, vw.lon, vw.z); else H.setCenter(39.9208, 32.8541, 15);
@@ -1353,7 +1370,7 @@ async function load() {
     $("yTekrar").onclick = load; $("yAyar").onclick = () => { $("yukleme").hidden = true; togglePane("pAyar"); };
   }
 }
-window.__ed = { v, H, op, kavsakBul, runOp, select: s => select(s), bildirimTest: L => { bildirimler = L; bildirimGoster(); }, get sel() { return sel; } }; // hata ayıklama için
+window.__ed = { v, H, op, kavsakBul, runOp, katalog, select: s => select(s), bildirimTest: L => { bildirimler = L; bildirimGoster(); }, get sel() { return sel; } }; // hata ayıklama için
 if (narrow()) sheet("kapali");
 if ("serviceWorker" in navigator && !YEREL) navigator.serviceWorker.register("sw.js").catch(() => { });
 renderSide(); updateTop();

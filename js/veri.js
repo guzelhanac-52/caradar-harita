@@ -18,12 +18,13 @@ export const TUR = {
   ozelicyol: { ad: "Özel iç yol (girilmez)", renk: "#b8b8b8", kenar: "#555555", gen: 5, sira: 2, min: 15, kesik: [8, 5] },
   toprak: { ad: "Toprak yol", renk: "#b07a3c", kenar: "#ffffff", gen: 4, sira: 3, min: 14, kesik: [9, 5] },
   icyol: { ad: "İç yol", renk: "#ffffff", kenar: "#666666", gen: 5, sira: 4, min: 15 },
-  sokak: { ad: "Sokak", renk: "#ffffff", kenar: "#444444", gen: 7, sira: 5, min: 14 },
-  cadde: { ad: "Cadde", renk: "#f3f312", kenar: "#70372f", gen: 9, sira: 6, min: 12 },
-  anacadde: { ad: "Anacadde", renk: "#f99806", kenar: "#70372f", gen: 10, sira: 7, min: 10 },
-  sehirlerarasi: { ad: "Şehirlerarası karayolu", renk: "#dd2f22", kenar: "#70372f", gen: 10, sira: 8, min: 10 },
-  otoyol: { ad: "Otoyol", renk: "#cf2081", kenar: "#70372f", gen: 11, sira: 9, min: 9 }
+  sokak: { ad: "Sokak", renk: "#ffffff", kenar: "#444444", gen: 7, sira: 5, min: 14, arac: 1, hizV: 30 },
+  cadde: { ad: "Cadde", renk: "#f3f312", kenar: "#70372f", gen: 9, sira: 6, min: 12, arac: 1, hizV: 50 },
+  anacadde: { ad: "Anacadde", renk: "#f99806", kenar: "#70372f", gen: 10, sira: 7, min: 10, arac: 1, hizV: 50 },
+  sehirlerarasi: { ad: "Şehirlerarası karayolu", renk: "#dd2f22", kenar: "#70372f", gen: 10, sira: 8, min: 10, arac: 1, hizV: 90 },
+  otoyol: { ad: "Otoyol", renk: "#cf2081", kenar: "#70372f", gen: 11, sira: 9, min: 9, arac: 1, hizV: 120 }
 };
+// arac: 1 = arabayla girilir (Caradar yol eşlemesinde kullanır), hizV: levha yoksa varsayılan hız sınırı
 // Yol etiketlerinin sabit sırası (dosya her seferinde aynı biçimde yazılsın)
 const TAG_ORDER = ["tur", "bag", "ad", "no", "serit", "hiz", "gen", "tek", "donel", "kopru", "tunel", "izin"];
 

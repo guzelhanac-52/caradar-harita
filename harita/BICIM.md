@@ -19,6 +19,13 @@ Bu klasör Caradar ME uygulamasıyla düzenlenir. "Caradar'a aktar" ile aynı bi
   "alanRenk": { "su": "#3366ff" } }
 ```
 
+### Tür kataloğu (`meta.json`, editör v0.37)
+Editörün türleri Caradar'a buradan gider; Caradar kodu değişmeden yeni türü görür, söyler ve çizer:
+- `uyariTurleri`: `[{ id, ad, ses, menzil, kamera?, lim?, svg }]` — `ses`: sesli uyarıda söylenen ad ("Dikkat, ileride {ses} var."), `menzil`: kaç metreden uyarılır, `kamera`: 1 ise iki kez söylenir, `lim`: hız sınırı girilir, `svg`: 40×40 simge.
+- `yolTurleri`: `[{ id, ad, renk, kenar, gen, sira, min, kesik?, arac?, hizV? }]` — `arac`: arabayla girilir (yol eşlemede kullanılır), `hizV`: levha yoksa varsayılan sınır.
+- `alanTurleri`: `[{ id, ad, renk, sira }]`.
+Editör açılışta kendi türleri depodakinden farklıysa `meta.json`'u kendisi günceller (anahtar varsa). Caradar kendi bildiği türlerde kendi simge ve kayıtlı sesini kullanır; bilmediklerinde katalogdakini.
+
 ## karo/{i}_{j}.json
 Harita 0,05°'lik karolara bölünür: `i = floor((enlem - kutu[0]) / karo)`, `j = floor((boylam - kutu[1]) / karo)`.
 Bir nokta konumunun karosundadır; bir yol ilk noktasının karosundadır (diğer noktaları başka karoda olabilir — hepsini yükle).

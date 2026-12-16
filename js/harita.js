@@ -13,14 +13,25 @@ export const KAYNAK = {
   yok: { ad: "Arka plan yok", max: 0, url: null, telif: "" }
 };
 
-// Uyarı türleri (Caradar ile aynı anahtarlar)
+// Uyarı türleri (Caradar ile aynı anahtarlar). Yeni tür eklerken: ad, ses (sesli uyarıda söylenen ad), menzil (kaç metreden uyarsın),
+// kamera (1 = kamera/radar: iki kez söylenir), lim (1 = hız sınırı girilir) ve ikonlar.js'te IC[anahtar] simgesi.
+// Bu tablo kaydederken meta.json → "uyariTurleri" olarak gider; Caradar tanımadığı türü oradan öğrenir (kod değişmeden görür ve söyler).
 export const UYARI = {
-  radar: { ad: "EDS sabit radar", lim: 1 }, seyyar: { ad: "Sık kurulan seyyar radar noktası", lim: 1 }, edsRed: { ad: "Kırmızı ışık ihlal kamerası" },
-  avgA: { ad: "Ortalama hız başlangıcı", lim: 1 }, avgB: { ad: "Ortalama hız sonu" }, polis: { ad: "Polis kontrol noktası" }, pts: { ad: "Plaka takip sistemi" },
-  kasis: { ad: "Kasis" }, bariyer: { ad: "Bariyer" }, cukur: { ad: "Çukur" }, viraj: { ad: "Tehlikeli viraj" }, okul: { ad: "Okul geçidi", lim: 1 },
-  yaya: { ad: "Yaya geçidi" }, kaza: { ad: "Tehlike / dikkat" }, kazab: { ad: "Sık kaza bölgesi" },
-  isik: { ad: "Trafik ışığı" }, isikU: { ad: "Kırmızı ışık uyarısı" }, hizsin: { ad: "Hız sınırı levhası", lim: 1 }
+  radar: { ad: "EDS sabit radar", ses: "radar", menzil: 900, kamera: 1, lim: 1 }, seyyar: { ad: "Sık kurulan seyyar radar noktası", ses: "seyyar radar", menzil: 900, kamera: 1, lim: 1 },
+  edsRed: { ad: "Kırmızı ışık ihlal kamerası", ses: "kırmızı ışık ihlal sistemi", menzil: 500, kamera: 1 },
+  avgA: { ad: "Ortalama hız başlangıcı", ses: "ortalama hız denetimi", menzil: 900, kamera: 1, lim: 1 }, avgB: { ad: "Ortalama hız sonu", ses: "ortalama hız denetimi sonu", menzil: 600 },
+  polis: { ad: "Polis kontrol noktası", ses: "polis kontrol noktası", menzil: 900, kamera: 1 }, pts: { ad: "Plaka takip sistemi", ses: "plaka takip sistemi", menzil: 500, kamera: 1 },
+  kasis: { ad: "Kasis", ses: "kasis", menzil: 200 }, bariyer: { ad: "Bariyer", ses: "bariyer", menzil: 300 }, cukur: { ad: "Çukur", ses: "çukur", menzil: 200 },
+  viraj: { ad: "Tehlikeli viraj", ses: "tehlikeli viraj", menzil: 400 }, okul: { ad: "Okul geçidi", ses: "okul geçidi", menzil: 450, lim: 1 },
+  yaya: { ad: "Yaya geçidi", ses: "yaya geçidi", menzil: 200 }, kaza: { ad: "Tehlike / dikkat", ses: "tehlike", menzil: 600 }, kazab: { ad: "Sık kaza bölgesi", ses: "sık kaza yapılan bölge", menzil: 600 },
+  isik: { ad: "Trafik ışığı", ses: "trafik ışığı", menzil: 200 }, isikU: { ad: "Kırmızı ışık uyarısı", ses: "kırmızı ışık", menzil: 200 }, hizsin: { ad: "Hız sınırı levhası", ses: "hız sınırı", menzil: 200, lim: 1 }
 };
+// Caradar için tür kataloğu (meta.json'a yazılır): uyarılar simgeleriyle, yol ve alan türleri renkleriyle
+export const katalog = () => ({
+  uyariTurleri: Object.entries(UYARI).map(([id, t]) => Object.assign({ id }, t, { svg: uyariSvg({ t: id }) })),
+  yolTurleri: Object.entries(TUR).map(([id, t]) => Object.assign({ id }, t)),
+  alanTurleri: Object.entries(ALAN).map(([id, t]) => Object.assign({ id }, t))
+});
 export function uyariSvg(u) {
   if (u.t === "radar" || u.t === "seyyar") return u.hiz && u.t === "radar" ? radarIcon(u.hiz) : IC[u.t];
   if (u.t === "avgA" || u.t === "avgB") return avgIcon(u.hiz || null, u.t === "avgB");
