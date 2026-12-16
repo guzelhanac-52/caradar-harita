@@ -63,6 +63,7 @@ export class Harita {
     this.cx = mx(32.8541); this.cy = my(39.9208); this.z = 15;
     this.src = "esri"; this.off = { e: 0, n: 0 }; this.opak = 1; this.parlak = 1;
     this.tiles = new Map();
+    this.bina = new Map(); // bina karosu -> [{ m: [[x, y] merkatör], b: kutu }] (yakınken yüklenir)
     this.st = {}; // uygulamanın çizim durumu (seçim, üzerinde, çizim, yakalama…)
     this.goster = { yol: true, icyol: true, uyari: true, tabela: true, isik: true, nesne: true, alan: true, ad: true, tel: false };
     this.onView = () => { };
@@ -160,6 +161,7 @@ export class Harita {
     const ways = this.goster.yol ? this.visibleWays() : [];
     this._vis = ways;
     this._alanVis = this.goster.alan !== false ? this.drawAlanlar(c) : [];
+    if (this.goster.alan !== false && z >= 15) this.drawBina(c);
     // türe göre gruplanmış yollar
     const groups = new Map();
     for (const w of ways) { const izin = w.tg.izin && w.tg.tur === "ozelicyol", key = (w.tg.tur || "sokak") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : "") + (izin ? "|i" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, izin, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
@@ -216,6 +218,18 @@ export class Harita {
     boya();
     c.restore();
     return L;
+  }
+  /* ---------- binalar: yakınken, alanların üstünde yolların altında; şimdilik yalnız görünüş ---------- */
+  drawBina(c) {
+    const x0 = this.wx(0), y0 = this.wy(0), x1 = this.wx(this.w), y1 = this.wy(this.h);
+    const P = new Path2D(); let n = 0;
+    for (const L of this.bina.values()) for (const a of L) {
+      const b = a.b; if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) continue;
+      a.m.forEach(([x, y], i) => i ? P.lineTo(this.sx(x), this.sy(y)) : P.moveTo(this.sx(x), this.sy(y))); P.closePath(); n++;
+    }
+    if (!n) return;
+    c.save(); c.globalAlpha = this.onizleme ? 0.95 : Math.max(0.6, this.alanOpak ?? 0.5);
+    c.fillStyle = "#d9d0c9"; c.fill(P); c.lineWidth = 0.8; c.strokeStyle = "#a89a8f"; c.stroke(P); c.restore();
   }
   /* ---------- kavşak alanı: köşeleri kavşak noktaları olan çokgen, en büyük yolun renginde dolu ---------- */
   kavsakTur(a) {

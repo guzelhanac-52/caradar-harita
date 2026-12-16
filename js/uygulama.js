@@ -4,7 +4,7 @@ import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg } from "./harita.js";
 import { NESNE, nesneListesi, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.34";
+const SURUM = "v0.35";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -1113,7 +1113,35 @@ function updateTop() {
   $("bGeri").title = u ? `Geri al: ${u.label} (Ctrl+Z)` : "Geri al (Ctrl+Z)"; $("bIleri").title = r ? `Yinele: ${r.label} (Ctrl+Shift+Z)` : "Yinele";
   document.title = (c ? `(${c}) ` : "") + "Caradar ME";
 }
+/* ---------- binalar (harita/bina/{k}.json, OSM'den bir kez alındı): yakınken görünen yerinkiler yüklenir ---------- */
+const binaYuk = new Set(); let binaListe = null; // bina/liste.json → karolar
+async function binaListeYukle() {
+  const P = cfg.path.replace(/\/$/, "");
+  if (!yuklu.base.has(`${P}/bina/liste.json`)) { binaListe = []; return; }
+  try { const j = JSON.parse(await depo.dosya(yuklu.sha, `${P}/bina/liste.json`)); binaListe = j && +j.surum <= 1 && Array.isArray(j.karolar) ? j.karolar : []; } catch (e) { binaListe = []; }
+  binaYukle();
+}
+function binaYukle() {
+  const m = v.meta; if (!m || !binaListe || !binaListe.length || H.z < 15 || !yuklu.sha) return;
+  const P = cfg.path.replace(/\/$/, ""), s = m.karo || 0.05, var_ = new Set(binaListe);
+  const la0 = latOf(H.wy(H.h)) - 0.005, la1 = latOf(H.wy(0)) + 0.005, lo0 = lonOf(H.wx(0)) - 0.005, lo1 = lonOf(H.wx(H.w)) + 0.005;
+  for (let i = Math.floor((la0 - m.kutu[0]) / s); i <= Math.floor((la1 - m.kutu[0]) / s); i++)
+    for (let j = Math.floor((lo0 - m.kutu[1]) / s); j <= Math.floor((lo1 - m.kutu[1]) / s); j++) {
+      const k = i + "_" + j; if (!var_.has(k) || binaYuk.has(k)) continue;
+      binaYuk.add(k);
+      depo.dosya(yuklu.sha, `${P}/bina/${k}.json`).then(t => {
+        const L = [];
+        for (const q of JSON.parse(t).b || []) {
+          if (!Array.isArray(q) || q.length < 7) continue; let la = 0, lo = 0; const pm = []; const b = [1, 1, 0, 0];
+          for (let r = 1; r + 1 < q.length; r += 2) { la += q[r]; lo += q[r + 1]; const x = mx(lo / 1e6), y = my(la / 1e6); pm.push([x, y]); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+          L.push({ m: pm, b });
+        }
+        H.bina.set(k, L); H.redraw();
+      }).catch(e => { console.warn("bina", k, e); binaYuk.delete(k); });
+    }
+}
 function onView() {
+  binaYukle();
   $("yakin").hidden = H.z >= 16;
   // ölçek çubuğu
   const mpp = H.mPerPx(); const target = 100 * mpp; const p = Math.pow(10, Math.floor(Math.log10(target))); const n = [1, 2, 5, 10].map(k => k * p).filter(x => x <= target).pop() || p;
@@ -1314,6 +1342,15 @@ async function doAktar() {
     files.set(`${P}/meta.json`, JSON.stringify(v.metaOut({ nesneTurleri: nesneListesi(), karolar: [...ser.keys()].sort() }), null, 1) + "\n");
     durum("Caradar deposu karşılaştırılıyor…");
     const hedef = new Depo(Object.assign({}, cfg, { repo: cfg.hedef }));
+    // binalar editörde değişmiyor: yalnız Caradar'dakinden farklı olanlar indirilip gönderilir (git kimliği aynıysa atlanır)
+    const bl = [...yuklu.base.keys()].filter(p => p.startsWith(`${P}/bina/`));
+    if (bl.length) {
+      const hs = await hedef.son(), ht = await hedef.agac(hs.tree);
+      const fark = bl.filter(p => ht.get(p) !== yuklu.base.get(p));
+      let i = 0, n = 0;
+      const work = async () => { while (i < fark.length) { const p = fark[i++]; files.set(p, await depo.dosya(yuklu.sha, p)); durum(`Binalar hazırlanıyor ${++n}/${fark.length}…`); } };
+      await Promise.all([work(), work(), work(), work()]);
+    }
     const r = await hedef.aktar(files, `Harita aktarıldı (${cfg.repo} @${(yuklu.sha || "").slice(0, 7)})`, (a, b) => durum(`Gönderiliyor ${a}/${b}…`));
     store.set("sonAktarim", { zaman: Date.now(), sha: yuklu.sha });
     closeModal(); toast(r.ayni ? "Caradar'daki harita zaten aynı." : `Caradar'a aktarıldı ✔ (${r.yazilan} dosya)`);
@@ -1346,6 +1383,7 @@ async function load() {
     // karoların şimdiki hali (kaydette yalnız değişenler yazılsın)
     for (const [k, s] of v.serializeAll()) yuklu.hashes.set(k, hash(s));
     yuklu.sha = son.sha; yuklu.base = agac; bar(1);
+    binaListeYukle();
     $("yukleme").hidden = true;
     const vw = store.get("view", null);
     if (vw) H.setCenter(vw.lat, vw.lon, vw.z); else H.setCenter(39.9208, 32.8541, 15);

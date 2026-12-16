@@ -115,7 +115,9 @@ export class YerelDepo {
   async son() { return { sha: "yerel", tree: "yerel" }; }
   async agac() {
     const P = this.cfg.path, meta = JSON.parse(await this.dosya("", `${P}/meta.json`));
-    return new Map([[`${P}/meta.json`, "y"], ...meta.karolar.map(k => [`${P}/karo/${k}.json`, "y"])]);
+    const m = new Map([[`${P}/meta.json`, "y"], ...meta.karolar.map(k => [`${P}/karo/${k}.json`, "y"])]);
+    try { const j = JSON.parse(await this.dosya("", `${P}/bina/liste.json`)); m.set(`${P}/bina/liste.json`, "y"); for (const k of j.karolar || []) m.set(`${P}/bina/${k}.json`, "y"); } catch (e) { }
+    return m;
   }
   async dosya(sha, path) { const r = await fetch("./" + path, { cache: "no-store" }); if (!r.ok) throw new Error(path + " okunamadı"); return r.text(); }
   async req() { throw new Error("Yerel modda GitHub kullanılmaz"); }
