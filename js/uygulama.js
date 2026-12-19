@@ -5,7 +5,7 @@ import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.43";
+const SURUM = "v0.44";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -232,7 +232,7 @@ function noktayaEkle(k, nid) {
   if (yon != null) e.yon = yon;
   edit(k === "u" ? "Uyarı eklendi" : "Tabela eklendi", () => v.put(e));
   select({ k, id }, { turAc: k === "u" });
-  if (k === "l") setTimeout(() => { const i = document.querySelector(".tsatir input"); i && i.focus(); }, 50);
+  if (k === "l") setTimeout(() => { const i = document.querySelector(".tsatir textarea"); i && i.focus(); }, 50);
 }
 // bağsız uyarı/tabelayı en yakın yola bağla
 function yolaBagla(p) {
@@ -932,7 +932,7 @@ function sideSign(l) {
     <div class="alan">Ok${ayri ? "" : `<div class="oklar tek">${ARR.map(a => `<button data-tumok="${a}" class="${ok0 === a ? "sec" : ""}" title="${esc(SGARR[a].ad)}">${arrSvg(a)}</button>`).join("")}</div>`}
       <label class="kutu-sec"><input type="checkbox" data-ayriok ${ayri ? "checked" : ""}> Her satıra ayrı ok</label></div>
     <div class="alan">Satırlar</div>
-    ${rows.map((r, i) => `<div class="tblok"><div class="tsatir"><input type="text" data-satir="${i}" value="${esc(r.t || "")}" placeholder="ör. Kızılay">${ayri ? `<div class="oklar">${ARR.map(a => `<button data-ok="${i},${a}" class="${(r.a || "u") === a ? "sec" : ""}" title="${esc(SGARR[a].ad)}">${arrSvg(a)}</button>`).join("")}</div>` : ""}<button class="tsil" data-satirsil="${i}" title="Satırı sil"><svg><use href="#i-kapat"/></svg></button></div>
+    ${rows.map((r, i) => `<div class="tblok"><div class="tsatir"><textarea data-satir="${i}" rows="${Math.min(3, (r.t || "").split("\n").length)}" placeholder="ör. Kızılay" title="Alt satıra geçmek için Enter">${esc(r.t || "")}</textarea>${ayri ? `<div class="oklar">${ARR.map(a => `<button data-ok="${i},${a}" class="${(r.a || "u") === a ? "sec" : ""}" title="${esc(SGARR[a].ad)}">${arrSvg(a)}</button>`).join("")}</div>` : ""}<button class="tsil" data-satirsil="${i}" title="Satırı sil"><svg><use href="#i-kapat"/></svg></button></div>
       <div class="tsatir2"><span>Yazı zemini</span><div class="zeminler"><button data-zemin="${i}," class="yok ${!r.z ? "sec" : ""}" title="Zeminsiz (tabela rengi)">–</button>${["b", "g", "k", "w"].map(c => `<button data-zemin="${i},${c}" class="${r.z === c ? "sec" : ""}" style="background:${SGCOL[c].bg}" title="${esc(SGCOL[c].ad.split(" ")[0])}"></button>`).join("")}</div>
       ${i ? `<div class="levha-sat"><span>Levha</span><div class="zeminler levha"><button data-levha="${i}," class="yok ${!r.lv ? "sec" : ""}" title="Üstteki levhada kalsın">=</button>${["w", "b", "g", "k"].map(c => `<button data-levha="${i},${c}" class="${r.lv === c ? "sec" : ""}" style="background:${SGCOL[c].bg}" title="Ayrı levha: ${esc(SGCOL[c].ad.split(" ")[0])}"></button>`).join("")}</div><small>${r.lv ? "Ayrı levha (altta)" : "Üstteki levhada"}</small></div>` : ""}
       <select data-logo="${i}" title="Yazının sonuna logo"><option value="">Logo yok</option>${Object.entries(SGLOGO).map(([k, L]) => `<option value="${k}" ${r.lg === k ? "selected" : ""}>${esc(L.ad)}</option>`).join("")}</select></div></div>`).join("")}
@@ -1015,9 +1015,12 @@ function bindSide(el) {
     if (d.zemin != null) { const [i, c] = d.zemin.split(","); const r = signRows(e0); if (c) r[+i].z = c; else delete r[+i].z; setPoint(e0.id, { r }, "Yazı zemini değişti"); return; }
     if (d.ok) { const [i, a] = d.ok.split(","); const r = signRows(e0); r[+i].a = a; setPoint(e0.id, { r }, "Tabela oku değişti"); return; }
     if (d.satirsil != null) { const r = signRows(e0); r.splice(+d.satirsil, 1); if (!r.length) r.push({ t: "", a: "u" }); setPoint(e0.id, { r }, "Tabela satırı silindi"); return; }
-    if (d.act === "satirekle") { const r = signRows(e0); r.push({ t: "", a: r[r.length - 1]?.a || "u" }); setPoint(e0.id, { r }, "Tabela satırı eklendi"); setTimeout(() => { const ins = document.querySelectorAll(".tsatir input"); ins[ins.length - 1]?.focus(); }, 30); return; }
+    if (d.act === "satirekle") { const r = signRows(e0); r.push({ t: "", a: r[r.length - 1]?.a || "u" }); setPoint(e0.id, { r }, "Tabela satırı eklendi"); setTimeout(() => { const ins = document.querySelectorAll(".tsatir textarea"); ins[ins.length - 1]?.focus(); }, 30); return; }
   };
-  el.oninput = e => { if (e.target.dataset.f === "ad" && poiF) poiF.ad = e.target.value; };
+  el.oninput = e => {
+    if (e.target.dataset.f === "ad" && poiF) poiF.ad = e.target.value;
+    if (e.target.dataset.satir != null) { const n = e.target.value.split("\n").length; if (n > 3) { e.target.value = e.target.value.split("\n").slice(0, 3).join("\n"); } e.target.rows = Math.min(3, n); }
+  };
   el.onchange = e => {
     const t = e.target; const e0 = sel && v.e.get(sel.id); if (!e0) return;
     if ("ayriok" in t.dataset) {
@@ -1026,7 +1029,7 @@ function bindSide(el) {
       return renderSide();
     }
     if (t.dataset.logo != null) { const r = signRows(e0); if (t.value) r[+t.dataset.logo].lg = t.value; else delete r[+t.dataset.logo].lg; setPoint(e0.id, { r }, "Tabela logosu değişti"); return; }
-    if (t.dataset.satir != null) { const r = signRows(e0); r[+t.dataset.satir].t = t.value.trim(); setPoint(e0.id, { r }, "Tabela yazısı değişti"); return; }
+    if (t.dataset.satir != null) { const r = signRows(e0); r[+t.dataset.satir].t = t.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 3).join("\n"); setPoint(e0.id, { r }, "Tabela yazısı değişti"); return; }
     if (t.dataset.act === "etiket") return applyTagText(e0, t.value);
     if ("tm" in t.dataset) { const x = parseFloat(String(t.value).replace(",", ".")); setPoint(+t.dataset.tm || e0.id, { tm: isFinite(x) && x > 0 ? Math.round(x * 1000) : null }, "Tabela mesafesi değişti"); return; }
     const k = t.dataset.k; if (!k) return;

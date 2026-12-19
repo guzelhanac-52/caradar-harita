@@ -63,6 +63,7 @@ const SGLOGO = {
   liman: { ad: "Liman", sv: '<circle cx="12" cy="5" r="2.3" fill="none" stroke="#111" stroke-width="2"/><path d="M12 7.3V21M8 11h8M4 14c0 4 3.6 7 8 7s8-3 8-7" fill="none" stroke="#111" stroke-width="2.2"/>' },
   sanayi: { ad: "Sanayi", sv: '<path d="M2 21V10l6 4v-4l6 4V3.5h4l1 6.5h3v11z"/>' },
   universite: { ad: "Üniversite", sv: '<path d="M12 4 1 9l11 5 11-5z"/><path d="M6 11.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-4.5L12 14z"/>' },
+  kayak: { ad: "Kayak merkezi", bg: "#7a4a24", sv: '<circle cx="16.5" cy="4" r="2.3" fill="#fff"/><path d="M15 7.5l-5 4 3.6 2.6-3.4 4.6M15 7.5l2.6 4.2 3.6.8M10 11.5l-4.6 1.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 16.5l17 6.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>' },
   otopark: { ad: "Otopark", bg: "#1d5bb8", sv: '<path d="M7 3h6a5.5 5.5 0 0 1 0 11h-2.6v7H7zm3.4 3.2v4.6H13a2.3 2.3 0 0 0 0-4.6z" fill="#fff"/>' },
 };
 const logoSvg = (k, x, y, sz) => { const L = SGLOGO[k]; if (!L) return "";
@@ -73,32 +74,39 @@ const yaziGen = (t, px) => { try { _ctx = _ctx || document.createElement("canvas
 // tüm satırların oku aynıysa gerçek tabeladaki gibi tek ok (altta); değilse her satırda kendi oku
 const tekOk = rows => rows.length > 0 && rows.every(r => (r.a || "u") === (rows[0].a || "u"));
 // tabela: satırlar levhalara bölünür (lv olan satır altta yeni bir levha başlatır, rengi lv)
+// bir satırın yazısı "\n" ile alt satırlara bölünebilir (en çok 3); logo ilk satırın sonunda
+const satirlar = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 3);
 function signSvg(sg, wMin) {
   const rows = (sg.r || []).filter(r => r && (r.t || r.lg)).slice(0, 6);
   if (!rows.length) rows.push({ t: "?", a: "u" });
   const L = []; for (const r of rows) { if (!L.length || (r.lv && SGCOL[r.lv])) L.push({ c: L.length ? r.lv : sg.c, r: [] }); L[L.length - 1].r.push(r); }
-  const H = 40, FS = 23, LG = 30, ARA = 8;
-  const rw = r => yaziGen(r.t || "", FS) + (r.z ? 14 : 0) + (r.lg ? LG + 10 : 0);
-  for (const lv of L) lv.tek = L.length > 1 && lv.r.length === 1 ? false : tekOk(lv.r); // tek satırlı levhada ok yazının yanında
-  const w = Math.round(Math.max(wMin || 220, ...L.map(lv => (lv.tek ? 44 : 80) + Math.max(...lv.r.map(rw)))));
+  const H = 40, EK = 28, FS = 23, LG = 30, ARA = 8;
+  // satırın ölçüsü: yazı satırları, en geniş satır, logo ilk satırın sonunda
+  const olc = r => { const ls = satirlar(r.t), ws = ls.map(x => yaziGen(x, FS)), w1 = ws[0] || 0, cok = ls.length > 1;
+    const ic = Math.max(0, ...ws, cok && r.lg ? w1 + 10 + LG : 0);
+    return { ls, w1, cok, ic, h: H + Math.max(0, ls.length - 1) * EK, gen: ic + (r.z ? 14 : 0) + (r.lg && !cok ? LG + 10 : 0) }; };
+  for (const lv of L) { lv.tek = L.length > 1 && lv.r.length === 1 ? false : tekOk(lv.r); lv.o = lv.r.map(olc); } // tek satırlı levhada ok yazının yanında
+  const w = Math.round(Math.max(wMin || 220, ...L.map(lv => (lv.tek ? 44 : 80) + Math.max(...lv.o.map(o => o.gen)))));
   let y0 = 0, out = "";
   for (const lv of L) {
-    const ck = SGCOL[lv.c] ? lv.c : "g", c = SGCOL[ck], tek = lv.tek, ok = lv.r[0].a || "u", h = lv.r.length * H + 12 + (tek ? 40 : 0);
+    const ck = SGCOL[lv.c] ? lv.c : "g", c = SGCOL[ck], tek = lv.tek, ok = lv.r[0].a || "u";
+    const ic = lv.o.reduce((t, o) => t + o.h, 0), h = ic + 12 + (tek ? 40 : 0);
     out += `<rect x="1.5" y="${y0 + 1.5}" width="${w - 3}" height="${h - 3}" rx="8" fill="${c.bg}" stroke="${ck === "w" ? "#111" : "#fff"}" stroke-width="3"/>`;
-    out += lv.r.map((r, i) => { const y = y0 + 6 + i * H + H / 2, right = r.a === "r" || r.a === "ur";
-      const z = r.z && SGCOL[r.z], tx = (tek ? 20 : right ? 16 : 52) + (z ? 7 : 0), tw = yaziGen(r.t || "", FS);
+    let yy = y0 + 6;
+    out += lv.r.map((r, i) => { const m = lv.o[i], ust = yy, y = ust + m.h / 2, right = r.a === "r" || r.a === "ur"; yy += m.h;
+      const z = r.z && SGCOL[r.z], tx = (tek ? 20 : right ? 16 : 52) + (z ? 7 : 0), y1 = ust + H / 2; // ilk yazı satırının ortası
       let o = tek ? "" : sgArrow(r.a, right ? w - 28 : 28, y, 26, c.fg);
-      if (z && r.t) o += `<rect x="${tx - 7}" y="${y - 15}" width="${tw + 14}" height="30" rx="3" fill="${z.bg}"${r.z === "w" || r.z === ck ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
-      if (r.t) o += `<text x="${tx}" y="${y + 8}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(r.t)}</text>`;
-      if (r.lg) o += logoSvg(r.lg, tx + (r.t ? tw + (z ? 7 : 0) + 10 : 0), y - LG / 2, LG);
+      if (z && m.ls.length) o += `<rect x="${tx - 7}" y="${y1 - 15}" width="${m.ic + 14}" height="${30 + (m.ls.length - 1) * EK}" rx="3" fill="${z.bg}"${r.z === "w" || r.z === ck ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
+      m.ls.forEach((x, k) => { o += `<text x="${tx}" y="${y1 + 8 + k * EK}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(x)}</text>`; });
+      if (r.lg) o += m.cok ? logoSvg(r.lg, tx + m.ic - LG, y1 - LG / 2 + 1, LG - 2) : logoSvg(r.lg, tx + (m.ls.length ? m.w1 + (z ? 7 : 0) + 10 : 0), y1 - LG / 2, LG);
       return o; }).join("")
-      + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, y0 + 6 + lv.r.length * H + 20, 30, c.fg) : "");
+      + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, yy + 20, 30, c.fg) : "");
     y0 += h + ARA;
   }
   return `<svg viewBox="0 0 ${w} ${y0 - ARA}" class="sign-sv">${out}</svg>`;
 }
 const signMini = sg => { const c = SGCOL[(sg && sg.c) || "g"] || SGCOL.g, r = (sg && sg.r && sg.r[0]) || { a: "u" };
   return `<svg viewBox="0 0 40 40"><rect x="1.5" y="5" width="37" height="30" rx="4" fill="${c.bg}" stroke="${sg && sg.c === "w" ? "#111" : "#fff"}" stroke-width="2"/>${sgArrow(r.a, 11, 20, 15, c.fg)}<path d="M20 15.5h13M20 20h11M20 24.5h13" stroke="${c.fg}" stroke-width="2.4" stroke-linecap="round"/></svg>`; };
-const signSpeech = sg => (sg.r || []).filter(r => r && r.t).map(r => `${r.t} ${(SGARR[r.a] || SGARR.u).sa}`).join(", ");
+const signSpeech = sg => (sg.r || []).filter(r => r && r.t).map(r => `${satirlar(r.t).join(" ")} ${(SGARR[r.a] || SGARR.u).sa}`).join(", ");
 
 export { tekOk, SGLOGO, logoSvg, esc, IC, SGCOL, SGARR, sgArrow, signSvg, signMini, limIcon, radarIcon, avgIcon };
