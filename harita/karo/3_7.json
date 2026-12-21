@@ -18197,7 +18197,7 @@
 {"id":179788691268847,"t":"yaya","lat":39.924315,"lon":32.862122,"d":179788691173646,"yon":144},
 {"id":179788692216148,"t":"yaya","lat":39.924369,"lon":32.862233,"d":210427,"yon":322}
 ],"l":[
-
+{"id":179788731572949,"lat":39.928354,"lon":32.863316,"d":129628,"yon":94,"c":"w","r":[{"t":"Kurtuluş Parkı\nTrafik Eğitim Pisti","a":"r"},{"t":"Hastaneler","a":"r","lg":"hastane","lv":"w"},{"t":"Ulus","a":"r","lv":"w"}]}
 ],"o":[
 {"id":483125,"t":"ilkokul","lat":39.90004,"lon":32.854952,"ad":"Ahmet Vefik Paşa İlkokulu"},
 {"id":483136,"t":"eczane","lat":39.900333,"lon":32.859805,"ad":"Bulvar Eczanesi"},
