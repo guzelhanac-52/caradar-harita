@@ -1264,6 +1264,15 @@
    "min": 15
   },
   {
+   "id": "otoparkyolu",
+   "ad": "Otopark yolu",
+   "renk": "#cfe0ff",
+   "kenar": "#1d5bb8",
+   "gen": 5,
+   "sira": 4.5,
+   "min": 15
+  },
+  {
    "id": "sokak",
    "ad": "Sokak",
    "renk": "#ffffff",
