@@ -1381,6 +1381,12 @@
    "sira": 7
   },
   {
+   "id": "otopark",
+   "ad": "Otopark",
+   "renk": "#d5dfee",
+   "sira": 7.5
+  },
+  {
    "id": "su",
    "ad": "Su / göl / gölet",
    "renk": "#aad3df",
