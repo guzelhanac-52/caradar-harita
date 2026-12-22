@@ -75,32 +75,46 @@ const yaziGen = (t, px) => { try { _ctx = _ctx || document.createElement("canvas
 const tekOk = rows => rows.length > 0 && rows.every(r => (r.a || "u") === (rows[0].a || "u"));
 // tabela: satırlar levhalara bölünür (lv olan satır altta yeni bir levha başlatır, rengi lv)
 // bir satırın yazısı "\n" ile alt satırlara bölünebilir (en çok 3); logo ilk satırın sonunda
+// aynı zeminli ve aynı oklu ardışık satırlar gerçek tabeladaki gibi tek kutuda birleşir, logo kutunun içinde
 const satirlar = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 3);
+// kutunun içindeki logo: çerçevesiz, yazı renginde (kendi rengi kutudan farklı olan logolar kendi zeminiyle)
+const logoIc = (k, x, y, sz, z) => { const L = SGLOGO[k]; if (!L) return ""; if (L.bg && L.bg !== z.bg) return logoSvg(k, x, y, sz);
+  const sv = L.bg ? L.sv : L.sv.replace(/#fff\b/g, "@z").replace(/#111\b/g, z.fg).replace(/@z/g, z.bg);
+  return `<g transform="translate(${x} ${y}) scale(${sz / 24})" fill="${z.fg}">${sv}</g>`; };
 function signSvg(sg, wMin) {
   const rows = (sg.r || []).filter(r => r && (r.t || r.lg)).slice(0, 6);
   if (!rows.length) rows.push({ t: "?", a: "u" });
   const L = []; for (const r of rows) { if (!L.length || (r.lv && SGCOL[r.lv])) L.push({ c: L.length ? r.lv : sg.c, r: [] }); L[L.length - 1].r.push(r); }
-  const H = 40, EK = 28, FS = 23, LG = 30, ARA = 8;
-  // satırın ölçüsü: yazı satırları, en geniş satır, logo ilk satırın sonunda
-  const olc = r => { const ls = satirlar(r.t), ws = ls.map(x => yaziGen(x, FS)), w1 = ws[0] || 0, cok = ls.length > 1;
-    const ic = Math.max(0, ...ws, cok && r.lg ? w1 + 10 + LG : 0);
-    return { ls, w1, cok, ic, h: H + Math.max(0, ls.length - 1) * EK, gen: ic + (r.z ? 14 : 0) + (r.lg && !cok ? LG + 10 : 0) }; };
-  for (const lv of L) { lv.tek = L.length > 1 && lv.r.length === 1 ? false : tekOk(lv.r); lv.o = lv.r.map(olc); } // tek satırlı levhada ok yazının yanında
-  const w = Math.round(Math.max(wMin || 220, ...L.map(lv => (lv.tek ? 44 : 80) + Math.max(...lv.o.map(o => o.gen)))));
+  const H = 40, EK = 28, FS = 23, LG = 30, LI = 25, ARA = 8;
+  // levhanın satırları → bloklar: her blok bir zemin kutusu (ya da zeminsiz tek satır)
+  const blokla = lr => { const B = [];
+    for (const r of lr) {
+      const z = (r.z && SGCOL[r.z]) || null, ls = satirlar(r.t), a = r.a || "u", son = B[B.length - 1];
+      const yz = (ls.length ? ls : [""]).map((t, k) => ({ t, g: yaziGen(t, FS), lg: k ? null : r.lg }));
+      if (z && son && son.z === z && son.a === a) son.ls.push(...yz); else B.push({ z, zk: r.z, a, ls: yz });
+    }
+    for (const b of B) { const cok = b.ls.length > 1, lg = b.z ? LI : LG; b.h = H + (b.ls.length - 1) * EK;
+      b.ic = Math.max(...b.ls.map(x => x.g + (x.lg && (b.z || cok) ? (x.t ? 10 : 0) + lg : 0)));
+      b.gen = b.ic + (b.z ? 14 : 0) + (!b.z && !cok && b.ls[0].lg ? LG + 10 : 0); }
+    return B; };
+  for (const lv of L) { lv.tek = L.length > 1 && lv.r.length === 1 ? false : tekOk(lv.r); lv.b = blokla(lv.r); } // tek satırlı levhada ok yazının yanında
+  const w = Math.round(Math.max(wMin || 220, ...L.map(lv => (lv.tek ? 44 : 80) + Math.max(...lv.b.map(b => b.gen)))));
   let y0 = 0, out = "";
   for (const lv of L) {
     const ck = SGCOL[lv.c] ? lv.c : "g", c = SGCOL[ck], tek = lv.tek, ok = lv.r[0].a || "u";
-    const ic = lv.o.reduce((t, o) => t + o.h, 0), h = ic + 12 + (tek ? 40 : 0);
+    const h = lv.b.reduce((t, b) => t + b.h, 0) + 12 + (tek ? 40 : 0);
     out += `<rect x="1.5" y="${y0 + 1.5}" width="${w - 3}" height="${h - 3}" rx="8" fill="${c.bg}" stroke="${ck === "w" ? "#111" : "#fff"}" stroke-width="3"/>`;
     let yy = y0 + 6;
-    out += lv.r.map((r, i) => { const m = lv.o[i], ust = yy, y = ust + m.h / 2, right = r.a === "r" || r.a === "ur"; yy += m.h;
-      const z = r.z && SGCOL[r.z], tx = (tek ? 20 : right ? 16 : 52) + (z ? 7 : 0), y1 = ust + H / 2; // ilk yazı satırının ortası
-      let o = tek ? "" : sgArrow(r.a, right ? w - 28 : 28, y, 26, c.fg);
-      if (z && m.ls.length) o += `<rect x="${tx - 7}" y="${y1 - 15}" width="${m.ic + 14}" height="${30 + (m.ls.length - 1) * EK}" rx="3" fill="${z.bg}"${r.z === "w" || r.z === ck ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
-      m.ls.forEach((x, k) => { o += `<text x="${tx}" y="${y1 + 8 + k * EK}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(x)}</text>`; });
-      if (r.lg) o += m.cok ? logoSvg(r.lg, tx + m.ic - LG, y1 - LG / 2 + 1, LG - 2) : logoSvg(r.lg, tx + (m.ls.length ? m.w1 + (z ? 7 : 0) + 10 : 0), y1 - LG / 2, LG);
-      return o; }).join("")
-      + (tek ? sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, yy + 20, 30, c.fg) : "");
+    for (const b of lv.b) {
+      const z = b.z, right = b.a === "r" || b.a === "ur", tx = (tek ? 20 : right ? 16 : 52) + (z ? 7 : 0), y1 = yy + H / 2, cok = b.ls.length > 1; // y1: ilk yazı satırının ortası
+      if (!tek) out += sgArrow(b.a, right ? w - 28 : 28, yy + b.h / 2, 26, c.fg);
+      if (z) out += `<rect x="${tx - 7}" y="${y1 - 15}" width="${b.ic + 14}" height="${30 + (b.ls.length - 1) * EK}" rx="3" fill="${z.bg}"${b.zk === "w" || b.zk === ck ? ` stroke="${c.fg}" stroke-width="1.5"` : ""}/>`;
+      b.ls.forEach((x, k) => { const y = y1 + k * EK;
+        if (x.t) out += `<text x="${tx}" y="${y + 8}" font-size="${FS}" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="${z ? z.fg : c.fg}">${esc(x.t)}</text>`;
+        if (x.lg) out += z ? logoIc(x.lg, tx + b.ic - LI, y - LI / 2, LI, z) : cok ? logoSvg(x.lg, tx + b.ic - LG, y - LG / 2 + 1, LG - 2) : logoSvg(x.lg, tx + (x.t ? x.g + 10 : 0), y - LG / 2, LG); });
+      yy += b.h;
+    }
+    if (tek) out += sgArrow(ok, ok === "r" || ok === "ur" ? w * 0.62 : ok === "l" || ok === "ul" ? w * 0.38 : w / 2, yy + 20, 30, c.fg);
     y0 += h + ARA;
   }
   return `<svg viewBox="0 0 ${w} ${y0 - ARA}" class="sign-sv">${out}</svg>`;
