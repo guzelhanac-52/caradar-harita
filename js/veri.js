@@ -190,6 +190,7 @@ export class Veri {
   }
   movePoint(id, lat, lon) { const p = this.e.get(id); this.touch(id); this._set(Object.assign({}, p, { lat: r6(lat), lon: r6(lon) })); }
   commit() {
+    if (this.tx && this.onKapat) { try { this.onKapat(this.tx); } catch (e) { console.error(e); } }
     const tx = this.tx; this.tx = null; if (!tx) return false;
     const after = new Map(); let changed = false;
     for (const [id, b] of tx.before) { const a = this.e.get(id); const s = a ? clone(a) : null; after.set(id, s); if (!same(b, s)) changed = true; }

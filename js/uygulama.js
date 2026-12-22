@@ -5,10 +5,11 @@ import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.45";
+const SURUM = "v0.46";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
+import * as yon from "./yon.js";
 import { esc, signSvg, signMini, SGCOL, SGARR, sgArrow, SGLOGO, logoSvg, tekOk } from "./ikonlar.js";
 
 const $ = id => document.getElementById(id);
@@ -212,16 +213,8 @@ function finishDraw() {
   else { for (let i = 0; i < d.steps; i++) v.undo(); v.redoS.length = 0; syncState(); }
 }
 // yol noktası yardımcıları
-// noktanın ana yolu: en büyük tür; eşitse bağlantı (rampa) olmayan
-const yolSira = w => (TUR[w.tg.tur]?.sira || 0) - (w.tg.bag ? 0.5 : 0);
-function anaYol(nid) { return v.parents(nid).sort((a, b) => yolSira(b) - yolSira(a))[0] || null; }
-function yolAci(nid, w) {
-  const i = w.n.indexOf(nid); if (i < 0) return null;
-  const a = v.e.get(w.n[Math.max(0, i - 1)]), b = v.e.get(w.n[Math.min(w.n.length - 1, i + 1)]);
-  if (!a || !b || a === b) return null; return Math.round(brg(a.lat, a.lon, b.lat, b.lon));
-}
-// tek yönlü yolda gidiş yönü (değilse null)
-function gidisAci(nid, w) { if (!w || !w.tg.tek) return null; const a = yolAci(nid, w); return a == null ? null : w.tg.tek === -1 ? (a + 180) % 360 : a; }
+// noktanın ana yolu, yolun açısı ve tek yönlü yolda gidiş yönü (kurallar yon.js'te)
+const anaYol = nid => yon.anaYol(v, nid), yolAci = (nid, w) => yon.yolAci(v, nid, w), gidisAci = (nid, w) => yon.gidisAci(v, nid, w);
 // yön, yeni yola göre en yakın (A→B ya da B→A) açıya hizalanır
 function hizala(yon, a) { if (yon == null || a == null) return yon; const df = Math.abs(((yon - a) % 360 + 540) % 360 - 180); return df <= 90 ? a : (a + 180) % 360; }
 function noktayaEkle(k, nid) {
@@ -751,10 +744,11 @@ function yonHtml(p) {
   if (p.d == null) return `<div class="bagsiz">Bu ${ne} bir yola bağlı değil. <button class="btn" data-bagla>Yola bağla</button></div>`;
   const w = anaYol(p.d), a = w ? yolAci(p.d, w) : null, g = gidisAci(p.d, w);
   if (g != null) {
-    const uyumsuz = p.yon !== g;
+    // birden çok yönden gelinebilen nokta: yön seçilmezse herkes görür (seçmek isteğe bağlı)
+    const uyumsuz = p.yon !== g, karma = yon.tekGidis(v, p.d) == null, ters = !karma && yon.tersMi(p.yon, g);
     return `<div class="alan">Yön <small class="yolad">${esc(wayTitle(w))}</small>
-      <p class="ipucu">Tek yönlü yol: bu yoldan geçen her araç görür (${w.tg.tek === -1 ? "B → A" : "A → B"}).</p>
-      ${uyumsuz ? `<button class="btn" data-gidis>Yolun yönüne çevir</button>` : ""}</div>
+      <p class="ipucu">${ters ? "Yönü yolun tersine bakıyor. Karşı şeridinse sürükleyip o yola bırak; bu yolunsa çevir." : karma && uyumsuz ? "Burada yollar birleşiyor: " + (p.yon == null ? "her yönden gelen görür." : "yalnız seçili yönden gelenler görür.") : `Tek yönlü yol: bu yoldan geçen her araç görür (${w.tg.tek === -1 ? "B → A" : "A → B"}).`}</p>
+      ${uyumsuz ? `<button class="btn" data-gidis>${ters ? "Yolun yönüne çevir" : "Yalnız bu yoldan gelenler görsün"}</button>` : ""}</div>
       <div class="satir"><button class="btn" data-noktagit>Bu noktayı seç (başka ekle)</button></div>`;
   }
   let cur = "iki"; if (p.yon != null) cur = a == null ? "ab" : (Math.abs(((p.yon - a) % 360 + 540) % 360 - 180) <= 90 ? "ab" : "ba");
@@ -1228,6 +1222,7 @@ function onView() {
   const c = H.center(); store.set("view", { lat: c.lat, lon: c.lon, z: H.z });
 }
 H.onView = onView;
+v.onKapat = tx => yon.yonleriDuzelt(v, tx); // tek yönlü yoldaki uyarıların yönü kendiliğinden doğru olsun
 v.onChange = () => { if (!$("pVeri").hidden) renderAlanRenk(); if (bildirimler.length) bildirimGoster(); kindCount = null; ortYolCache.clear(); validateSel(); updateTop(); if (!draw) renderSide(); if (sel && (sel.k === "n" || sel.k === "l")) syncState(); H.redraw(); saveDraftSoon(); };
 
 /* ---------- taslak (kaydedilmemiş değişiklikler cihazda) ---------- */
