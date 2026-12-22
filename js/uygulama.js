@@ -5,7 +5,7 @@ import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg, yerSvg, OTO_TIP, OTO_UC, OTO_ALAN } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.47";
+const SURUM = "v0.48";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -54,7 +54,7 @@ function syncState() {
   const kt = sp && sp.k === "l" ? kavsakTabela(sp) : null;
   st.tabKav = kt ? { v: sp.d, gel: kt.g ? kt.g.h : null, cik: kt.C.map(k => k.h), sec: kt.cik ? kt.cik.h : null, kol: kt.K.map(k => [k.h, k.no]) } : null;
   st.abWay = !kt && sp && sp.d != null ? (anaYol(sp.d)?.id ?? null) : null;
-  st.oto = sel && sel.k === "o" && poiF && poiF.id === sel.id && poiF.t === "otopark" ? { id: sel.id, giris: poiF.giris, ait: poiF.ait } : null;
+  st.oto = sel && sel.k === "o" && poiF && poiF.id === sel.id && poiF.t === "otopark" ? { id: sel.id, giris: poiF.giris, ait: poiF.ait, uc: poiF.uc, alan: otoparkAlani(v.e.get(sel.id)).map(a => a.id) } : null;
   st.drawWay = draw ? draw.wayId : null;
   const dd = sel && sel.k === "n" ? donusDurum(sel.id) : null;
   st.donus = dd && dd.g ? { v: sel.id, gel: dd.g.h, cik: dd.C.map(k => k.h), yasak: dd.yas } : null;
@@ -322,9 +322,11 @@ function sideAlan(a) {
 let poiF = null, poiAcik = null, poiYeni = null;
 const katSatir = k => `<span class="renk" style="background:${esc(k.renk)}"></span>${esc(k.ad)}`;
 const turSatir = t => `<img alt="" src="${svgData(poiSvg(t))}">${esc(t.ad)}`;
-const otoAl = o => { const x = {}; for (const k of OTO_ALAN) x[k] = o[k] ?? null; if (x.yuk != null) x.yuk = String(x.yuk).replace(".", ","); if (x.kap != null) x.kap = String(x.kap); return x; };
+const otoAl = o => { const x = {}; for (const k of OTO_ALAN) x[k] = o[k] ?? null; if (x.kap != null) x.kap = String(x.kap); return x; };
 // otopark alanının içindeki P simgeleri
 function alandakiP(a) { const L = []; for (const e of v.e.values()) if (e.k === "o" && e.t === "otopark" && v.alanIcinde(a, e.x, e.y)) L.push(e); return L; }
+// P simgesinin içinde durduğu otopark alanı
+function otoparkAlani(p) { const L = []; if (p) for (const id of v.alanlar) { const a = v.e.get(id); if (a && a.t === "otopark" && v.alanIcinde(a, p.x, p.y)) L.push(a); } return L; }
 // otopark alanına P simgesi: yoksa ortasına ekler, sonra bilgilerini açar
 function otoparkP(aid) {
   const a = v.e.get(aid); if (!a) return; let p = alandakiP(a)[0];
@@ -339,15 +341,16 @@ function otoparkP(aid) {
 const secHtml = (ad, L, cur) => `<div class="secim">${L.map(([k, a, renk]) => `<button data-${ad}="${k}" class="${cur === k ? "sec" : ""}">${renk ? `<span class="renk" style="background:${renk}"></span>` : ""}${esc(a)}</button>`).join("")}</div>`;
 function otoHtml(f) {
   const A = (f.ait || []).map(id => v.e.get(id)).filter(Boolean);
-  return `<div class="alan">Tür</div>${secHtml("otip", Object.entries(OTO_TIP), f.tip)}
-    <div class="alan">Ücret</div>${secHtml("ouc", Object.entries(OTO_UC).map(([k, x]) => [k, x.ad, x.renk]), f.uc)}
+  const al = otoparkAlani(v.e.get(f.id))[0];
+  return `<div class="alan">Otopark türü</div>${secHtml("ouc", Object.entries(OTO_UC).map(([k, x]) => [k, x.ad, x.renk]), f.uc)}
+    <div class="alan">Yapısı</div>${secHtml("otip", Object.entries(OTO_TIP), f.tip)}
+    ${al ? `<div class="alan">Alan<small class="ipucu">${Math.round(alanM2(al)).toLocaleString("tr")} m², haritada mavi çizgili. Köşelerini değiştirmek için önce Kaydet'e bas, sonra alanın içine dokun.</small></div>` : ""}
     <div class="alan">Giriş<small class="ipucu">${f.giris ? "Haritada mavi G ile gösteriliyor. Caradar seni buraya götürecek." : "Otoparka yoldan girilen nokta. Boş bırakırsan en yakın yola gidilir."}</small></div>
     <div class="satir"><button class="btn" data-osec="giris">${f.giris ? "Girişi değiştir" : "Girişi seç"}</button>${f.giris ? `<button class="btn" data-act="girissil">Kaldır</button>` : ""}</div>
     <div class="alan">Kime ait?<small class="ipucu">${A.length ? "Bu yerlere giderken kendi otoparkı olarak önerilir." : "Bir hastanenin, AVM'nin… kendi otoparkıysa o yeri seç. Genel otoparksa boş bırak."}</small></div>
     ${A.map(p => `<div class="oto-ait"><img alt="" src="${svgData(yerSvg(p))}"><span>${esc(p.ad || NESNE[p.t]?.ad || "Yer")}</span><button data-aitsil="${p.id}" title="Kaldır"><svg><use href="#i-kapat"/></svg></button></div>`).join("")}
     <div class="satir"><button class="btn" data-osec="ait">${A.length ? "+ Başka yer ekle" : "Haritadan yeri seç"}</button></div>
-    <div class="oto-iki"><label class="alan">Kapasite <small>(araç)</small><input type="text" inputmode="numeric" data-f="kap" value="${esc(f.kap || "")}" placeholder="ör. 250"></label>
-    <label class="alan">Yükseklik sınırı <small>(m)</small><input type="text" inputmode="decimal" data-f="yuk" value="${esc(f.yuk || "")}" placeholder="ör. 2,10"></label></div>`;
+    <label class="alan">Kapasite <small>(araç)</small><input type="text" inputmode="numeric" data-f="kap" value="${esc(f.kap || "")}" placeholder="ör. 250"></label>`;
 }
 // bu yere bağlı otoparklar (yerin panelinde)
 function yerinOtoparki(o) {
@@ -393,11 +396,10 @@ function poiKaydet() {
   const so = NESNE[f.t].so || "", s = f.s && so.includes(f.s === "v" ? "v" : "o") ? f.s : null;
   const oto = Object.fromEntries(OTO_ALAN.map(k => [k, null]));
   if (f.t === "otopark") {
-    const kap = f.kap ? parseInt(String(f.kap).replace(/\D/g, ""), 10) : null, yuk = f.yuk ? parseFloat(String(f.yuk).replace(",", ".")) : null;
+    const kap = f.kap ? parseInt(String(f.kap).replace(/\D/g, ""), 10) : null;
     if (f.kap && !(kap > 0)) { toast("Kapasiteyi sayı olarak yaz, ör. 250", true); return; }
-    if (f.yuk && !(yuk >= 1 && yuk <= 6)) { toast("Yükseklik sınırını metre olarak yaz, ör. 2,10", true); return; }
     const ait = (f.ait || []).filter(id => v.e.has(id));
-    Object.assign(oto, { tip: f.tip, uc: f.uc, kap, yuk, giris: f.giris, ait: ait.length ? ait : null });
+    Object.assign(oto, { tip: f.tip, uc: f.uc, kap, giris: f.giris, ait: ait.length ? ait : null });
   }
   poiYeni = null; store.set("sonTur", f.t);
   setPoint(e0.id, { ...oto, t: f.t, ad: f.ad.trim() || null, s, lg: null }, "POI kaydedildi");
@@ -681,7 +683,7 @@ $("araSonuc").onclick = e => {
 let kindCount = null;
 function countKind(k) { if (!kindCount) { kindCount = { n: 0, y: 0, u: 0, l: 0 }; for (const e of v.e.values()) kindCount[e.k]++; } return kindCount[k]; }
 
-const TUR_SIRA = ["otoyol", "sehirlerarasi", "anacadde", "cadde", "sokak", "icyol", "ozelicyol", "toprak", "yaya"];
+const TUR_SIRA = ["otoyol", "sehirlerarasi", "anacadde", "cadde", "sokak", "icyol", "otoparkyolu", "ozelicyol", "toprak", "yaya"];
 const YOL_HIZ = [30, 50, 70, 82, 90, 110, 120, 130, 140];
 const NOLU = { otoyol: 1, sehirlerarasi: 1 };
 function sideWay(w) {
@@ -1029,7 +1031,7 @@ function bindSide(el) {
     if (d.ftur && poiF) { poiF.t = d.ftur; setTimeout(syncState); const so = NESNE[d.ftur].so || ""; if (poiF.s && !so.includes(poiF.s)) poiF.s = null; poiAcik = null; return renderSide(); }
     if (d.fsahip && poiF) { poiF.s = d.fsahip === "-" ? null : d.fsahip; return renderSide(); }
     if (d.otip && poiF) { poiF.tip = poiF.tip === d.otip ? null : d.otip; return renderSide(); }
-    if (d.ouc && poiF) { poiF.uc = poiF.uc === d.ouc ? null : d.ouc; return renderSide(); }
+    if (d.ouc && poiF) { poiF.uc = poiF.uc === d.ouc ? null : d.ouc; renderSide(); return syncState(); }
     if (d.osec && poiF) { if (H.z < 15) { toast("Önce haritayı yakınlaştır"); return; } secilen = { ne: d.osec, id: poiF.id }; const s = secilen; setMode("sec"); secilen = s; return; }
     if (d.act === "girissil" && poiF) { poiF.giris = null; renderSide(); return syncState(); }
     if (d.aitsil && poiF) { poiF.ait = poiF.ait.filter(id => id !== +d.aitsil); renderSide(); return syncState(); }

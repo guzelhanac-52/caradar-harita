@@ -49,7 +49,7 @@ Kavşakta yollar aynı nokta kimliğini paylaşır.
 | alan | anlamı |
 |---|---|
 | `n` | sıralı nokta kimlikleri (yolun yönü bu sıradır) |
-| `tur` | `otoyol` (Otoyol), `sehirlerarasi` (Şehirlerarası karayolu), `anacadde`, `cadde`, `sokak`, `icyol` (site/otopark/servis içi), `ozelicyol` (yolu var ama girilmez), `toprak`, `yaya` |
+| `tur` | `otoyol` (Otoyol), `sehirlerarasi` (Şehirlerarası karayolu), `anacadde`, `cadde`, `sokak`, `icyol` (site/servis içi), `otoparkyolu` (otoparkın içindeki ve otoparka giren yol, v0.48), `ozelicyol` (yolu var ama girilmez), `toprak`, `yaya` |
 | `bag` | 1 = rampa / giriş-çıkış yolu (tür, bağlandığı yolun türüdür) |
 | `ad`, `no` | yol adı, yol numarası (ör. O-20) |
 | `serit` | toplam şerit sayısı |
@@ -129,7 +129,7 @@ değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; 
 
 ### POI kategorileri ve işletme (v0.39, ekleme)
 - Her POI türünün bir ana kategorisi var (`kat`, `nesneKategorileri`). Eski tür anahtarları (hastane, okul, park…) aynen geçerli.
-- Otopark (`t: "otopark"`, v0.47, hepsi isteğe bağlı): `tip` (`acik`, `katli`, `yeralti`, `yol`), `uc` (`yok` ücretsiz, `var` ücretli, `mus` sadece müşteriye; simge rengi yeşil / mavi / gri), `kap` (araç sayısı), `yuk` (yükseklik sınırı, metre), `giris` `[enlem, boylam]` (yoldan girilen nokta; yoksa en yakın yol), `ait` (kendi otoparkı olduğu POI'lerin kimlikleri; silinmiş POI yok sayılır). `ara.json`'da otopark satırının 6. öğesi bu bilgilerdir; orada `ait` `[[enlem, boylam, ad], ...]` olur. Otoparkın zemini ayrıca `a[]` içinde `otopark` türünde alandır.
+- Otopark (`t: "otopark"`, v0.47, hepsi isteğe bağlı): `tip` (`acik`, `katli`, `yeralti`, `yol`), `uc` (`yok` ücretsiz, `var` ücretli, `mus` müşteri otoparkı, `per` personel otoparkı (v0.48); simge rengi yeşil / mavi / gri / kiremit), `kap` (araç sayısı), `giris` `[enlem, boylam]` (yoldan girilen nokta; yoksa en yakın yol), `ait` (kendi otoparkı olduğu POI'lerin kimlikleri; silinmiş POI yok sayılır). `ara.json`'da otopark satırının 6. öğesi bu bilgilerdir; orada `ait` `[[enlem, boylam, ad], ...]` olur. Otoparkın zemini ayrıca `a[]` içinde `otopark` türünde alandır.
 - `o[].s` (isteğe bağlı): `"o"` özel, `"v"` vakıf. Yoksa devlet / belirtilmemiş. Simgenin sağ üstünde Ö / V rozeti.
 - Logo `"y:…"` ile başlıyorsa simgede o kısa yazı çizilir (ör. `"y:ATM"`).
 

@@ -18,6 +18,7 @@ export const TUR = {
   ozelicyol: { ad: "Özel iç yol (girilmez)", renk: "#b8b8b8", kenar: "#555555", gen: 5, sira: 2, min: 15, kesik: [8, 5] },
   toprak: { ad: "Toprak yol", renk: "#b07a3c", kenar: "#ffffff", gen: 4, sira: 3, min: 14, kesik: [9, 5] },
   icyol: { ad: "İç yol", renk: "#ffffff", kenar: "#666666", gen: 5, sira: 4, min: 15 },
+  otoparkyolu: { ad: "Otopark yolu", renk: "#cfe0ff", kenar: "#1d5bb8", gen: 5, sira: 4.5, min: 15 },
   sokak: { ad: "Sokak", renk: "#ffffff", kenar: "#444444", gen: 7, sira: 5, min: 14, arac: 1, hizV: 30 },
   cadde: { ad: "Cadde", renk: "#f3f312", kenar: "#70372f", gen: 9, sira: 6, min: 12, arac: 1, hizV: 50 },
   anacadde: { ad: "Anacadde", renk: "#f99806", kenar: "#70372f", gen: 10, sira: 7, min: 10, arac: 1, hizV: 50 },

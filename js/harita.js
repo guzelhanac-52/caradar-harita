@@ -153,7 +153,7 @@ export class Harita {
     for (const w of ws) {
       const T = TUR[w.tg.tur] || TUR.sokak;
       if (z < T.min && !this.st.selWays?.has(w.id)) continue;
-      if ((w.tg.tur === "icyol" || w.tg.tur === "ozelicyol") && this.goster.icyol === false) continue;
+      if ((w.tg.tur === "icyol" || w.tg.tur === "ozelicyol" || w.tg.tur === "otoparkyolu") && this.goster.icyol === false) continue;
       out.push(w);
     }
     return out;
@@ -176,7 +176,7 @@ export class Harita {
     c.lineCap = "round"; c.lineJoin = "round";
     const ways = this.goster.yol ? this.visibleWays() : [];
     this._vis = ways;
-    this._alanVis = this.goster.alan !== false ? this.drawAlanlar(c) : [];
+    this._alanVis = this.drawAlanlar(c);
     if (this.goster.alan !== false && z >= 15) this.drawBina(c);
     // türe göre gruplanmış yollar
     const groups = new Map();
@@ -211,6 +211,7 @@ export class Harita {
     const L = [];
     for (const id of this.v.alanlar) {
       const a = this.v.e.get(id), b = a.b;
+      if (this.goster.alan === false && a.t !== "otopark") continue; // otoparklar zemin alanları kapalıyken de görünür
       if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) continue;
       if (b[2] - b[0] < min && b[3] - b[1] < min && id !== sec) continue;
       L.push(a);
@@ -233,6 +234,13 @@ export class Harita {
     }
     boya();
     c.restore();
+    // otoparkın çizgisi: uyduda da seçilsin
+    if (this.z >= 15) {
+      c.save(); c.lineJoin = "round"; c.beginPath();
+      for (const a of L) if (a.t === "otopark" && a.id !== sec) { a.m.forEach(([x, y], i) => i ? c.lineTo(this.sx(x), this.sy(y)) : c.moveTo(this.sx(x), this.sy(y))); c.closePath(); }
+      if (!this.onizleme) { c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,.8)"; c.stroke(); }
+      c.lineWidth = 2; c.strokeStyle = "#1d5bb8"; c.stroke(); c.restore();
+    }
     return L;
   }
   /* ---------- binalar: yakınken, alanların üstünde yolların altında; şimdilik yalnız görünüş ---------- */
@@ -447,7 +455,7 @@ export class Harita {
       const [x, y] = pos.get(p.id);
       if (p.id === st.selPoint || p.id === st.hoverPoint) { c.beginPath(); c.arc(x, y, sz * 0.72, 0, 7); c.fillStyle = p.id === st.selPoint ? "rgba(246,99,79,.9)" : "rgba(255,200,120,.75)"; c.fill(); }
       const kp = p.t === "isik" && p.d != null ? kamera.get(p.d) : null;
-      const im = svgImg(this.pointSvg(kp || p), () => this.redraw());
+      const im = svgImg(this.pointSvg(kp || (st.oto && st.oto.id === p.id ? Object.assign({}, p, { uc: st.oto.uc }) : p)), () => this.redraw());
       const s2 = p.k === "o" ? Math.max(22, sz * 0.8) : sz;
       if (im) c.drawImage(im, x - s2 / 2, y - s2 / 2, s2, s2);
       else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = "#e33"; c.fill(); }
@@ -539,8 +547,9 @@ export class Harita {
     // seçili otopark: girişi (G) ve ait olduğu yerler
     if (st.oto) {
       const o = this.v.e.get(st.oto.id); if (o) {
-        const x0 = this.sx(o.x), y0 = this.sy(o.y), cizgi = (x, y, col) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x, y); c.setLineDash([]); c.lineWidth = 6; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = col; c.stroke(); };
+        const x0 = this.sx(o.x), y0 = this.sy(o.y), cizgi = (x, y, col) => { const L = Math.hypot(x - x0, y - y0); if (L < 24) return; c.beginPath(); c.moveTo(x0 + (x - x0) * 18 / L, y0 + (y - y0) * 18 / L); c.lineTo(x, y); c.setLineDash([]); c.lineWidth = 6; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = col; c.stroke(); };
         c.save(); c.lineCap = "round";
+        for (const id of st.oto.alan || []) { const a = this.v.e.get(id); if (!a || !a.m) continue; c.beginPath(); a.m.forEach(([x, y], i) => i ? c.lineTo(this.sx(x), this.sy(y)) : c.moveTo(this.sx(x), this.sy(y))); c.closePath(); c.setLineDash([]); c.lineJoin = "round"; c.fillStyle = "rgba(40,110,255,.16)"; c.fill(); c.lineWidth = 6; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke(); c.lineWidth = 3; c.strokeStyle = "#286eff"; c.stroke(); }
         for (const id of st.oto.ait || []) { const p = this.v.e.get(id); if (!p) continue; const x = this.sx(p.x), y = this.sy(p.y); cizgi(x, y, "#2b8a3e"); c.setLineDash([]); c.beginPath(); c.arc(x, y, 19, 0, 7); c.lineWidth = 3; c.stroke(); }
         if (st.oto.giris) { const x = this.sx(mx(st.oto.giris[1])), y = this.sy(my(st.oto.giris[0])); cizgi(x, y, "#286eff"); c.setLineDash([]);
           c.beginPath(); c.arc(x, y, 11, 0, 7); c.fillStyle = "#286eff"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = "#fff"; c.stroke();
@@ -655,7 +664,7 @@ export const ONZ = {
   asfalt: { x: "#1d222c", ozelicyol: "#2a303b", toprak: "#5b4b37", yaya: "#566179" }
 };
 // varsayılan şerit sayısı: [tek yön, çift yön]
-const VARS = { otoyol: [3, 6], sehirlerarasi: [2, 4], anacadde: [2, 4], cadde: [2, 2], sokak: [1, 2], icyol: [1, 1], ozelicyol: [1, 1], toprak: [1, 1], yaya: [1, 1] };
+const VARS = { otoyol: [3, 6], sehirlerarasi: [2, 4], anacadde: [2, 4], cadde: [2, 2], sokak: [1, 2], icyol: [1, 1], ozelicyol: [1, 1], otoparkyolu: [1, 1], toprak: [1, 1], yaya: [1, 1] };
 export function seritSay(w) { const tg = w.tg; if (tg.serit) return tg.serit; if (tg.bag) return 1; const d = VARS[tg.tur] || VARS.sokak; return tg.tek ? d[0] : d[1]; }
 export function genM(w) {
   const t = w.tg.tur; if (t === "yaya") return 2.5; if (t === "toprak") return 3.5;

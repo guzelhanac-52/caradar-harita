@@ -335,5 +335,4 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .oto-ait { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 8px; border: 1px solid #b7dfc0; border-radius: 6px; background: #f1faf3; font-size: 14px; }
 .oto-ait img { width: 26px; height: 26px; } .oto-ait span { flex: 1; }
 .oto-ait button { width: 36px; height: 36px; border: 0; background: transparent; } .oto-ait button svg { width: 18px; height: 18px; }
-.oto-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; align-items: end; }
-.oto-iki input { width: 100%; min-width: 0; }
+@media (max-width: 760px) { #cizBar { max-width: calc(100% - 16px); box-sizing: border-box; width: max-content; white-space: normal; } #cizBar .btn { flex: none; } }
