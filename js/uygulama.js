@@ -5,7 +5,7 @@ import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg, yerSvg, OTO_TIP, OTO_UC, OTO_ALAN } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.49";
+const SURUM = "v0.50";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -343,6 +343,7 @@ function otoHtml(f) {
   const A = (f.ait || []).map(id => v.e.get(id)).filter(Boolean);
   const al = otoparkAlani(v.e.get(f.id))[0];
   return `<div class="alan">Otopark türü</div>${secHtml("ouc", Object.entries(OTO_UC).map(([k, x]) => [k, x.ad, x.renk]), f.uc)}
+    ${f.uc === "per" ? `<div class="secim"><button data-oizin="1" class="${f.izin ? "sec" : ""}" aria-pressed="${!!f.izin}">${f.izin ? "✓ " : ""}Ben kullanabiliyorum</button></div><small class="ipucu">${f.izin ? "Caradar bu otoparkı sana önerir." : "İşaretlemezsen Caradar bu otoparkı önermez."}</small>` : ""}
     <div class="alan">Yapısı</div>${secHtml("otip", Object.entries(OTO_TIP), f.tip)}
     ${al ? `<div class="alan">Alan<small class="ipucu">${Math.round(alanM2(al)).toLocaleString("tr")} m², haritada mavi çizgili. Köşelerini değiştirmek için önce Kaydet'e bas, sonra alanın içine dokun.${H.goster.alan === false ? " Zemin alanları kapalı olduğu için alan kaydedince gizlenir; görmek için Harita verisi (F) → Zemin alanları'nı aç." : ""}</small></div>` : ""}
     <div class="alan">Giriş<small class="ipucu">${f.giris ? "Haritada mavi G ile gösteriliyor. Caradar seni buraya götürecek." : "Otoparka yoldan girilen nokta. Boş bırakırsan en yakın yola gidilir."}</small></div>
@@ -399,7 +400,7 @@ function poiKaydet() {
     const kap = f.kap ? parseInt(String(f.kap).replace(/\D/g, ""), 10) : null;
     if (f.kap && !(kap > 0)) { toast("Kapasiteyi sayı olarak yaz, ör. 250", true); return; }
     const ait = (f.ait || []).filter(id => v.e.has(id));
-    Object.assign(oto, { tip: f.tip, uc: f.uc, kap, giris: f.giris, ait: ait.length ? ait : null });
+    Object.assign(oto, { tip: f.tip, uc: f.uc, izin: f.uc === "per" && f.izin ? 1 : null, kap, giris: f.giris, ait: ait.length ? ait : null });
   }
   poiYeni = null; store.set("sonTur", f.t);
   setPoint(e0.id, { ...oto, t: f.t, ad: f.ad.trim() || null, s, lg: null }, "POI kaydedildi");
@@ -1031,6 +1032,7 @@ function bindSide(el) {
     if (d.ftur && poiF) { poiF.t = d.ftur; setTimeout(syncState); const so = NESNE[d.ftur].so || ""; if (poiF.s && !so.includes(poiF.s)) poiF.s = null; poiAcik = null; return renderSide(); }
     if (d.fsahip && poiF) { poiF.s = d.fsahip === "-" ? null : d.fsahip; return renderSide(); }
     if (d.otip && poiF) { poiF.tip = poiF.tip === d.otip ? null : d.otip; return renderSide(); }
+    if (d.oizin && poiF) { poiF.izin = poiF.izin ? null : 1; return renderSide(); }
     if (d.ouc && poiF) { poiF.uc = poiF.uc === d.ouc ? null : d.ouc; renderSide(); return syncState(); }
     if (d.osec && poiF) { if (H.z < 15) { toast("Önce haritayı yakınlaştır"); return; } secilen = { ne: d.osec, id: poiF.id }; const s = secilen; setMode("sec"); secilen = s; return; }
     if (d.act === "girissil" && poiF) { poiF.giris = null; renderSide(); return syncState(); }

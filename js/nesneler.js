@@ -167,11 +167,11 @@ export const NESNE = {
 };
 for (const t of Object.values(NESNE)) if (!t.renk) t.renk = (KATEGORI[t.kat] || KATEGORI.diger).renk;
 export const SAHIP = { o: "Özel", v: "Vakıf" };
-/* Otopark bilgileri (yalnız t = "otopark"): tip (yapısı), uc (otopark türü; simgenin rengini belirler), kap (araç),
+/* Otopark bilgileri (yalnız t = "otopark"): tip (yapısı), uc (otopark türü; simgenin rengini belirler), izin (1: personel otoparkını ben kullanabiliyorum), kap (araç),
    giris [enlem, boylam] (yolun üstündeki giriş), ait [POI kimlikleri] (hangi yerlerin kendi otoparkı) */
 export const OTO_TIP = { acik: "Açık", katli: "Katlı", yeralti: "Yeraltı", yol: "Yol kenarı" };
 export const OTO_UC = { yok: { ad: "Ücretsiz", renk: "#2b8a3e" }, var: { ad: "Ücretli", renk: "#1d5bb8" }, mus: { ad: "Müşteri Otoparkı", renk: "#6b7280" }, per: { ad: "Personel Otoparkı", renk: "#9c3d2e" } };
-export const OTO_ALAN = ["tip", "uc", "kap", "giris", "ait"];
+export const OTO_ALAN = ["tip", "uc", "izin", "kap", "giris", "ait"];
 // haritadaki yerin simgesi (otoparkta renk ücrete göre)
 export const yerSvg = p => { const t = NESNE[p.t], u = p.t === "otopark" && OTO_UC[p.uc]; return poiSvg(u ? Object.assign({}, t, { renk: u.renk }) : t, null, p.s); };
 export const nesneListesi = () => Object.entries(NESNE).map(([id, t]) => Object.assign({ id }, t));

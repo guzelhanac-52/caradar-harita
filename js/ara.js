@@ -1,6 +1,6 @@
 /* Arama dizini (harita/ara.json): Caradar'daki arama bunu okur. Editör her kayıtta yeniden yazar.
    o: [tür, enlem, boylam, ad, işletme?]  (bütün POI'ler; adı olmayan da: "eczane" araması yakındakileri bulsun)
-      otoparkta 6. öğe: { tip, uc, kap, giris: [enlem, boylam], ait: [[enlem, boylam, ad], ...] }
+      otoparkta 6. öğe: { tip, uc, izin, kap, giris: [enlem, boylam], ait: [[enlem, boylam, ad], ...] }
    y: [ad, yol türü, enlem, boylam]        (adı olan yollar; aynı ad ~2 km içinde bir kez, yolun ortası)
    Biçim: { bicim: "caradar-ara", surum: 1, o: [...], y: [...] }. Yalnız ekleme yapılır (BICIM kuralları). */
 const r6 = x => Math.round(x * 1e6) / 1e6;
@@ -9,7 +9,7 @@ export function araIndex(v) {
   for (const e of v.e.values()) {
     if (e.k === "o") { const q = [e.t, r6(e.lat), r6(e.lon), e.ad || ""]; if (e.s) q.push(e.s);
       if (e.t === "otopark") { // otopark bilgileri; ait: kendi otoparkı olduğu yerler [enlem, boylam, ad]
-        const x = {}; for (const k of ["tip", "uc", "kap", "giris"]) if (e[k] != null) x[k] = e[k];
+        const x = {}; for (const k of ["tip", "uc", "izin", "kap", "giris"]) if (e[k] != null) x[k] = e[k];
         const A = (e.ait || []).map(id => v.e.get(id)).filter(p => p && p.k === "o").map(p => [r6(p.lat), r6(p.lon), p.ad || ""]); if (A.length) x.ait = A;
         if (Object.keys(x).length) { if (!e.s) q.push(""); q.push(x); }
       }

@@ -129,7 +129,7 @@ değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; 
 
 ### POI kategorileri ve işletme (v0.39, ekleme)
 - Her POI türünün bir ana kategorisi var (`kat`, `nesneKategorileri`). Eski tür anahtarları (hastane, okul, park…) aynen geçerli.
-- Otopark (`t: "otopark"`, v0.47, hepsi isteğe bağlı): `tip` (`acik`, `katli`, `yeralti`, `yol`), `uc` (`yok` ücretsiz, `var` ücretli, `mus` müşteri otoparkı, `per` personel otoparkı (v0.48); simge rengi yeşil / mavi / gri / kiremit), `kap` (araç sayısı), `giris` `[enlem, boylam]` (yoldan girilen nokta; yoksa en yakın yol), `ait` (kendi otoparkı olduğu POI'lerin kimlikleri; silinmiş POI yok sayılır). `ara.json`'da otopark satırının 6. öğesi bu bilgilerdir; orada `ait` `[[enlem, boylam, ad], ...]` olur. Otoparkın zemini ayrıca `a[]` içinde `otopark` türünde alandır.
+- Otopark (`t: "otopark"`, v0.47, hepsi isteğe bağlı): `tip` (`acik`, `katli`, `yeralti`, `yol`), `uc` (`yok` ücretsiz, `var` ücretli, `mus` müşteri otoparkı, `per` personel otoparkı (v0.48); simge rengi yeşil / mavi / gri / kiremit), `izin` (`1`: personel otoparkını kullanma iznim var, v0.50; yalnız `uc: "per"` iken, Caradar yalnız bunları önerir), `kap` (araç sayısı), `giris` `[enlem, boylam]` (yoldan girilen nokta; yoksa en yakın yol), `ait` (kendi otoparkı olduğu POI'lerin kimlikleri; silinmiş POI yok sayılır). `ara.json`'da otopark satırının 6. öğesi bu bilgilerdir; orada `ait` `[[enlem, boylam, ad], ...]` olur. Otoparkın zemini ayrıca `a[]` içinde `otopark` türünde alandır.
 - `o[].s` (isteğe bağlı): `"o"` özel, `"v"` vakıf. Yoksa devlet / belirtilmemiş. Simgenin sağ üstünde Ö / V rozeti.
 - Logo `"y:…"` ile başlıyorsa simgede o kısa yazı çizilir (ör. `"y:ATM"`).
 
