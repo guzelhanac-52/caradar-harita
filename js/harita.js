@@ -206,12 +206,11 @@ export class Harita {
   }
   /* ---------- zemin alanları (park, su, orman…): yolların altında ---------- */
   drawAlanlar(c) {
-    if (this.z < 11) return [];
+    if (this.z < 11 || this.goster.alan === false) return [];
     const x0 = this.wx(0), y0 = this.wy(0), x1 = this.wx(this.w), y1 = this.wy(this.h), min = (this.z < 13 ? 6 : 3) / this.scale, sec = this.st.selAlan;
     const L = [];
     for (const id of this.v.alanlar) {
       const a = this.v.e.get(id), b = a.b;
-      if (this.goster.alan === false && a.t !== "otopark") continue; // otoparklar zemin alanları kapalıyken de görünür
       if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) continue;
       if (b[2] - b[0] < min && b[3] - b[1] < min && id !== sec) continue;
       L.push(a);
