@@ -329,3 +329,11 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 .levha-sat { flex-basis: 100%; display: flex; gap: 8px; align-items: center; }
 .levha-sat > span { min-width: 58px; }
 .levha-sat small { color: #888; }
+
+/* otopark bilgileri */
+.secim .renk { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.oto-ait { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 8px; border: 1px solid #b7dfc0; border-radius: 6px; background: #f1faf3; font-size: 14px; }
+.oto-ait img { width: 26px; height: 26px; } .oto-ait span { flex: 1; }
+.oto-ait button { width: 36px; height: 36px; border: 0; background: transparent; } .oto-ait button svg { width: 18px; height: 18px; }
+.oto-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; align-items: end; }
+.oto-iki input { width: 100%; min-width: 0; }

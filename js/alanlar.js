@@ -13,6 +13,7 @@ export const ALAN = {
   mezarlik: { ad: "Mezarlık", renk: "#aacbaf", sira: 5 },
   park: { ad: "Park / bahçe", renk: "#c8facc", sira: 6 },
   spor: { ad: "Spor alanı / stadyum", renk: "#aae0cb", sira: 7 },
+  otopark: { ad: "Otopark", renk: "#d5dfee", sira: 7.5 },
   su: { ad: "Su / göl / gölet", renk: "#aad3df", sira: 8 },
 };
 export const ZEMIN = "#f2efe9"; // alan olmayan yerlerin rengi (Caradar için; editörde uydu görünür)

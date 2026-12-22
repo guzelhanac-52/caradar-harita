@@ -4,7 +4,7 @@
    Bu alanların adını değiştirme; yeni çizim eklerken bunlar dışında bir şeye (DOM, uygulama) dayanma. */
 import { TUR, mx, my, latOf, lonOf, D2R } from "./veri.js";
 import { IC, signMini, radarIcon, avgIcon, limIcon } from "./ikonlar.js";
-import { NESNE, poiSvg, nesneListesi, kategoriListesi } from "./nesneler.js";
+import { NESNE, yerSvg, nesneListesi, kategoriListesi } from "./nesneler.js";
 import { ALAN, alanRenk } from "./alanlar.js";
 
 const EARTH = 40075016.686;
@@ -398,7 +398,7 @@ export class Harita {
       }
     }
   }
-  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? poiSvg(NESNE[p.t], null, p.s) : signMini(p); }
+  pointSvg(p) { return p.k === "u" ? uyariSvg(p) : p.k === "o" ? yerSvg(p) : signMini(p); }
   visiblePoints() {
     const z = this.z; if (z < 13) return [];
     const m = 30 / this.scale;
@@ -535,6 +535,18 @@ export class Harita {
       }
       const gy = this.kolYolu(d.v, d.gel, 70).reverse(); ok(gy, "rgba(40,110,255,.95)");
       c.restore();
+    }
+    // seçili otopark: girişi (G) ve ait olduğu yerler
+    if (st.oto) {
+      const o = this.v.e.get(st.oto.id); if (o) {
+        const x0 = this.sx(o.x), y0 = this.sy(o.y), cizgi = (x, y, col) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x, y); c.setLineDash([]); c.lineWidth = 6; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = col; c.stroke(); };
+        c.save(); c.lineCap = "round";
+        for (const id of st.oto.ait || []) { const p = this.v.e.get(id); if (!p) continue; const x = this.sx(p.x), y = this.sy(p.y); cizgi(x, y, "#2b8a3e"); c.setLineDash([]); c.beginPath(); c.arc(x, y, 19, 0, 7); c.lineWidth = 3; c.stroke(); }
+        if (st.oto.giris) { const x = this.sx(mx(st.oto.giris[1])), y = this.sy(my(st.oto.giris[0])); cizgi(x, y, "#286eff"); c.setLineDash([]);
+          c.beginPath(); c.arc(x, y, 11, 0, 7); c.fillStyle = "#286eff"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = "#fff"; c.stroke();
+          c.fillStyle = "#fff"; c.font = "bold 13px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("G", x, y + 0.5); }
+        c.restore();
+      }
     }
     // kavşaktaki tabela: numaralı kollar, mavi gelinen, yeşil gidilen
     if (st.tabKav) {

@@ -129,6 +129,7 @@ değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; 
 
 ### POI kategorileri ve işletme (v0.39, ekleme)
 - Her POI türünün bir ana kategorisi var (`kat`, `nesneKategorileri`). Eski tür anahtarları (hastane, okul, park…) aynen geçerli.
+- Otopark (`t: "otopark"`, v0.47, hepsi isteğe bağlı): `tip` (`acik`, `katli`, `yeralti`, `yol`), `uc` (`yok` ücretsiz, `var` ücretli, `mus` sadece müşteriye; simge rengi yeşil / mavi / gri), `kap` (araç sayısı), `yuk` (yükseklik sınırı, metre), `giris` `[enlem, boylam]` (yoldan girilen nokta; yoksa en yakın yol), `ait` (kendi otoparkı olduğu POI'lerin kimlikleri; silinmiş POI yok sayılır). `ara.json`'da otopark satırının 6. öğesi bu bilgilerdir; orada `ait` `[[enlem, boylam, ad], ...]` olur. Otoparkın zemini ayrıca `a[]` içinde `otopark` türünde alandır.
 - `o[].s` (isteğe bağlı): `"o"` özel, `"v"` vakıf. Yoksa devlet / belirtilmemiş. Simgenin sağ üstünde Ö / V rozeti.
 - Logo `"y:…"` ile başlıyorsa simgede o kısa yazı çizilir (ör. `"y:ATM"`).
 
