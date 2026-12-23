@@ -10,9 +10,9 @@ import { ALAN, alanRenk } from "./alanlar.js";
 const EARTH = 40075016.686;
 const quad = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) { const m = 1 << (i - 1); q += ((x & m) ? 1 : 0) + ((y & m) ? 2 : 0); } return q; };
 export const KAYNAK = {
-  esri: { ad: "Esri Dünya Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, telif: "Görüntü © Esri, Maxar, Earthstar Geographics" },
-  bing: { ad: "Bing Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://ecn.t${(x + y) % 4}.tiles.virtualearth.net/tiles/a${quad(z, x, y)}.jpeg?g=14000`, telif: "Görüntü © Microsoft (Bing)" },
-  esriYol: { ad: "Esri Sokak Haritası (uydu değil)", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`, telif: "Harita © Esri" },
+  esri: { ad: "Esri Dünya Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`, telif: "Görüntü © Esri, Maxar, Earthstar Geographics" },
+  bing: { ad: "Bing Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://ecn.t${(x + y) % 4}.tiles.virtualearth.net/tiles/a${quad(z, x, y)}.jpeg?g=14000&n=z`, telif: "Görüntü © Microsoft (Bing)" },
+  esriYol: { ad: "Esri Sokak Haritası (uydu değil)", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}?blankTile=false`, telif: "Harita © Esri" },
   yok: { ad: "Arka plan yok", max: 0, url: null, telif: "" }
 };
 
@@ -113,7 +113,7 @@ export class Harita {
     let t = this.tiles.get(url);
     if (!t) {
       t = new Image(); t.decoding = "async";
-      t.onload = () => { t.ok = true; this.redraw(); }; t.onerror = () => { t.bad = true; };
+      t.onload = () => { t.ok = true; this.redraw(); }; t.onerror = () => { t.bad = true; this.redraw(); };
       t.src = url; this.tiles.set(url, t);
       if (this.tiles.size > 700) { const k = this.tiles.keys().next().value; this.tiles.delete(k); }
     } else { this.tiles.delete(url); this.tiles.set(url, t); }
@@ -135,10 +135,11 @@ export class Harita {
       const px = this.sx(tx / n + ox), py = this.sy(ty / n + oy);
       const im = this.tile(S.url(tz, ((tx % n) + n) % n, ty));
       if (im.ok) { c.drawImage(im, px, py, ts + 0.5, ts + 0.5); continue; }
-      // yüklenene kadar üst seviyedeki karoyu büyüterek göster
+      // yüklenene kadar (ya da o yakınlıkta fotoğraf yoksa) üst seviyedeki karoyu büyüterek göster
+      let yok = !!im.bad;
       for (let up = 1; up <= 5 && tz - up >= 1; up++) {
         const pz = tz - up, f = 1 << up, ptx = Math.floor(tx / f), pty = Math.floor(ty / f);
-        const pu = S.url(pz, ((ptx % (n / f)) + n / f) % (n / f), pty); const p = this.tiles.get(pu);
+        const pu = S.url(pz, ((ptx % (n / f)) + n / f) % (n / f), pty); const p = yok ? this.tile(pu) : this.tiles.get(pu); yok = yok && !!p.bad;
         if (p && p.ok) { const sw = 256 / f; c.drawImage(p, (tx - ptx * f) * sw, (ty - pty * f) * sw, sw, sw, px, py, ts + 0.5, ts + 0.5); break; }
       }
     }
