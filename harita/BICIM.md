@@ -137,3 +137,6 @@ değiştiyse `git/trees/{tree}?recursive=1` ile dosyaların içerik kimlikleri; 
 Caradar'daki arama bunu okur; editör her kayıtta `js/ara.js` → `araIndex` ile yeniden yazar (elle: `node araclar/ara_uret.mjs`).
 `{ "bicim": "caradar-ara", "surum": 1, "o": [[tür, enlem, boylam, ad, işletme?]], "y": [[ad, yol türü, enlem, boylam]] }`
 — `o`: bütün POI'ler; `y`: adı olan yollar (aynı ad ~2 km'lik gözde bir kez, yolun ortasındaki nokta).
+
+### Kutunun dışındaki güzergâhlar: `harita/kapsam.json` (ekleme, isteğe bağlı)
+`{ "surum": 1, "k": [{ "ad", "r", "p": [[enlem, boylam], ...] }] }`: `kutu`nun dışında kendi haritamızın geçerli olduğu yerler. `p` çok noktaysa yolun iki yanında `r` metrelik şerit, tek noktaysa `r` yarıçaplı daire. Şeridin karoları her zamanki `karo/` klasöründedir ve `karolar` listesindedir; `kutu` değişmez (karo numaraları ona göredir). Caradar (v0.79) şeritte yol eşleme ve uyarıları buradan alır, yollarımızı OSM resminin üstüne çizer (zemin boyanmaz). Dosya yoksa yalnız `kutu` geçerlidir. Editör bu dosyaya dokunmaz. Yeni güzergâh: `araclar/v51_yol_ekle.mjs`.
