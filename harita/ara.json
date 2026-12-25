@@ -6361,7 +6361,8 @@
 ["cop",39.941782,32.656794,""],
 ["itfaiye",39.940529,32.656078,"Etimesgut İtfaiye İstasyonu"],
 ["otopark",39.927338,32.861144,"SB Otoparkı","",{"tip":"acik","uc":"per"}],
-["otopark",39.927412,32.860234,"","",{"tip":"acik","uc":"per"}]
+["otopark",39.927412,32.860234,"","",{"tip":"acik","uc":"per"}],
+["otopark",39.964709,32.633739,"","",{"tip":"acik"}]
 ],
 "y":[
 ["Fatih Sultan Mehmet Bulvarı","sehirlerarasi",39.973492,32.661057],
