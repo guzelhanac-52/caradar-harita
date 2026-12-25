@@ -5,7 +5,7 @@ import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg, yerSvg, OTO_TIP, OTO_UC, OTO_ALAN } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.51";
+const SURUM = "v0.52";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -917,7 +917,7 @@ function sideAlert(u) {
     <div class="kunye">Sürükleyerek taşı. ${u.lat.toFixed(6)}, ${u.lon.toFixed(6)} · #${u.id}</div>
   </div>`;
 }
-const ARR = ["ul", "u", "ur", "l", "r"];
+const ARR = ["ul", "u", "ur", "l", "r", "d"];
 const arrSvg = a => `<svg viewBox="-12 -12 24 24">${sgArrow(a, 0, 0, 20, "currentColor").replace('fill="currentColor"', 'fill="currentColor"')}</svg>`;
 // tabelanın noktasından çıkılabilen kollar (tek yönlere uyarak, geri dönüş hariç)
 const okOf = df => df == null || Math.abs(df) <= 20 ? "u" : df > 0 ? (df <= 70 ? "ur" : "r") : (df >= -70 ? "ul" : "l");
@@ -1067,12 +1067,12 @@ function bindSide(el) {
     if (d.tcik != null) {
       if (d.tcik === "") { setPoint(e0.id, { h: null }, "Tabela: her yöne gidenler"); return; }
       const t = kavsakTabela(e0), k = t && t.C.find(k => k.h === +d.tcik); if (!k) return;
-      setPoint(e0.id, { h: k.h, r: signRows(e0).map(r => Object.assign(r, { a: k.ok || "u" })) }, "Tabela: gidilen yön seçildi"); return;
+      setPoint(e0.id, { h: k.h, r: signRows(e0).map(r => r.a === "d" ? r : Object.assign(r, { a: k.ok || "u" })) }, "Tabela: gidilen yön seçildi"); return;
     }
     if (d.kol != null) {
       if (d.kol === "") { setPoint(e0.id, { h: null }, "Tabela herkese görünür"); return; }
       const k = kollar(e0).find(k => k.h === +d.kol); if (!k) return;
-      setPoint(e0.id, { h: k.h, r: signRows(e0).map(r => Object.assign(r, { a: k.ok })) }, "Tabela kolu seçildi"); return;
+      setPoint(e0.id, { h: k.h, r: signRows(e0).map(r => r.a === "d" ? r : Object.assign(r, { a: k.ok })) }, "Tabela kolu seçildi"); return;
     }
     if (d.tumok) { setPoint(e0.id, { r: signRows(e0).map(r => Object.assign(r, { a: d.tumok })) }, "Tabela oku değişti"); return; }
     if (d.levha != null) { const [i, c] = d.levha.split(","); const r = signRows(e0); if (c) r[+i].lv = c; else delete r[+i].lv; setPoint(e0.id, { r }, c ? "Satır ayrı levhaya alındı" : "Satır üst levhaya katıldı"); return; }

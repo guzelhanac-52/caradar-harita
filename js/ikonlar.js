@@ -51,7 +51,7 @@ const fileIcon = n => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/sv
 for (const n of SIGN_FILES) IC[n] = fileIcon(n);
 /* Yön tabelası: yeşil (otoyol), mavi (şehirlerarası), beyaz (şehir içi); her satır: yer adı + ok */
 const SGCOL = { k: { bg: "#7a4a24", fg: "#fff", ad: "Kahverengi (turistik)" }, g: { bg: "#0f7a46", fg: "#fff", ad: "Yeşil (otoyol)" }, b: { bg: "#1d5bb8", fg: "#fff", ad: "Mavi (şehirlerarası)" }, w: { bg: "#fff", fg: "#111", ad: "Beyaz (şehir içi)" } };
-const SGARR = { u: { ad: "Düz", sa: "düz", r: 0 }, ul: { ad: "Sol çapraz", sa: "sol çapraz", r: -45 }, l: { ad: "Sola", sa: "sola", r: -90 }, ur: { ad: "Sağ çapraz", sa: "sağ çapraz", r: 45 }, r: { ad: "Sağa", sa: "sağa", r: 90 } };
+const SGARR = { u: { ad: "Düz", sa: "düz", r: 0 }, ul: { ad: "Sol çapraz", sa: "sol çapraz", r: -45 }, l: { ad: "Sola", sa: "sola", r: -90 }, ur: { ad: "Sağ çapraz", sa: "sağ çapraz", r: 45 }, r: { ad: "Sağa", sa: "sağa", r: 90 }, d: { ad: "Aşağı (bu şerit)", sa: "bu şeritten", r: 180 } };
 const sgArrow = (a, x, y, sz, col) => `<g transform="translate(${x} ${y}) rotate(${(SGARR[a] || SGARR.u).r}) scale(${sz / 24})"><path d="M0-11 9-1H3.5V11h-7V-1H-9z" fill="${col}"/></g>`;
 // yer logoları (yazının sonuna): kutu rengi, simge rengi, 24x24 simge
 const SGLOGO = {
