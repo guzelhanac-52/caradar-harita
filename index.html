@@ -24,6 +24,7 @@
   <symbol id="i-arti" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.2"/></symbol>
   <symbol id="i-eksi" viewBox="0 0 20 20"><path d="M3 10h14" stroke="currentColor" stroke-width="2.2"/></symbol>
   <symbol id="i-konum" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-hiz" viewBox="0 0 20 20"><path d="M3.2 14.5a7.5 7.5 0 1 1 13.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m10 12 3.4-4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="12.2" r="1.7" fill="currentColor"/></symbol>
   <symbol id="i-katman" viewBox="0 0 20 20"><path d="m10 2 8 4.5-8 4.5-8-4.5z" fill="currentColor"/><path d="m2 10 8 4.5 8-4.5M2 13.5 10 18l8-4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-onizle" viewBox="0 0 20 20"><path d="M6 2 2 18M14 2l4 16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 3v3M10 9v3M10 15v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-veri" viewBox="0 0 20 20"><path d="M2 15 7 5l5 6 6-8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="7" cy="5" r="2"/><circle cx="12" cy="11" r="2"/></symbol>
@@ -71,6 +72,7 @@
 
     <div id="harita" aria-label="Harita"></div>
     <div id="surum"></div>
+    <div id="hizListe" hidden role="group" aria-label="Hız sınırı renkleri"></div>
     <div id="cizBar" hidden><span id="cizTxt">Yolun ilk noktasını koy</span><button id="cizBitir" class="btn">Bitir</button><button id="cizIptal" class="btn">Vazgeç</button></div>
     <div id="yakin" hidden>Düzenlemek için yakınlaştır</div>
 
@@ -89,6 +91,7 @@
       </div>
       <div class="kgrp">
         <button id="cOnizle" title="Stil: Klasik / Modern (P)"><svg><use href="#i-onizle"/></svg></button>
+        <button id="cHiz" title="Hız renkleri: yolları hız sınırına göre boya (J)"><svg><use href="#i-hiz"/></svg></button>
       </div>
       <div class="kgrp">
         <button data-pane="pArka" title="Arka plan (B)"><svg><use href="#i-katman"/></svg></button>
@@ -194,6 +197,7 @@
           <tr><td><kbd>B</kbd> <kbd>F</kbd> <kbd>H</kbd></td><td>Arka plan / veri / yardım paneli</td></tr>
           <tr><td><kbd>N</kbd></td><td>Caradar'dan gelen bildirimler</td></tr>
           <tr><td><kbd>W</kbd></td><td>Tel kafes görünümü</td></tr>
+          <tr><td><kbd>J</kbd></td><td>Hız renkleri (yollar hız sınırına göre)</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Bitir / seçimi kaldır</td></tr>
         </table>
         <h3>Çizim</h3>

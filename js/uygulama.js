@@ -1,11 +1,11 @@
 /* Caradar ME Düzenleyici — ana uygulama */
 import { Veri, TUR, clone, r6, hash, dist, brg, mx, my, latOf, lonOf } from "./veri.js";
-import { Harita, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg, katalog } from "./harita.js";
+import { Harita, HIZ_RENK, KAYNAK, UYARI, uyariSvg, svgImg, nesneSvg, katalog } from "./harita.js";
 import { araIndex } from "./ara.js";
 import { NESNE, nesneListesi, kategoriListesi, KATEGORI, SAHIP, LOGO, poiSvg, yerSvg, OTO_TIP, OTO_UC, OTO_ALAN } from "./nesneler.js";
 import { ALAN, STIL_ID, alanRenk } from "./alanlar.js";
 
-const SURUM = "v0.52";
+const SURUM = "v0.53";
 const BICIM_SURUM = 1; // harita biçimi: yalnız eski veriyi bozan bir değişiklikte artar (eklemeler artırmaz)
 import { Depo, YerelDepo } from "./github.js";
 import * as op from "./islemler.js";
@@ -613,6 +613,7 @@ addEventListener("keydown", e => {
   else if (lk === "c") runOp("birles");
   else if (lk === "v") runOp("ters");
   else if (lk === "p") $("cOnizle").click();
+  else if (lk === "j") $("cHiz").click();
   else if (lk === "w") { H.goster.tel = !H.goster.tel; store.set("goster", H.goster); renderGoster(); H.redraw(); }
   else if (lk === "b") togglePane("pArka");
   else if (lk === "f") togglePane("pVeri");
@@ -685,7 +686,7 @@ let kindCount = null;
 function countKind(k) { if (!kindCount) { kindCount = { n: 0, y: 0, u: 0, l: 0 }; for (const e of v.e.values()) kindCount[e.k]++; } return kindCount[k]; }
 
 const TUR_SIRA = ["otoyol", "sehirlerarasi", "anacadde", "cadde", "sokak", "icyol", "otoparkyolu", "ozelicyol", "toprak", "yaya"];
-const YOL_HIZ = [30, 50, 70, 82, 90, 110, 120, 130, 140];
+const YOL_HIZ = [20, 30, 50, 70, 82, 90, 110, 120, 130, 140];
 const NOLU = { otoyol: 1, sehirlerarasi: 1 };
 function sideWay(w) {
   const tg = w.tg;
@@ -1154,6 +1155,16 @@ $("cZout").onclick = () => H.zoomAt(Math.round(H.z) - 1, H.w / 2, H.h / 2);
 function onizle(on) { H.onizleme = on; $("cOnizle").classList.toggle("on", on); store.set("onizleme", on); H.redraw(); }
 $("cOnizle").onclick = () => { onizle(!H.onizleme); toast(H.onizleme ? "Modern stil" : "Klasik stil"); };
 onizle(!!store.get("onizleme"));
+/* hız renkleri: yollar hız sınırına göre boyanır; listeden seçilenler kalır, diğerleri soluklaşır */
+function hizMod(on) {
+  H.hizMod = on; H.hizSec = new Set(); store.set("hizMod", on); $("cHiz").classList.toggle("on", on); $("hizListe").hidden = !on; hizListe(); H.redraw();
+}
+function hizListe() {
+  $("hizListe").innerHTML = Object.keys(HIZ_RENK).sort((a, b) => (+a || 1e4 + (a === "yok")) - (+b || 1e4 + (b === "yok"))).map(k => `<button data-hr="${k}" aria-pressed="${H.hizSec.has(k)}" class="${H.hizSec.size && !H.hizSec.has(k) ? "soluk" : ""}"><i style="background:${HIZ_RENK[k][0]}"></i>${HIZ_RENK[k][1]}</button>`).join("") + (H.hizSec.size ? `<button data-hr="" class="hepsi">Hepsi</button>` : "");
+}
+$("cHiz").onclick = () => { hizMod(!H.hizMod); toast(H.hizMod ? "Hız renkleri açık. Yalnız birini görmek için listeden dokun" : "Hız renkleri kapalı"); };
+$("hizListe").onclick = e => { const b = e.target.closest("[data-hr]"); if (!b) return; const k = b.dataset.hr; if (!k) H.hizSec.clear(); else if (!H.hizSec.delete(k)) H.hizSec.add(k); hizListe(); H.redraw(); };
+hizMod(!!store.get("hizMod"));
 $("cKonum").onclick = () => {
   if (!navigator.geolocation) return toast("Konum desteklenmiyor");
   toast("Konum alınıyor…");

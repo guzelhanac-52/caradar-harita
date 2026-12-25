@@ -9,6 +9,11 @@ import { ALAN, alanRenk } from "./alanlar.js";
 
 const EARTH = 40075016.686;
 const quad = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) { const m = 1 << (i - 1); q += ((x & m) ? 1 : 0) + ((y & m) ? 2 : 0); } return q; };
+// hız sınırı renkleri (editörde "Hız renkleri"): [renk, yazı]. Listede olmayan değerler "diger", yazılmamışlar "yok".
+export const HIZ_RENK = {
+  20: ["#00e5ff", "20"], 30: ["#2979ff", "30"], 50: ["#00a844", "50"], 70: ["#b2ff59", "70"], 82: ["#ffee00", "82"], 90: ["#ff9800", "90"],
+  110: ["#ff3d00", "110"], 120: ["#a30000", "120"], 130: ["#ff4fd8", "130"], 140: ["#7b1fa2", "140"], diger: ["#8d5a3b", "Diğer"], yok: ["#a7adb3", "Yazılmamış"]
+};
 export const KAYNAK = {
   esri: { ad: "Esri Dünya Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`, telif: "Görüntü © Esri, Maxar, Earthstar Geographics" },
   bing: { ad: "Bing Uydu Görüntüsü", max: 19, url: (z, x, y) => `https://ecn.t${(x + y) % 4}.tiles.virtualearth.net/tiles/a${quad(z, x, y)}.jpeg?g=14000&n=z`, telif: "Görüntü © Microsoft (Bing)" },
@@ -170,6 +175,8 @@ export class Harita {
       p.lineTo(x, y); lx = x; ly = y;
     }
   }
+  // hız sınırına göre renklendirme (yalnız editörde; this.hizMod açıksa). Yaya ve toprak yol, sınırı yazılmadıysa kendi renginde kalır.
+  hizAnahtar(w) { const h = w.tg.hiz; if (h != null) return HIZ_RENK[h] ? String(h) : "diger"; return w.tg.tur === "yaya" || w.tg.tur === "toprak" ? null : "yok"; }
   drawFg() {
     const c = this.fg.getContext("2d"), d = this.dpr; c.setTransform(d, 0, 0, d, 0, 0);
     c.clearRect(0, 0, this.w, this.h);
@@ -181,13 +188,21 @@ export class Harita {
     if (this.goster.alan !== false && z >= 15) this.drawBina(c);
     // türe göre gruplanmış yollar
     const groups = new Map();
-    for (const w of ways) { const izin = w.tg.izin && w.tg.tur === "ozelicyol", key = (w.tg.tur || "sokak") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : "") + (izin ? "|i" : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, izin, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
+    for (const w of ways) { const izin = w.tg.izin && w.tg.tur === "ozelicyol", key = (w.tg.tur || "sokak") + (w.tg.bag ? "|b" : "") + (w.tg.kopru ? "|k" : "") + (w.tg.tunel ? "|t" : "") + (izin ? "|i" : "") + (this.hizMod ? "|h" + this.hizAnahtar(w) : ""); let g = groups.get(key); if (!g) groups.set(key, g = { tur: w.tg.tur, bag: w.tg.bag, kopru: w.tg.kopru, tunel: w.tg.tunel, izin, hk: this.hizMod ? this.hizAnahtar(w) : null, p: new Path2D(), ws: [] }); this.wayPath(w, g.p); g.ws.push(w); }
     const order = [...groups.values()].sort((a, b) => ((TUR[a.tur] || TUR.sokak).sira + (a.kopru ? 20 : 0)) - ((TUR[b.tur] || TUR.sokak).sira + (b.kopru ? 20 : 0)));
     // seçili / üzerindeki yolun parıltısı
     const halo = (id, col, extra) => { const w = this.v.e.get(id); if (!w || w.k !== "y") return; const p = new Path2D(); this.wayPath(w, p); const T = TUR[w.tg.tur] || TUR.sokak; c.strokeStyle = col; c.lineWidth = (this.goster.tel ? 2 : this.onizleme ? Math.max(2, (genM(w) + 2 * ONZ.kaldirim) / this.mPerPx()) : T.gen * f * (w.tg.bag ? 0.7 : 1) + 3) + extra; c.stroke(p); };
     if (st.hoverWay && !st.selWays?.has(st.hoverWay)) halo(st.hoverWay, "rgba(255,200,120,.55)", 8);
     for (const id of st.selWays || []) halo(id, "rgba(246,99,79,.9)", 10);
-    if (this.onizleme && !this.goster.tel) {
+    if (this.hizMod) {
+      const S = this.hizSec, acik = g => !S || !S.size || S.has(g.hk), R = g => g.hk ? HIZ_RENK[g.hk][0] : (TUR[g.tur] || TUR.sokak).renk;
+      const gen = g => (TUR[g.tur] || TUR.sokak).gen * f * (g.bag ? 0.7 : 1), kes = g => { const T = TUR[g.tur] || TUR.sokak; return T.kesik ? T.kesik.map(x => x * Math.max(0.6, f)) : []; };
+      c.globalAlpha = 0.35; c.strokeStyle = "#ddd"; for (const g of order) if (!acik(g)) { c.lineWidth = Math.max(1, gen(g) * 0.35); c.stroke(g.p); } // süzülenler ince ve soluk
+      c.globalAlpha = 1; const L = order.filter(acik);
+      for (const g of L) { c.lineWidth = gen(g) + (z >= 16 ? 3 : 2) + (g.kopru ? 1 : 0); c.strokeStyle = "#1a1a1a"; c.setLineDash(g.tunel ? [6, 4] : []); c.stroke(g.p); }
+      for (const g of L) { c.lineWidth = gen(g); c.strokeStyle = R(g); c.globalAlpha = g.tunel ? 0.6 : 1; c.setLineDash(kes(g)); c.stroke(g.p); }
+      c.globalAlpha = 1; c.setLineDash([]);
+    } else if (this.onizleme && !this.goster.tel) {
       this.drawOnizleme(c, ways);
     } else if (this.goster.tel) {
       c.lineWidth = 1; c.strokeStyle = "#fff"; for (const g of order) c.stroke(g.p);
